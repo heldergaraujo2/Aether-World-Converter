@@ -1,5 +1,11 @@
 # Histórico
 
+## 1.1.1 · 27/12/2026
+
+- Abertura de WorldN e ObjectN em etapas pelo navegador. Um MAP isolado agora é identificado antes da solicitação de Data.
+- Verificação do conteúdo ao reencontrar o arquivo selecionado, mensagem de formato incompatível e indicação de pasta pendente. Preservação da cena anterior ao cancelar.
+- Sem alteração dos perfis de arquivo suportados. Não houve teste do mapa do cliente de outra versão.
+
 ## 1.1.0 · 27/12/2026
 
 - Leitores independentes para perfis abertos MAP v0 com WorldN/ObjectN e BMD v10 com materiais, esqueleto e ações internas.

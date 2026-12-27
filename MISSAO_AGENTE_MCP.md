@@ -1,4 +1,4 @@
-# Missão local · avaliação do Aether World Converter 1.1
+# Missão local · avaliação do Aether World Converter 1.1.1
 
 Você é o agente responsável por testar no Windows a versão entregue na branch awc/mission-01 de heldergaraujo2/Aether-World-Converter. Trabalhe na pasta extraída do pacote ou na cópia isolada da branch. Preserve o histórico. Não altere a main nem o Age of Aether. Não execute arquivos do cliente, do editor antigo ou de terceiros. Não publique resultados. Não copie o conteúdo comercial.
 
@@ -41,6 +41,10 @@ Leia também docs/MAPAS_E_ITENS.md. Confira no resultado do cliente MCP as seç�
 Ative Mostrar esqueleto. Exporte em GLB + glTF, reabra as duas representações e confira a associação de cada material. Se disponível, efetue a prova no AWCLab pela opção --unreal. O cliente tenta o GLB de cada exemplo após a prova inicial. Anote qual etapa falhou se a execução parar. Não importe as duas variantes no mesmo nível.
 
 Registre separadamente a ausência de suporte ao `EncTerrain1.map` do print. Não substitua um arquivo por outro e não trate êxito sintético como prova de abertura desse mapa específico. Para cada arquivo autorizado adicional anote formato, contagens, dependências, ações, falhas e diferenças no destino. Não atribua movimento a uma pose única.
+
+### Regressão da abertura no navegador
+
+Com a cena das asas visível, use Data / Pasta e escolha somente `samples\Data\World1`. Confirme a seleção mesmo se a janela de diretórios estiver vazia. Confira a solicitação por Object1. Tente uma pasta incorreta e confira que a cena não mudou. Depois use o botão Selecionar Object1 e selecione `samples\Data\Object1`. Confira os três objetos e o terreno. Repita usando Abrir com `Terrain.map` isolado e aponte `samples\Data` quando solicitado. Confira a equivalência entre os caminhos. Se algum teste falhar, registre o nome do arquivo, o status e o texto integral do diagnóstico.
 
 ## 3. Conferir TODAS as animações
 

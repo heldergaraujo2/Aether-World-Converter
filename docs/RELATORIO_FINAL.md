@@ -84,3 +84,7 @@ node .\tests\legacy-fixture.mjs ".\Carga\Data" 3000
 node .\awc.mjs preview ".\Carga\Data\World1\Terrain.map" ".\Mapa3000"
 node .\awc.mjs verify ".\Mapa3000"
 ```
+
+## Atualização 1.1.1
+
+O [checkpoint da abertura de mapas](../PROJECT_MEMORY/CHECKPOINTS/2026-12-27-AWC-01-1.1.1.md) registra a correção para MAP avulso, seleção separada de pastas e novos testes. O programa mantém os mesmos perfis de formato. O resultado local do World1 do usuário e a importação na Unreal seguem pendentes.

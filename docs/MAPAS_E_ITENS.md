@@ -1,4 +1,4 @@
-# AWC 1.1 para mapas e itens
+# AWC 1.1.1 para mapas e itens
 
 ## Abrir sem instalar o Node
 
@@ -10,6 +10,15 @@
 6. Para editar depois, salve também o projeto `.aether-scene.json`. A edição altera a cópia de trabalho. AWC não grava de volta no cliente.
 
 Com recursos próprios, selecione a pasta Data que contém as pastas irmãs WorldN e ObjectN. Para abrir só itens, a pasta Item basta. O botão **Abrir** serve para arquivos autocontidos ou um conjunto de arquivos no mesmo diretório. Se o navegador vir um único arquivo sem suas dependências, use **Data / Pasta**. Respeite os direitos de uso das fontes.
+
+## Se a janela de World1 estiver vazia
+
+A janela **Selecionar pasta para upload** mostra diretórios. Pode aparecer “Nenhum item corresponde à pesquisa” mesmo quando existem arquivos MAP. Neste aplicativo a confirmação permite ler a seleção no próprio navegador. O editor não envia os arquivos para um servidor.
+
+- **Pelo diretório Data**. Na barra de caminho, clique em Data, um nível acima de World1. Confirme **Fazer upload**. No editor escolha o arquivo desejado em **Mapas e itens** e clique em **Carregar**.
+- **Por duas pastas**. Selecione `samples\Data\World1` e confirme. Se houver mais de um mapa, escolha o desejado e clique em **Carregar**. Quando aparecer **Selecionar Object1**, escolha `samples\Data\Object1` no mesmo projeto e confirme. O programa retoma o MAP selecionado. Para World2 ele pede Object2, e assim sucessivamente. Verifique se os dois diretórios pertencem ao mesmo conjunto de dados. O navegador não revela o caminho absoluto dos pais.
+- **Por arquivo**. Em **Abrir**, escolha um MAP aberto. Se o cabeçalho for aceito, clique em **Selecionar Data** e indique a pasta que contém World1 e Object1. O programa confere o nome, o mundo e os bytes do MAP antes de continuar. Para selecionar somente World1 neste passo, confirme depois o diretório de modelos.
+- **Se aparecer Falha**. Confira o nome e o motivo no painel Diagnóstico. Uma entrada de formato desconhecido continua incompatível mesmo com as duas pastas. A cena anterior permanece até a nova carga. Confira o título da cena antes de exportar.
 
 ## Seletor direto do Windows
 

@@ -37,7 +37,7 @@ async function call(name,args={}){
   need(!reply.isError,reply.content[0].text);return JSON.parse(reply.content[0].text);
 }
 try{
-  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.1'}});
+  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.1.1'}});
   await rpc('notifications/initialized',{},true);
   result.tools=(await rpc('tools/list')).tools.map(t=>t.name);
   result.status=await call('awc_status');

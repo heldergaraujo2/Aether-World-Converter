@@ -2,6 +2,16 @@ import {need,view,cleanPath,encodePNG} from './codec.mjs';
 import {Builder,plane} from './scene.mjs';
 import {prepareModel,meters,bmdRotation,decodeLegacyImage} from './bmd.mjs';
 
+// A valid map can be selected without its folders in a sandboxed browser.
+// Keep these recoverable requests distinct from malformed or unsupported input.
+export class MapFolderRequest extends Error{
+  constructor(directory,world,prefix=''){
+    super(directory==='Data'?'Selecione Data, que contém World'+world+' e Object'+world+'.':
+      'Falta a pasta '+directory+' com os modelos do mapa. Selecione a pasta correspondente ao mesmo projeto.');
+    this.directory=directory;this.world=world;this.prefix=prefix;
+  }
+}
+
 const worldRanges=[
   [0,13,'Tree'],[20,8,'Grass'],[30,5,'Stone'],[40,3,'StoneStatue'],[43,1,'SteelStatue'],[44,3,'Tomb'],
   [50,2,'FireLight'],[52,1,'Bonfire'],[55,1,'DoungeonGate'],[56,2,'MerchantAnimal'],[58,1,'TreasureDrum'],
@@ -132,13 +142,17 @@ export async function legacy(name,bytes,read){
     if(!model.summary.bones)warnings.push('Sem esqueleto próprio. Animações externas do personagem não foram fornecidas.');
   }else{
     const layers=openLayers(bytes);
-    const match=/^(.*?)(World\s*(\d+))\/$/i.exec(folder);
-    need(match&&Number(match[3])>0,'Abra o MAP dentro de Data/WorldN. Pelo navegador use Pasta e selecione Data.');
+    const match=/^((?:.*\/)?)(World\s*(\d+))\/$/i.exec(folder);
+    if(!match)throw new MapFolderRequest('Data',layers.world+1);
+    need(Number(match[3])>0,'O índice da pasta World deve ser positivo.');
     const number=Number(match[3]),siblings=match[1]+'Object'+number+'/';
     need(layers.world===number-1,'O índice interno do MAP diverge de World'+number);
     const objectName=folder+file.slice(0,-4)+'.obj';
     const placements=entries((await lookup([objectName])).bytes,layers.world);
     const types=[...new Set(placements.map(p=>p.type))].sort((a,b)=>a-b);
+    if(types.length&&![...index.keys()].some(k=>k.startsWith(siblings.toLowerCase())&&k.endsWith('.bmd'))){
+      throw new MapFolderRequest('Object'+number,number,match[1]);
+    }
     const definitions=new Map(),missing=[];
     for(const type of types){
       const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);

@@ -48,6 +48,9 @@ canvas{display:block;width:100%;height:100%;outline:none}
 footer{border-top:1px solid var(--line);color:var(--sub);border-bottom:none;font-size:12px}
 footer b{font-weight:500;color:var(--a)}.spacer{flex:1}#format{width:auto}
 progress{accent-color:var(--a);height:6px}#cancel{padding:1px 8px}
+#mapHelp{border:1px solid #386357;background:#172b2a;border-radius:7px;padding:11px;overflow-wrap:anywhere}
+#mapHelp h3{color:var(--a);margin-bottom:6px}#mapHelp p{font-size:12px;color:#cbdcd7;margin:0 0 9px}
+#mapHelp button{width:100%;padding:6px 2px}#mapHelp button+button{margin-top:6px}
 #library{min-width:0}#library label{flex:1;min-width:0}
 input[type=checkbox]{width:auto;accent-color:var(--a)}
 #stage.over{outline:2px dashed var(--a);outline-offset:-12px}
@@ -58,15 +61,20 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1.1</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
-<button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Autorizar pasta Data, Item ou pasta com dependências">Data / Pasta</button>
+<input hidden type="file" id="extraFolder" webkitdirectory multiple>
+<button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Selecione Data ou escolha WorldN e depois ObjectN. A janela só mostra pastas.">Data / Pasta</button>
 <button id="save">Salvar projeto</button>
 <select id="format" aria-label="Saída"><option value="zip">Pacote Unreal</option><option value="glb">Somente GLB</option><option value="both">GLB + glTF (ZIP)</option></select>
 <button class="primary" id="export">Exportar ↓</button>
 </header>
 <main>
 <aside>
+<section id="mapHelp" hidden aria-live="polite">
+<h3 id="needTitle">Abrir mapa</h3><p id="needInfo"></p>
+<button class="primary" id="chooseExtra">Selecionar pasta</button><button id="stopPair">Cancelar abertura</button>
+</section>
 <div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
 <div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
 <label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
@@ -9444,6 +9452,16 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
 
 
 
+// A valid map can be selected without its folders in a sandboxed browser.
+// Keep these recoverable requests distinct from malformed or unsupported input.
+class MapFolderRequest extends Error{
+  constructor(directory,world,prefix=''){
+    super(directory==='Data'?'Selecione Data, que contém World'+world+' e Object'+world+'.':
+      'Falta a pasta '+directory+' com os modelos do mapa. Selecione a pasta correspondente ao mesmo projeto.');
+    this.directory=directory;this.world=world;this.prefix=prefix;
+  }
+}
+
 const worldRanges=[
   [0,13,'Tree'],[20,8,'Grass'],[30,5,'Stone'],[40,3,'StoneStatue'],[43,1,'SteelStatue'],[44,3,'Tomb'],
   [50,2,'FireLight'],[52,1,'Bonfire'],[55,1,'DoungeonGate'],[56,2,'MerchantAnimal'],[58,1,'TreasureDrum'],
@@ -9574,13 +9592,17 @@ async function legacy(name,bytes,read){
     if(!model.summary.bones)warnings.push('Sem esqueleto próprio. Animações externas do personagem não foram fornecidas.');
   }else{
     const layers=openLayers(bytes);
-    const match=/^(.*?)(World\s*(\d+))\/$/i.exec(folder);
-    need(match&&Number(match[3])>0,'Abra o MAP dentro de Data/WorldN. Pelo navegador use Pasta e selecione Data.');
+    const match=/^((?:.*\/)?)(World\s*(\d+))\/$/i.exec(folder);
+    if(!match)throw new MapFolderRequest('Data',layers.world+1);
+    need(Number(match[3])>0,'O índice da pasta World deve ser positivo.');
     const number=Number(match[3]),siblings=match[1]+'Object'+number+'/';
     need(layers.world===number-1,'O índice interno do MAP diverge de World'+number);
     const objectName=folder+file.slice(0,-4)+'.obj';
     const placements=entries((await lookup([objectName])).bytes,layers.world);
     const types=[...new Set(placements.map(p=>p.type))].sort((a,b)=>a-b);
+    if(types.length&&![...index.keys()].some(k=>k.startsWith(siblings.toLowerCase())&&k.endsWith('.bmd'))){
+      throw new MapFolderRequest('Object'+number,number,match[1]);
+    }
     const definitions=new Map(),missing=[];
     for(const type of types){
       const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
@@ -9926,7 +9948,7 @@ async function perform(fn){
     $('status').textContent=label;$('progress').value=p;
     await new Promise(resolve=>setTimeout(resolve,8));job.signal.throwIfAborted();
   };
-  try{await step('Preparando',5);await fn(step);$('status').textContent='✓ Pronto';}
+  try{await step('Preparando',5);const result=await fn(step);$('status').textContent=result?.status??'✓ Pronto';}
   catch(e){$('status').textContent=job.signal.aborted?'Cancelado':'Falha';say(job.signal.aborted?'Operação cancelada':e.message,true);}
   finally{job=null;$('progress').hidden=$('cancel').hidden=true;}
 }
@@ -10118,6 +10140,60 @@ function choose(i,scroll=false){
 
 
 
+// A file picker grants no access to a file's parent. Every additional file
+// below comes from the second picker, with a webkitRelativePath chosen by the user.
+function selectionFiles(files){
+  const map=new Map();
+  for(const f of files){
+    const key=f.webkitRelativePath||f.name;
+    need(!map.has(key),'Arquivo ambíguo • '+key);
+    map.set(key,f);
+  }
+  return map;
+}
+
+async function completeMapSelection(pending,files){
+  const {request,main,source}=pending;
+  const folder=request.directory;
+  const picked=selectionFiles(files);
+  if(folder==='Data'){
+    const leaf=main.split('/').at(-1);
+    const candidates=[...picked.keys()].filter(path=>{
+      const pieces=path.split('/');
+      return pieces.length>=2&&pieces.at(-2).toLowerCase()==='world'+request.world&&
+        pieces.at(-1).toLowerCase()===leaf.toLowerCase();
+    });
+    const wanted='World'+request.world+'/'+leaf;
+    need(candidates.length>0,'Não encontrei '+wanted+'. Escolha a pasta Data do arquivo original.');
+    need(candidates.length===1,'Há mais de um '+wanted+'. Selecione a pasta Data de um único projeto.');
+    const key=candidates[0],candidate=picked.get(key),original=source.get(main);
+    // One exact match only. Comparing at most one validated MAP (about 192 KiB)
+    // prevents silently switching maps when two projects use the same filename.
+    const mismatch='O conteúdo de '+wanted+' difere do MAP escolhido. Selecione a pasta de origem.';
+    need(candidate.size===original.size,mismatch);
+    const [a,b]=await Promise.all([original.arrayBuffer(),candidate.arrayBuffer()]);
+    const bytes=new Uint8Array(b);
+    need(new Uint8Array(a).every((v,i)=>v===bytes[i]),mismatch);
+    return {main:key,source:picked};
+  }
+  const combined=new Map(source);
+  let bmd=0;
+  for(const [path,f]of picked){
+    const parts=path.split('/');
+    need(parts.length>=2&&parts[0].toLowerCase()===folder.toLowerCase(),
+      'Pasta incorreta. Escolha '+folder+' do mesmo projeto de World'+request.world+'.');
+    if(parts.length!==2||!/\.(bmd|ozj|ozt|jpg|jpeg|png|tga)$/i.test(parts[1]))continue;
+    const target=cleanPath(request.prefix+folder+'/'+parts[1]);
+    need(!combined.has(target),'Dependência duplicada • '+target+'. Selecione Data novamente.');
+    if(/\.bmd$/i.test(target))bmd++;
+    combined.set(target,f);
+  }
+  need(bmd>0,'Nenhum modelo BMD em '+folder+'. Escolha a pasta que contém os modelos.');
+  return {main,source:combined};
+}
+
+
+
 async function show(s,name,step,reset=true,index=0){
   const info=await validate(s,step);
   let parsed;
@@ -10172,10 +10248,44 @@ function historyMove(source,dest){
     source.pop();dest.push(old);dirty=true;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   });
 }
-let localFiles=new Map();
+let localFiles=new Map(),pendingMap;
+function stopLink(){
+  pendingMap=null;$('mapHelp').hidden=true;$('export').disabled=false;
+}
+function askFolder(request,main,source){
+  pendingMap={request,main,source};
+  $('export').disabled=true;
+  const folder=request.directory,name=main.split('/').at(-1);
+  $('needTitle').textContent='Falta a pasta '+folder;
+  $('needInfo').textContent=folder==='Data'?
+    'Para abrir '+name+', escolha Data, um nível acima de World'+request.world+'. A janela mostra só pastas. Confirme em “Fazer upload”.':
+    'Para completar '+name+', volte a Data e escolha '+folder+' ao lado de World'+request.world+', no mesmo projeto. Confirme em “Fazer upload”.';
+  $('chooseExtra').textContent='Selecionar '+folder;
+  $('mapHelp').hidden=false;$('mapHelp').scrollIntoView({block:'nearest'});
+  say(request.message);
+  return {status:'Aguardando '+folder};
+}
+function listEntries(files){
+  const candidates=[...files.keys()].filter(n=>importers.some(([re])=>re.test(n)));
+  const paths=new Set(candidates.map(n=>n.toLowerCase()));
+  const primary=candidates.filter(n=>!/(?:\.(png|jpe?g|tga)|(?:^|\/)(?:enc)?terrain\d*\.obj)$/i.test(n)&&
+    !(/\.obj$/i.test(n)&&paths.has(n.toLowerCase().slice(0,-4)+'.map')));
+  const names=primary.length?primary:candidates;
+  localFiles=files;
+  const menu=$('entries');
+  menu.replaceChildren(new Option('Escolha o mapa ou item',''));
+  $('library').hidden=names.length<=1;
+  if(names.length>1){
+    const rank=n=>/\.map$/i.test(n)?0:/\/item\//i.test(n)?1:2;
+    names.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'pt-BR',{numeric:true}));
+    for(const n of names)menu.add(new Option(n.split('/').slice(-2).join('/'),n));
+  }
+  return names;
+}
 async function loadSelected(main,files){
-  if(!main||!replaceAllowed())return;
-  perform(async step=>{
+  if(!main||job)return;
+  stopLink();
+  return perform(async step=>{
     const cache=new Map();let bytes=0;
     async function read(path){
       const file=files.get(path);
@@ -10188,39 +10298,62 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    const s=await openScene(main,read);
-    await show(s,main.split('/').at(-1),step);
+    let next;
+    const leaf=main.split('/').at(-1);
+    try{next=await openScene(main,read);}
+    catch(e){
+      if(e instanceof MapFolderRequest)return askFolder(e,main,files);
+      if(/\.map$/i.test(main))throw Error(leaf+' • '+e.message);
+      throw e;
+    }
+    if(!replaceAllowed())return {status:'Abertura cancelada'};
+    await show(next,leaf,step);
   });
 }
 async function openFiles(files){
-  if(!files.length)return;
-  const map=new Map();
-  for(const f of files){
-    const n=f.webkitRelativePath||f.name;
-    if(map.has(n)){say('Arquivo ambíguo • '+n,true);return;}
-    map.set(n,f);
-  }
-  const candidates=[...map.keys()].filter(n=>importers.some(([re])=>re.test(n)));
-  const primary=candidates.filter(n=>!/(?:\.(png|jpe?g|tga)|(?:^|\/)(?:enc)?terrain\d*\.obj)$/i.test(n));
-  const names=primary.length?primary:candidates;
-  if(!names.length){say('Nenhum formato habilitado nesta seleção',true);return;}
-  if(names.length===1&&files.length===1&&/\.(map|bmd)$/i.test(names[0])){
-    say('Use Data para autorizar a pasta e as texturas ou abra AbrirMapaOuItem.cmd no Windows.',true);
-    return;
-  }
-  if(names.length===1){await loadSelected(names[0],map);return;}
-  localFiles=map;
-  const rank=n=>/\.map$/i.test(n)?0:/\/item\//i.test(n)?1:2;
-  names.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'pt-BR',{numeric:true}));
-  const menu=$('entries');menu.replaceChildren(new Option('Escolha o mapa ou item',''));
-  for(const n of names)menu.add(new Option(n.split('/').slice(-2).join('/'),n));
-  $('library').hidden=false;
-  say('Pasta autorizada. Escolha um arquivo na lista e clique em Carregar.');
+  if(!files.length||job)return;
+  stopLink();
+  try{
+    const map=selectionFiles(files);
+    const names=listEntries(map);
+    need(names.length,'Nenhum formato habilitado nesta seleção');
+    if(names.length===1&&files.length===1&&/\.bmd$/i.test(names[0])){
+      $('status').textContent='Aguardando pasta do item';
+      say('Clique em Data / Pasta e escolha a pasta que contém o BMD e as texturas do item.');
+      return;
+    }
+    if(names.length===1)return loadSelected(names[0],map);
+    $('status').textContent='Escolha um arquivo';
+    say('Pasta autorizada. Escolha um arquivo na lista e clique em Carregar.');
+  }catch(e){$('status').textContent='Falha';say(e.message,true);}
 }
+async function attachFolder(files){
+  const pending=pendingMap;
+  if(!pending||!files.length||job)return;
+  try{
+    const {main,source}=await completeMapSelection(pending,files);
+    if(pending!==pendingMap||job)return;
+    if(pending.request.directory==='Data'){
+      listEntries(source);$('entries').value=main;
+    }else localFiles=source;
+    await loadSelected(main,source);
+  }catch(e){
+    if(pending===pendingMap){
+      $('status').textContent='Aguardando '+pending.request.directory;
+      $('needInfo').textContent=e.message;say(e.message,true);
+    }
+  }
+}
+$('chooseExtra').onclick=()=>$('extraFolder').click();
+$('extraFolder').onchange=e=>{const files=[...e.target.files];e.target.value='';return attachFolder(files);};
+$('stopPair').onclick=()=>{
+  stopLink();$('status').textContent='Abertura cancelada';say('A cena atual foi mantida.');
+};
+
 $('loadEntry').onclick=()=>loadSelected($('entries').value,localFiles);
 $('bones').onchange=()=>{if(scene){tree();showSkeleton();}};
 const replaceAllowed=()=>!dirty||confirm('Abrir outra cena e descartar alterações não salvas?');
-$('lab').onclick=()=>{if(replaceAllowed())perform(async step=>show(await laboratory(),'Portão das Marés',step,true,4));};
+$('lab').onclick=()=>{if(!job&&replaceAllowed()){stopLink();perform(async step=>show(await laboratory(),'Portão das Marés',step,true,4));}};
 $('open').onclick=()=>$('files').click();$('dir').onclick=()=>$('folder').click();
 for(const id of ['files','folder'])$(id).onchange=e=>{openFiles([...e.target.files]);e.target.value='';};
 document.ondragover=e=>{e.preventDefault();stage.classList.add('over');};

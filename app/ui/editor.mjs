@@ -30,7 +30,7 @@ async function perform(fn){
     $('status').textContent=label;$('progress').value=p;
     await new Promise(resolve=>setTimeout(resolve,8));job.signal.throwIfAborted();
   };
-  try{await step('Preparando',5);await fn(step);$('status').textContent='✓ Pronto';}
+  try{await step('Preparando',5);const result=await fn(step);$('status').textContent=result?.status??'✓ Pronto';}
   catch(e){$('status').textContent=job.signal.aborted?'Cancelado':'Falha';say(job.signal.aborted?'Operação cancelada':e.message,true);}
   finally{job=null;$('progress').hidden=$('cancel').hidden=true;}
 }

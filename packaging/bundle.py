@@ -33,7 +33,7 @@ def build(out):
     jpeg = (VENDOR / 'jpeg.cjs').read_text('utf8')
     app = 'const jpegDecode=(()=>{const module={};\n' + jpeg + '\nreturn module.exports;})();\n'
     for part in ['core/codec', 'core/scene', 'core/validation', 'core/bmd', 'core/world', 'core/importers', 'core/export',
-                 'core/lab', 'ui/editor', 'ui/actions']:
+                 'core/lab', 'ui/editor', 'ui/map-selection', 'ui/actions']:
         src = (ROOT / 'app' / (part + '.mjs')).read_text('utf8')
         src = re.sub(r'^import .*?;\s*', '', src, flags=re.MULTILINE)
         app += '\n' + re.sub('^export ', '', src, flags=re.MULTILINE) + '\n'

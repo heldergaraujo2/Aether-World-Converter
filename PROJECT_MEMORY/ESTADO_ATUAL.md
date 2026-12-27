@@ -6,3 +6,4 @@ O [relatório da versão](../docs/RELATORIO_FINAL.md) consolida o piloto, os tes
 
 Não sobrescrever o material de teste. Se o usuário enviar o relatório local, registrar os resultados na próxima entrada de CHECKPOINTS antes da correção. Manter os pacotes sem conteúdo do cliente.
 
+Em 1.1.1 a abertura de mapas no navegador aceita WorldN e ObjectN em duas seleções ou Data completa. O proprietário conseguiu abrir as asas na versão 1.1. A compatibilidade do mapa local ainda precisa de confirmação. Ver [checkpoint da correção](CHECKPOINTS/2026-12-27-AWC-01-1.1.1.md).

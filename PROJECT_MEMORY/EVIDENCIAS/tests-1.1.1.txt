@@ -1,0 +1,40 @@
+✔ piloto • IDs, texturas, malhas e materiais (2.659314ms)
+✔ GLB conserva clipes, tempos, juntas, atributos, UV e transformações locais (16.547681ms)
+✔ GLB truncado, OBJ binário e formato não registrado falham (2.268658ms)
+✔ glTF externo, buffer compartilhado e projeto com tabela de instâncias (27.655302ms)
+✔ OBJ Wavefront • duas seções, MTL, índices negativos e textura TGA (9.190826ms)
+✔ heightmap com escala métrica e PNG corrompido (6.652146ms)
+✔ JPEG autoral • decodificação completa e truncamento (6.635021ms)
+✔ duplicar, editar, persistir, excluir e proteger junta animada (24.965066ms)
+✔ rejeita ID repetido (1.155806ms)
+✔ rejeita ciclo (0.890452ms)
+✔ rejeita escala zero (0.666319ms)
+✔ rejeita valor não finito (0.703915ms)
+✔ rejeita referência quebrada (2.39091ms)
+✔ rejeita ação desconhecida (4.845243ms)
+✔ rejeita skin incompleta (2.89637ms)
+✔ rejeita extensão obrigatória ausente (1.21928ms)
+✔ rejeita índice fora da malha (2.932824ms)
+✔ bloqueio de paths, links e referências externas (6.797402ms)
+✔ inventário • World1, Object 01, World6, Object12 e ZIP separado (4.471669ms)
+✔ exportação atômica, acentos, cancelamento, destino existente, alteração de bytes (63.622209ms)
+✔ sem motor configurado a integração não simula sucesso (0.415697ms)
+✔ Item • textura TGA encapsulada, dois ossos, dois clipes e reabertura independente da origem (100.431308ms)
+✔ Pose fixa • mantém o esqueleto no BMD avulso e respeita ausência de ação (30.161088ms)
+✔ Terreno autoral • camadas, altura, luz, dois tipos e poses de três instâncias (464.549786ms)
+✔ World2 • índice de mundo, prefixo numérico e resolução de Object2 em outra caixa (238.618298ms)
+✔ Recusa arquivo desconhecido sem trocar para vizinho, dependência ausente e item truncado (12.329436ms)
+✔ Asas de Geada • pacote original reproduzível, 2 seções, 5 ossos e 3 ações (79.337732ms)
+✔ MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento (987.351938ms)
+✔ MAP avulso • procura o mesmo nome e conteúdo em World1, sem trocar pelo vizinho (3.61004ms)
+✔ Par de pastas • exige o número correto, aceita caixa diferente e mantém o prefixo de origem (1.37432ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+✔ bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (renderer simulado) (3117.148444ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3303.586989
