@@ -1,0 +1,206 @@
+{
+  "base": "919bed99e465ea8281ef32908dce7d8f560376c7",
+  "tree": "56da28001f0ccdaaf9be0d6d576315dcf3c3028c",
+  "files": 6733,
+  "pairs": [
+    {
+      "id": 1,
+      "world": 22,
+      "object": 220,
+      "worldBytes": 1454301,
+      "objectBytes": 3846051
+    },
+    {
+      "id": 2,
+      "world": 19,
+      "object": 92,
+      "worldBytes": 1701724,
+      "objectBytes": 1834822
+    },
+    {
+      "id": 3,
+      "world": 31,
+      "object": 214,
+      "worldBytes": 2150900,
+      "objectBytes": 3492767
+    },
+    {
+      "id": 4,
+      "world": 20,
+      "object": 78,
+      "worldBytes": 1987429,
+      "objectBytes": 1728593
+    },
+    {
+      "id": 5,
+      "world": 20,
+      "object": 62,
+      "worldBytes": 1696793,
+      "objectBytes": 1689952
+    },
+    {
+      "id": 6,
+      "world": 4,
+      "object": 0,
+      "worldBytes": 327693,
+      "objectBytes": 0
+    },
+    {
+      "id": 7,
+      "world": 18,
+      "object": 68,
+      "worldBytes": 1279948,
+      "objectBytes": 1785948
+    },
+    {
+      "id": 8,
+      "world": 19,
+      "object": 113,
+      "worldBytes": 1619850,
+      "objectBytes": 2741920
+    },
+    {
+      "id": 9,
+      "world": 23,
+      "object": 141,
+      "worldBytes": 2159428,
+      "objectBytes": 3663090
+    },
+    {
+      "id": 10,
+      "world": 18,
+      "object": 20,
+      "worldBytes": 932481,
+      "objectBytes": 475402
+    },
+    {
+      "id": 11,
+      "world": 12,
+      "object": 22,
+      "worldBytes": 771299,
+      "objectBytes": 238031
+    },
+    {
+      "id": 12,
+      "world": 23,
+      "object": 68,
+      "worldBytes": 1524088,
+      "objectBytes": 1606636
+    },
+    {
+      "id": 19,
+      "world": 30,
+      "object": 41,
+      "worldBytes": 1759892,
+      "objectBytes": 527897
+    },
+    {
+      "id": 25,
+      "world": 20,
+      "object": 117,
+      "worldBytes": 1336812,
+      "objectBytes": 2813382
+    },
+    {
+      "id": 31,
+      "world": 35,
+      "object": 176,
+      "worldBytes": 2112588,
+      "objectBytes": 4153316
+    },
+    {
+      "id": 32,
+      "world": 30,
+      "object": 96,
+      "worldBytes": 2413117,
+      "objectBytes": 1767522
+    },
+    {
+      "id": 34,
+      "world": 28,
+      "object": 189,
+      "worldBytes": 2605512,
+      "objectBytes": 9385196
+    },
+    {
+      "id": 35,
+      "world": 33,
+      "object": 214,
+      "worldBytes": 2996991,
+      "objectBytes": 9035545
+    },
+    {
+      "id": 38,
+      "world": 20,
+      "object": 208,
+      "worldBytes": 2445539,
+      "objectBytes": 9235274
+    },
+    {
+      "id": 39,
+      "world": 21,
+      "object": 131,
+      "worldBytes": 1823659,
+      "objectBytes": 6009228
+    },
+    {
+      "id": 40,
+      "world": 15,
+      "object": 181,
+      "worldBytes": 1697216,
+      "objectBytes": 7919186
+    },
+    {
+      "id": 55,
+      "world": 28,
+      "object": 167,
+      "worldBytes": 2393874,
+      "objectBytes": 7515836
+    },
+    {
+      "id": 56,
+      "world": 28,
+      "object": 153,
+      "worldBytes": 1529167,
+      "objectBytes": 4474373
+    }
+  ],
+  "prefixes": [
+    [
+      "rain01.OZT",
+      "00 00 02 00 00 00 02 00 00 00 00 00"
+    ],
+    [
+      "TileGround02.OZJ",
+      "ff d8 ff e0 00 10 4a 46 49 46 00 01"
+    ],
+    [
+      "TerrainHeight.OZB",
+      "42 4d 38 04 42 4d 38 04 01 00 00 00"
+    ],
+    [
+      "Terrain.obj",
+      "00 13 0b 1e 00 5c a3 ae 44 b3 a3 2a"
+    ],
+    [
+      "Terrain.map",
+      "00 05 05 05 05 05 05 05 05 05 05 05"
+    ],
+    [
+      "bridge_shadow01.OZT",
+      "00 00 02 00 00 00 02 00 00 00 00 00"
+    ],
+    [
+      "PoseBox01.bmd",
+      "42 4d 44 0a 44 61 74 61 32 5c 4f 62"
+    ],
+    [
+      "bottle.ozt",
+      "00 00 02 00 00 00 02 00 00 00 00 00"
+    ],
+    [
+      "ston03.OZJ",
+      "ff d8 ff e0 00 10 4a 46 49 46 00 01"
+    ]
+  ]
+}
