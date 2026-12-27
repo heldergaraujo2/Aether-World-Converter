@@ -19,16 +19,18 @@ async function show(s,name,step,reset=true,index=0){
     });
     if(reset){$('view').selectedIndex=0;setView(0);}
   }
+  showSkeleton();
   $('filename').textContent=name;$('count').textContent=info.nodes;
   $('stats').textContent=info.instances+' instâncias  ·  '+info.uniqueMeshes+' malhas  ·  '+info.materials.length+' materiais';
-  const clips=$('clips'),old=clips.value;clips.replaceChildren(new Option(info.clips.length?'Todos os clipes':'Sem clipes',-1));
+  const clips=$('clips'),old=clips.value;clips.replaceChildren(new Option(info.clips.length?(info.source?.models?'Cena · primeira ação por modelo':'Todos os clipes'):'Sem clipes',-1));
   $('motion').replaceChildren();
   info.clips.forEach((c,i)=>{
     clips.add(new Option(c.name,i));const row=document.createElement('div');row.className='sub';
     row.textContent=c.name+' · '+[...new Set(c.tracks.map(t=>t.kind))].join(', ')+' · '+c.duration.toFixed(2)+' s';$('motion').append(row);
   });
-  if(!reset&&old)clips.value=old;
+  clips.value=(!reset&&old)?old:'-1';
   setClip();if(reset){past=[];future=[];dirty=false;$('filter').value='';}
+  if(reset&&info.source?.format==='bmd10')index=s.g.nodes.findIndex(n=>n.mesh!==undefined);
   tree();choose(Math.min(s.g.nodes.length-1,index),true);
   $('undo').disabled=!past.length;$('redo').disabled=!future.length;
   say([!render?'Sem WebGL. Visor indisponível.':'Cena validada',...info.warnings].join('\n'),!render);
@@ -39,7 +41,7 @@ function edit(fn){
   perform(async step=>{
     const old=snapshot(),g=structuredClone(scene.g),next=fn(g);
     await show({g,bin:scene.bin},$('filename').textContent,step,false,Number.isInteger(next)?next:selected);
-    past.push(old);if(past.length>25)past.shift();future=[];dirty=true;$('undo').disabled=false;$('redo').disabled=true;
+    past.push(old);if(past.length>(g.nodes.length>2000?4:25))past.shift();future=[];dirty=true;$('undo').disabled=false;$('redo').disabled=true;
   });
 }
 function historyMove(source,dest){
@@ -50,26 +52,53 @@ function historyMove(source,dest){
     source.pop();dest.push(old);dirty=true;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   });
 }
-async function openFiles(files){
-  if(!files.length||!replaceAllowed())return;
+let localFiles=new Map();
+async function loadSelected(main,files){
+  if(!main||!replaceAllowed())return;
   perform(async step=>{
-    const map=new Map();let bytes=0;
-    for(const f of files){
-      const n=f.webkitRelativePath||f.name;need(!map.has(n),'Arquivo ambíguo • '+n);map.set(n,f);
+    const cache=new Map();let bytes=0;
+    async function read(path){
+      const file=files.get(path);
+      need(file,'Referência ausente • '+path);
+      if(!cache.has(path)){
+        bytes+=file.size;need(bytes<=MAX,'Seleção acima de 128 MiB');
+        cache.set(path,new Uint8Array(await file.arrayBuffer()));
+      }
+      return cache.get(path);
     }
-    const candidates=[...map.keys()].filter(n=>importers.some(([re])=>re.test(n)));
-    const primary=candidates.filter(n=>!/\.(png|jpe?g|tga)$/i.test(n));
-    const names=primary.length?primary:candidates;
-    need(names.length,'Nenhum formato habilitado nesta seleção');
-    const choice=names.length===1?1:Number(prompt('Escolha o arquivo de cena pelo número\n'+names.slice(0,80).map((n,i)=>(i+1)+' · '+n).join('\n'),'1'));
-    const main=names[choice-1];need(main,'Seleção inválida');
-    const s=await openScene(main,async path=>{
-      const f=map.get(path);need(f,'Referência ausente • '+path);bytes+=f.size;need(bytes<=MAX,'Seleção acima de 128 MiB');
-      return new Uint8Array(await f.arrayBuffer());
-    });
+    read.names=files.keys();read.step=step;
+    read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
+    const s=await openScene(main,read);
     await show(s,main.split('/').at(-1),step);
   });
 }
+async function openFiles(files){
+  if(!files.length)return;
+  const map=new Map();
+  for(const f of files){
+    const n=f.webkitRelativePath||f.name;
+    if(map.has(n)){say('Arquivo ambíguo • '+n,true);return;}
+    map.set(n,f);
+  }
+  const candidates=[...map.keys()].filter(n=>importers.some(([re])=>re.test(n)));
+  const primary=candidates.filter(n=>!/(?:\.(png|jpe?g|tga)|(?:^|\/)(?:enc)?terrain\d*\.obj)$/i.test(n));
+  const names=primary.length?primary:candidates;
+  if(!names.length){say('Nenhum formato habilitado nesta seleção',true);return;}
+  if(names.length===1&&files.length===1&&/\.(map|bmd)$/i.test(names[0])){
+    say('Use Data para autorizar a pasta e as texturas ou abra AbrirMapaOuItem.cmd no Windows.',true);
+    return;
+  }
+  if(names.length===1){await loadSelected(names[0],map);return;}
+  localFiles=map;
+  const rank=n=>/\.map$/i.test(n)?0:/\/item\//i.test(n)?1:2;
+  names.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'pt-BR',{numeric:true}));
+  const menu=$('entries');menu.replaceChildren(new Option('Escolha o mapa ou item',''));
+  for(const n of names)menu.add(new Option(n.split('/').slice(-2).join('/'),n));
+  $('library').hidden=false;
+  say('Pasta autorizada. Escolha um arquivo na lista e clique em Carregar.');
+}
+$('loadEntry').onclick=()=>loadSelected($('entries').value,localFiles);
+$('bones').onchange=()=>{if(scene){tree();showSkeleton();}};
 const replaceAllowed=()=>!dirty||confirm('Abrir outra cena e descartar alterações não salvas?');
 $('lab').onclick=()=>{if(replaceAllowed())perform(async step=>show(await laboratory(),'Portão das Marés',step,true,4));};
 $('open').onclick=()=>$('files').click();$('dir').onclick=()=>$('folder').click();
@@ -96,8 +125,8 @@ $('save').onclick=()=>perform(async step=>{
   download('mapa.aether-scene.json',out,'application/json');dirty=false;
 });
 $('export').onclick=()=>perform(async step=>{
-  const files=await exportPackage(scene,step);await step('Finalizando',99);
-  if($('format').value==='zip')download('Aether-Unreal.zip',zipFiles(files),'application/zip');
+  const files=await exportPackage(scene,step,$('format').value==='both');await step('Finalizando',99);
+  if($('format').value!=='glb')download('Aether-Unreal.zip',zipFiles(files),'application/zip');
   else download('scene.glb',files['scene.glb'],'model/gltf-binary');
   say('Pacote gerado · '+report.clips.length+' clipes preservados no GLB. Validar na Unreal.');
 });

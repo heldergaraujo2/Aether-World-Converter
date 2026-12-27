@@ -1,8 +1,10 @@
 # Aether World Converter
 
-Editor e conversor local de mapas 3D autorais. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. A integração com a Unreal Engine 5.9 aguarda execução em laboratório. O Windows x64 ainda requer teste de abertura.
+Versão 1.1. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. A integração com a Unreal Engine 5.9 aguarda execução em laboratório. O Windows x64 ainda requer teste de abertura.
 
-**Escopo da amostra.** WorldN e ObjectN têm um inventário por número. Esta versão não abre os mapas binários de MU Online nem reconstrói suas animações. Use arquivos próprios nos formatos suportados.
+**O que já abre**. AWC lê o perfil MAP aberto v0, busca os objetos no par WorldN e ObjectN e abre itens BMD v10 com texturas, esqueleto e ações internas. A versão do arquivo `EncTerrain1.map` do print continua incompatível. Não existe substituição automática por outro mapa. Consulte [Mapas e itens](docs/MAPAS_E_ITENS.md) para ver as condições de entrada.
+
+Para testar agora, extraia o pacote, abra o EXE, clique em **Data / Pasta**, escolha `samples\Data` e carregue `Item/AsasDeGeada.bmd`. Marque **Mostrar esqueleto** e confira as três ações. Para o mapa de teste, selecione `World1/Terrain.map`. A opção **GLB + glTF (ZIP)** entrega as duas variantes da cena. No Windows com Node 22+, `AbrirMapaOuItem.cmd` oferece o seletor de arquivo direto e gera a prévia local.
 
 ## Começar
 
@@ -32,5 +34,5 @@ A pasta conterá scene.glb, manifest.json e report.json. O destino final é o Ed
 - Entradas para recursos próprios em GLB, glTF, Wavefront OBJ/MTL, JPEG, PNG, TGA, .height.json e .aether-scene.json. Exportação GLB de uma cena com recursos embutidos. Sem backend FBX/USD, Landscape nativo, VFX, retarget ou reconstrução de lógica externa.
 - Código próprio com licença a definir pelo proprietário. Avisos de terceiros em vendor. O pacote exclui dados do cliente e o ZIP antigo.
 
-No repositório consulte também docs/AUDITORIA.md, docs/ADR-001_PIPELINE.md, docs/RELATORIO_FINAL.md e PROJECT_MEMORY. Para reproduzir os testes na árvore de fontes execute `python packaging/bundle.py` e depois `node --test tests/core.test.mjs tests/mcp.test.mjs tests/viewport.test.mjs`. Gere os arquivos portáteis em uma pasta vazia com `python packaging/package.py ../build-awc` usando Python 3.12, GNU GCC/binutils x64 com i386pep em Linux ou um terminal x64 do Visual Studio com compilador C em Windows.
+No repositório consulte também docs/AUDITORIA.md, docs/ADR-001_PIPELINE.md, docs/RELATORIO_FINAL.md e PROJECT_MEMORY. Para reproduzir os testes na árvore de fontes execute `python packaging/bundle.py` e depois `node --test tests/core.test.mjs tests/legacy.test.mjs tests/mcp.test.mjs tests/viewport.test.mjs`. Gere os arquivos portáteis em uma pasta vazia com `python packaging/package.py ../build-awc` usando Python 3.12, GNU GCC/binutils x64 com i386pep em Linux ou um terminal x64 do Visual Studio com compilador C em Windows.
 

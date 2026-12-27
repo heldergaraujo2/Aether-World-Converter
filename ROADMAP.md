@@ -1,8 +1,8 @@
 # Roadmap
 
-1. Entregue o núcleo GLB, pacote de trabalho, inventário de pares, editor local, MCP e piloto original. Ver docs/RELATORIO_FINAL.md.
+1. Entregues o núcleo GLB e glTF, editor, MCP, piloto, perfis abertos MAP v0 e BMD v10 e exemplos autorais. Ver docs/RELATORIO_FINAL.md.
 2. Aguardando o agente local. Medir Windows, WebGL, UE 5.9, slots de material, IDs e reabertura. Verificar cada animação em PIE e devolver relatório completo.
 3. Corrigir falhas reproduzidas no relatório. Priorizar perdas de clipes, vínculos de material, divergências de coordenadas e visibilidade. Avaliar uso de Sequencer e curvas de materiais para canais sem suporte nativo. Acrescentar atualização de cenas modificadas no mesmo nível sem duplicações.
-4. Para ler os mapas próprios no formato antigo, obter especificação compatível, recursos de teste autorais e descrição dos movimentos dependentes de código. Criar adaptador independente por versão e testar a relação WorldN/ObjectN sem utilizar os níveis comerciais.
+4. Para ampliar perfis, obter especificações legítimas de cada versão e amostras próprias. Confirmar disposição, escala, efeitos e animações determinadas por código. Identificar incompatibilidades explicitamente e manter o acervo comercial apenas para inventário.
 5. Medir terrenos maiores, streaming, colisão, NavMesh, Landscape, World Partition e uso de memória da GPU. Avaliar USD e formatos adicionais depois de validar o fluxo atual.
 

@@ -17,9 +17,25 @@ Para iniciar diretamente use `node .\awc.mjs mcp "C:\AWC\work"` e uma raiz de tr
 | awc_verify | `{"folder":"Piloto01"}` | Confere SHA-256, GLB, IDs e inventário das animações. |
 | awc_import_unreal | `{"folder":"Piloto01"}` | Abre editor configurado e chama o script fixo do laboratório. |
 
-Uma operação de ferramenta por vez. Caminhos relativos ficam dentro da área dedicada ao agente. O servidor rejeita links na resolução, caminhos externos e destinos existentes. Não coloque segredos na raiz. O processo deve ter somente acesso normal do usuário. AWC_DATA, se fornecida, serve exclusivamente ao inventário. Não há ferramentas de terminal, exclusão, upload ou alteração global de configuração.
+Uma operação de ferramenta por vez. Caminhos relativos ficam dentro da área dedicada ao agente. O servidor rejeita links na resolução, caminhos externos e destinos existentes. Não coloque segredos na raiz. O processo deve ter somente acesso normal do usuário. AWC_DATA, se fornecida, permite o inventário e a leitura dos perfis especificados a seguir. Escolha uma árvore com arquivos autorizados. Não há ferramentas de terminal, exclusão, upload ou alteração global de configuração.
 
 As variáveis AWC_UE_EDITOR e AWC_UE_LAB habilitam a integração. O configurador gera a segunda quando informado o editor e fixa AWCLab.uproject. O editor precisa do marcador .awc-lab. Não encerre o processo à força durante o salvamento. O cancelamento de exportação é cooperativo. Cancelar uma chamada de editor já iniciada não interrompe uma gravação de ativos.
 
 [Transporte MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · [Ferramentas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [OpenCode](https://opencode.ai/docs/mcp-servers/)
 
+## Mapas e itens na versão 1.1
+
+Para usar os exemplos inclusos, no PowerShell da pasta do programa defina `$env:AWC_DATA = (Resolve-Path ".\samples\Data").Path` antes de executar o configurador. O agente pode chamar as seguintes ferramentas.
+
+| Chamada | Argumentos |
+|---|---|
+| awc_validate | `{"input":"@data/World1/Terrain.map"}` |
+| awc_animations | `{"input":"@data/Item/AsasDeGeada.bmd"}` |
+| awc_export | `{"input":"@data/Item/AsasDeGeada.bmd","output":"Asas01","format":"both"}` |
+| awc_preview | `{"input":"@data/World1/Terrain.map","output":"Mundo01"}` |
+| awc_verify | `{"folder":"Asas01"}` |
+| awc_import_unreal | `{"folder":"Asas01"}` |
+
+O último comando depende do laboratório Unreal 5.9. O formato opcional `both` acrescenta glTF e BIN ao GLB. Sem esse parâmetro a exportação mantém o pacote padrão. O leitor de `@data/` aceita somente um MAP imediato de WorldN ou BMD de Item ou ObjectN, com dependências na pasta correspondente. A área de trabalho isolada continua aceitando os demais formatos. O programa não grava em @data. Reserve a cópia do cliente comercial só a awc_scan. A validação, a prévia e a exportação exigem material próprio ou autorizado. O agente de teste gera seu próprio Data em work.
+
+O MCP responde com erro para arquivo desconhecido ou dependência obrigatória ausente. Não avance para importação nesse caso. `awc_verify` reabre a cena, valida os IDs, o hash e os clipes. Em pacotes duplos compara também o JSON e os bytes das duas variantes. `unreal: NOT RUN` é o estado da verificação de arquivo. Apenas o recibo do Editor pode confirmar a importação.

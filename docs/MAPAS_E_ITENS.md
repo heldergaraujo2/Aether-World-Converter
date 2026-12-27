@@ -1,0 +1,53 @@
+# AWC 1.1 para mapas e itens
+
+## Abrir sem instalar o Node
+
+1. Extraia a pasta portátil completa. Abra `AetherWorldConverter.exe` no Windows x64 com um navegador compatível com WebGL. `Aether.html` também abre diretamente.
+2. Clique em **Data / Pasta** e selecione `samples\Data` do pacote. A permissão do navegador vale para a árvore selecionada. O processamento ocorre localmente.
+3. Na lista **Mapas e itens**, escolha `Item/AsasDeGeada.bmd` e clique em **Carregar**. Selecione **Frente**, marque **Mostrar esqueleto** e escolha uma das três ações. Use o controle de tempo para percorrer os quadros. Os números ao lado dos materiais informam o canal e o UV. O esqueleto desenhado é auxiliar e fica fora da exportação.
+4. Na mesma lista, escolha `World1/Terrain.map`. Clique em **Carregar**. O mapa de ensaio tem 256 × 256 células, três objetos no centro e dois deles têm animação. Pesquise `obj_00001` e dê duplo clique para aproximar. O primeiro resultado é a bandeira com malha reutilizada. Use a roda para afastar, arraste para orbitar e use o botão direito para deslocar a câmera.
+5. Escolha **Pacote Unreal** e clique em **Exportar**. Extraia a pasta gerada. O pacote contém `scene.glb`, `manifest.json` e `report.json`. **GLB + glTF (ZIP)** acrescenta `scene.gltf` e `scene.bin`. Mantenha os dois juntos. **Somente GLB** grava o arquivo isolado. Importe uma única variante. A automação da Unreal usa o GLB.
+6. Para editar depois, salve também o projeto `.aether-scene.json`. A edição altera a cópia de trabalho. AWC não grava de volta no cliente.
+
+Com recursos próprios, selecione a pasta Data que contém as pastas irmãs WorldN e ObjectN. Para abrir só itens, a pasta Item basta. O botão **Abrir** serve para arquivos autocontidos ou um conjunto de arquivos no mesmo diretório. Se o navegador vir um único arquivo sem suas dependências, use **Data / Pasta**. Respeite os direitos de uso das fontes.
+
+## Seletor direto do Windows
+
+Com Node.js 22 ou superior no PATH, abra `AbrirMapaOuItem.cmd`. Ele usa a janela de arquivos do Windows PowerShell e procura as dependências adjacentes. Selecione um MAP ou BMD próprio. A ferramenta exporta a cena inicial, grava os diagnósticos e abre `preview.html` no navegador padrão. Cada execução usa uma pasta nova em `%USERPROFILE%\AetherWorldConverter\Exportacoes`. Se editar a prévia, exporte de novo para incorporar as alterações. O seletor nativo requer avaliação no Windows.
+
+**Limite do exemplo do print**. `World1/EncTerrain1.map` do acervo não tem o cabeçalho do perfil suportado. A seleção falha explicitamente. AWC não abre outro arquivo em seu lugar. Os arquivos `Terrain.map` e `Terrain.obj` sem prefixo são entradas distintas. A compatibilidade visual desse acervo não foi testada. Uma cena completa da versão do print continua pendente. Não há importação de conteúdo protegido ou reconstrução do nível comercial.
+
+## Arquivos que o leitor espera
+
+| Entrada | Relações e convenções do perfil | Tratamento |
+|---|---|---|
+| `Data/WorldN/Nome.map` | 3 blocos de 65.536 bytes após índice do mundo N−1 ou versão 0 e índice. No cabeçalho simples de MAP aceita-se o índice 0. | Duas camadas e intensidade, 255 indica camada superior ausente. |
+| `Data/WorldN/Nome.obj` | Mesmo nome-base. Índice ou versão 0 e índice, quantidade de registros e 30 bytes por instância. | Tipo, XYZ, ângulos em graus e escala. Tabela binária, distinguida do Wavefront textual. |
+| `TerrainHeight.ozb` ou `.bmp` | BMP indexado de 8 bits, sem compressão, 256². Campo de altura em ordem de armazenamento. | Malha de 256 m por lado, passo vertical assumido de 1,5 cm, borda repetida. Sem Landscape. |
+| Pisos e iluminação | `TileGrass01`, `TileGround01` e outras famílias de `tileName` no código. `TerrainLight` é opcional. | Cor composta com a luz em 1K, 2K ou 4K. A conversão reduz resolução por célula e perde a separação das camadas na malha. |
+| `Data/ObjectN` | `Object01.bmd` corresponde ao tipo 0 e assim por diante. World1 também consulta a tabela de nomes de `objectFiles`. | Reutiliza malha, materiais e texturas. Rig próprio por instância animada. Um tipo sem modelo bloqueia a conversão. |
+| `Item/*.bmd` ou BMD individual | Perfil aberto v10, pequenas estruturas binárias, índices de vértices, normais, UV, faces triangulares ou quadrangulares, ossos, posições e rotações por ação. | Instância independente. Pose de repouso da primeira ação. Um osso por vértice. Nomes de ossos originais nos metadados. |
+| Textura junto ao BMD | JPG procura OZJ, JPG e PNG. TGA procura OZT, TGA e PNG. Resolução sem diferenciar caixa, ambiguidades bloqueadas. | OZJ com JPEG a partir do byte 24, OZT com TGA a partir do byte 4. Cores sRGB. Transparência inferida pelos pixels. |
+
+O eixo vertical passa de Z para Y e o sistema converte centímetros para metros por `(x,z,-y) × 0,01`. Nomes de arquivos são resolvidos dentro do escopo autorizado. AWC rejeita formatos desconhecidos, arquivos truncados, dependências obrigatórias ausentes e referências incompatíveis. A lista de pares gerada por scan é só inventário.
+
+## Animações e fidelidade
+
+O leitor preserva as ações internas suportadas como clipes separados. Na visualização geral, roda a primeira ação por modelo BMD. Para avaliar cada uma, selecione-a individualmente. A exportação inclui as demais mesmo quando o visor está pausado. A mesma ação de uma malha compartilhada reúne os canais de cada cópia. A edição de posição de uma instância animada move a raiz do seu esqueleto.
+
+Uma única pose sem movimento não cria um clipe artificial. Objetos estáticos em mapas usam geometria na pose inicial. O item avulso mantém seu esqueleto disponível. Se a origem não contém osso próprio, o programa não cria um rig de personagem. Não estão implementados retarget, vínculo a um personagem externo, velocidades determinadas por lógica do jogo, animações externas de água ou vegetação, partículas, ATT, colisão ou navegação prontas. As trilhas de translação bloqueada ficam no manifesto e não geram root motion. Repetição e taxa de 24 Hz são suposições configuráveis quanto à taxa. Uma ação de pose única pode ter duração zero. Não há conversão para FBX ou USD.
+
+Para a CLI e o MCP, defina `AWC_BMD_FPS` de 1 a 120 e `AWC_TILE_QUALITY` em 4, 8 ou 16 texels por célula antes de iniciar o processo. Valores padrão de 24 e 16. Os limites incluem 128 MiB de entrada agregada, 2.048 arquivos lidos na CLI, 50 mil nós, 16 megapixels por imagem e 128 MiB no GLB. Reduza a qualidade do piso se o uso de memória for alto. O editor não mede fidelidade automática em relação ao jogo.
+
+## Exemplos reproduzíveis
+
+No PowerShell do pacote, execute uma linha por vez com destinos ainda inexistentes.
+
+```powershell
+node .\awc.mjs preview ".\samples\Data\World1\Terrain.map" ".\TesteMapa"
+node .\awc.mjs gltf ".\samples\Data\Item\AsasDeGeada.bmd" ".\TesteAsas"
+node .\awc.mjs verify ".\TesteAsas"
+```
+
+Os exemplos desta pasta vieram dos geradores `tests/legacy-fixture.mjs` e `tests/wing-fixture.mjs`. Os nomes Tree01 e Stone01 exercitam a tabela de tipos. Representam uma bandeira e uma placa geométrica originais. Nenhuma parte do mapa de referência é necessária. Confira a lista completa de testes em [MISSAO_AGENTE_MCP.md](../MISSAO_AGENTE_MCP.md).
+

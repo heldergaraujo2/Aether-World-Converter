@@ -31,10 +31,30 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit('Expected PE x64')
     entries={'Aether.html':(dest/'Aether.html').read_bytes(),exe.name:data}
     paths=['README.md','MISSAO_AGENTE_MCP.md','awc.mjs','packaging/deps.lock','integrations/unreal/import_awc.py',
-           'tools/configure.mjs','tools/agent-check.mjs','tests/fixtures_original/Portao.glb',
+           'AbrirMapaOuItem.cmd','tools/pick.mjs','tools/configure.mjs','tests/legacy-fixture.mjs','tests/wing-fixture.mjs','docs/MAPAS_E_ITENS.md','tests/fixtures_original/color.jpg','tools/agent-check.mjs','tests/fixtures_original/Portao.glb',
            'vendor/jpeg.cjs','vendor/Apache-2.0.txt','vendor/jpeg-LICENSE.txt','vendor/three-LICENSE.txt',
            'docs/GUIA_INSTALACAO.md','docs/GUIA_UNREAL_5_9.md','docs/MCP.md','docs/FORMATO.md',
            'docs/aether-scene.schema.json','docs/FONTES_E_LICENCAS.md','docs/MATRIZ_FORMATOS.md']
+    # Outputs of the two original model generators only. Never walk a client's Data folder.
+    paths.extend([
+        'samples/Data/Item/Aco.png',
+        'samples/Data/Item/AsasDeGeada.bmd',
+        'samples/Data/Item/Gelo.png',
+        'samples/Data/Item/PEDRA.ozj',
+        'samples/Data/Item/Placa.bmd',
+        'samples/Data/Item/Vela.bmd',
+        'samples/Data/Item/tecido.OZT',
+        'samples/Data/Object1/PEDRA.ozj',
+        'samples/Data/Object1/Stone01.bmd',
+        'samples/Data/Object1/Tree01.bmd',
+        'samples/Data/Object1/tecido.OZT',
+        'samples/Data/World1/Terrain.map',
+        'samples/Data/World1/Terrain.obj',
+        'samples/Data/World1/TerrainHeight.OZB',
+        'samples/Data/World1/TerrainLight.ozj',
+        'samples/Data/World1/TileGrass01.OZJ',
+        'samples/Data/World1/TileGrass02.ozt',
+    ])
     for part in ('app/core','app/cli'):
         paths.extend(p.relative_to(ROOT).as_posix() for p in sorted((ROOT/part).glob('*.mjs')))
     for item in paths:

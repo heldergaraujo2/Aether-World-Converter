@@ -1,3 +1,4 @@
+import {legacy} from './world.mjs';
 import {txt,need,pixels,encodePNG,refPath,cleanPath} from './codec.mjs';
 import {Builder,loadGLTF,loadWork,heightmap,imageCard} from './scene.mjs';
 
@@ -78,6 +79,7 @@ async function wavefront(name,a,read){
   return b.finish();
 }
 export const importers=[
+  [/\.(map|bmd)$/i,legacy],
   [/\.aether-scene\.json$/i,loadWork],[/\.height\.json$/i,heightmap],[/\.(glb|gltf)$/i,loadGLTF],
   [/\.obj$/i,wavefront],[/\.(png|jpe?g|tga)$/i,imageCard]
 ];

@@ -1,0 +1,174 @@
+import {need,view,cleanPath,encodePNG} from './codec.mjs';
+import {Builder,plane} from './scene.mjs';
+import {prepareModel,meters,bmdRotation,decodeLegacyImage} from './bmd.mjs';
+
+const worldRanges=[
+  [0,13,'Tree'],[20,8,'Grass'],[30,5,'Stone'],[40,3,'StoneStatue'],[43,1,'SteelStatue'],[44,3,'Tomb'],
+  [50,2,'FireLight'],[52,1,'Bonfire'],[55,1,'DoungeonGate'],[56,2,'MerchantAnimal'],[58,1,'TreasureDrum'],
+  [59,1,'TreasureChest'],[60,1,'Shop'],[65,3,'SteelWall'],[68,1,'SteelDoor'],[69,6,'StoneWall'],[75,4,'StoneMuWall'],
+  [80,1,'Bridge'],[81,4,'Fence'],[85,1,'BridgeStone'],[90,1,'StreetLight'],[91,3,'Cannon'],[95,1,'Curtain'],
+  [96,2,'Sign'],[98,4,'Carriage'],[102,2,'Straw'],[105,1,'Waterspout'],[106,4,'Well'],[110,1,'Hanging'],
+  [111,1,'Stair'],[115,5,'House'],[120,1,'Tent'],[121,6,'HouseWall'],[127,3,'HouseEtc'],[130,3,'Light'],
+  [133,1,'PoseBox'],[140,7,'Furniture'],[150,1,'Candle'],[151,3,'Beer']
+];
+const pad=n=>String(n).padStart(2,'0');
+export function objectFiles(world,type){
+  const names=['Object'+pad(type+1),'Object'+(type+1)];
+  if(world===1){
+    const group=worldRanges.find(([start,n])=>type>=start&&type<start+n);
+    if(group)names.push(group[2]+pad(1+type-group[0]));
+    if(type===60)names.push('Ship01');
+    if(type>=140&&type<=146)names.push('Forniture'+pad(type-139));
+  }
+  return [...new Set(names)].map(n=>n+'.bmd');
+}
+export function tileName(i){
+  if(i<2)return 'TileGrass'+pad(i+1);
+  if(i<5)return 'TileGround'+pad(i-1);
+  if(i===5)return 'TileWater01';
+  if(i===6)return 'TileWood01';
+  if(i<=13)return 'TileRock'+pad(i-6);
+  if(i>=14&&i<=29)return 'TileExtra'+pad(i-13);
+  throw Error('ID de piso não mapeado • '+i);
+}
+export function entries(bytes,mapByte){
+  const d=view(bytes),version=bytes[0];
+  const offset=bytes.length%30===3?3:4;
+  need(bytes.length>=offset&&version===(offset===4?0:mapByte)&&bytes.length===offset+30*d.getUint16(offset-2,true),'Tabela de objetos incompatível com o mapa');
+  if(offset===4)need(bytes[1]===mapByte,'Número do mundo divergente');
+  const list=[];
+  for(let p=offset;p<bytes.length;p+=30){
+    const type=d.getUint16(p,true);
+    const values=Array.from({length:7},(_,k)=>d.getFloat32(p+2+k*4,true));
+    const scale=values[6];
+    need(values.every(Number.isFinite)&&Math.abs(scale)>1e-6&&Math.abs(scale)<1000&&type<10000,'Transformação inválida no objeto '+list.length);
+    list.push({type,translation:meters(values.slice(0,3)),rotation:bmdRotation(values.slice(3,6),true),scale:[scale,scale,scale]});
+  }
+  return list;
+}
+export function openLayers(a){
+  const start=a.length-3*65536;
+  need((start===1||start===2)&&a[0]===0,'Entrada MAP não reconhecida. Somente dados de terreno abertos no perfil 0. Nenhum outro mapa foi carregado.');
+  return {world:a[start-1],base:a.subarray(start,start+65536),over:a.subarray(start+65536,start+131072),blend:a.subarray(start+131072)};
+}
+export function heights(a){
+  const off=a[4]===66&&a[5]===77?4:0,v=view(a);
+  need(a.length>off+54&&a[off]===66&&a[off+1]===77&&v.getInt32(off+18,true)===256&&Math.abs(v.getInt32(off+22,true))===256&&v.getUint16(off+28,true)===8&&v.getUint32(off+30,true)===0,'OZB requer BMP 256×256 de 8 bits');
+  const s=off+v.getUint32(off+10,true);
+  need(s>=off+54&&s+65536<=a.length,'OZB truncado');
+  return a.slice(s,s+65536);
+}
+function sample(img,x,y){
+  return 4*((y%img.h)*img.w+(x%img.w));
+}
+async function terrain(ctx,folder,map){
+  const {b,lookup,step,quality}=ctx;
+  const elev=heights((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
+  const light=await lookup([folder+'TerrainLight.ozj',folder+'TerrainLight.jpg',folder+'TerrainLight.png'],true);
+  const lighting=light?await decodeLegacyImage(light.bytes,light.name):null;
+  const unique=[...new Set([...map.base,...map.over])].filter(k=>k!==255),tiles=new Map();
+  need(!map.base.includes(255),'Camada base com tile ausente');
+  for(const k of unique){
+    const stem=tileName(k);
+    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext));
+    const img=await decodeLegacyImage(src.bytes,src.name);
+    tiles.set(k,img);
+  }
+  const res=quality*256,rgba=new Uint8Array(res*res*4);
+  for(let row=0;row<res;row++){
+    if(row%(quality*32)===0)await step('Compondo o piso',10+Math.floor(30*row/res));
+    const y=Math.floor(row/quality),fy=(row%quality+.5)/quality;
+    const sy=Math.floor((row+.5)*64/quality);
+    for(let col=0;col<res;col++){
+      const x=Math.floor(col/quality),fx=(col%quality+.5)/quality;
+      const i=y*256+x,k=i+(x===255?0:1),down=y===255?0:256,alpha=map.blend;
+      const m=tiles.get(map.base[i]),n=tiles.get(map.over[i]);
+      const f=n?((alpha[i]*(1-fx)+alpha[k]*fx)*(1-fy)+(alpha[i+down]*(1-fx)+alpha[k+down]*fx)*fy)/255:0;
+      const sx=Math.floor((col+.5)*64/quality);
+      const p=sample(m,sx,sy),q=n?sample(n,sx,sy):0,t=(row*res+col)*4;
+      const li=lighting?sample(lighting,Math.floor(col*lighting.w/res),Math.floor(row*lighting.h/res)):0;
+      for(let c=0;c<3;c++){
+        const v=m.data[p+c]*(1-f)+(n?n.data[q+c]*f:0);
+        rgba[t+c]=Math.round(v*(lighting?lighting.data[li+c]/255:1));
+      }
+      rgba[t+3]=255;
+    }
+  }
+  const tex=b.image('Surface',await encodePNG(res,res,rgba));
+  const material=b.g.materials.push({name:'Terrain',pbrMetallicRoughness:{baseColorTexture:{index:tex},metallicFactor:0,roughnessFactor:1}})-1;
+  const geom=plane(256,256,256,256,(x,z)=>.015*elev[Math.min(255,256-z)*256+Math.min(x,255)]);
+  for(let i=1;i<geom.uv.length;i+=2)geom.uv[i]=1-geom.uv[i];
+  const meta={type:'mesh',grid:[256,256],layers:2,tiles:unique.length,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
+  b.node('terrain',{name:'Terreno',mesh:b.mesh('Terrain',geom,material),translation:[128,0,-128]},null,{terrain:meta,collision:'complex'});
+  return meta;
+}
+
+// Exactly one selected input. No replacement of a rejected file by its neighbour.
+export async function legacy(name,bytes,read){
+  const b=new Builder(),models=[],materials=new Map(),warnings=[];
+  const step=read.step??(async()=>{}),quality=read.tileQuality??16,fps=read.fps??24;
+  need([4,8,16].includes(quality)&&Number.isFinite(fps)&&fps>=1&&fps<=120,'Perfil de qualidade inválido');
+  const folder=name.slice(0,name.lastIndexOf('/')+1),file=name.slice(folder.length);
+  const index=new Map();
+  for(const path of read.names??[]){
+    const key=path.toLowerCase();
+    if(index.has(key)&&path!==index.get(key))index.set(key,null);else index.set(key,path);
+  }
+  async function lookup(options,optional=false){
+    for(const path of options){
+      const real=index.get(cleanPath(path).toLowerCase());
+      if(real===null)throw Error('Arquivos com nomes ambíguos • '+path);
+      if(real)return {name:real,bytes:await read(real)};
+    }
+    if(optional)return null;
+    throw Error('Dependência ausente • '+options[0]+' • selecione a pasta Data completa.');
+  }
+  const ctx={b,models,materials,step,quality,fps,lookup};
+  const meta={entry:file,format:'bmd10',models,fpsAssumed:fps};
+  if(/\.bmd$/i.test(file)){
+    const model=await prepareModel(ctx,name,bytes,true);
+    model.instantiate('item',{});
+    if(!model.summary.animated)warnings.push('Somente pose de repouso. Não há movimento embutido neste arquivo.');
+    if(!model.summary.bones)warnings.push('Sem esqueleto próprio. Animações externas do personagem não foram fornecidas.');
+  }else{
+    const layers=openLayers(bytes);
+    const match=/^(.*?)(World\s*(\d+))\/$/i.exec(folder);
+    need(match&&Number(match[3])>0,'Abra o MAP dentro de Data/WorldN. Pelo navegador use Pasta e selecione Data.');
+    const number=Number(match[3]),siblings=match[1]+'Object'+number+'/';
+    need(layers.world===number-1,'O índice interno do MAP diverge de World'+number);
+    const objectName=folder+file.slice(0,-4)+'.obj';
+    const placements=entries((await lookup([objectName])).bytes,layers.world);
+    const types=[...new Set(placements.map(p=>p.type))].sort((a,b)=>a-b);
+    const definitions=new Map(),missing=[];
+    for(const type of types){
+      const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
+      if(!found)missing.push(type);else definitions.set(type,found);
+    }
+    need(!missing.length,'BMD não localizado em Object'+number+' para os tipos '+missing.slice(0,20).join(', '));
+    await step('Lendo a altura e as camadas',8);
+    meta.format='world0';meta.world=number;meta.placements=placements.length;
+    meta.terrain=await terrain(ctx,folder,layers);
+    let progress=0;
+    for(const [type,entry]of definitions){
+      if(progress%4===0)await step('Modelo '+(progress+1)+' / '+types.length,42+Math.floor(40*progress/types.length));
+      progress++;
+      try{
+        const model=await prepareModel(ctx,entry.name,entry.bytes);
+        model.summary.type=type;definitions.set(type,model);
+      }catch(e){throw Error(entry.name+' • '+e.message);}
+    }
+    for(const [i,p] of placements.entries()){
+      const {type,...trs}=p;
+      if(i%256===0)await step('Instâncias '+(i+1)+' / '+placements.length,83);
+      definitions.get(type).instantiate('obj_'+String(i+1).padStart(5,'0'),trs,{objectType:type});
+    }
+    warnings.push('Terreno em malha com duas camadas compostas. ATT, água dinâmica, efeitos e regras do cliente não foram traduzidos.');
+    if(!meta.terrain.lightmap)warnings.push('Sem TerrainLight compatível, usado apenas o piso.');
+  }
+  if(b.g.animations?.length)warnings.push('Clipes BMD a '+fps+' Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.');
+  if(models.some(m=>m.lockedTranslations))warnings.push('Translação bloqueada preservada no manifesto, sem aplicação de root motion.');
+  warnings.push('Transparência inferida pelos pixels. Verifique o material no destino.');
+  b.g.extras={awcImport:meta,warnings};
+  return b.finish();
+}
+

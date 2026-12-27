@@ -48,6 +48,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
 footer{border-top:1px solid var(--line);color:var(--sub);border-bottom:none;font-size:12px}
 footer b{font-weight:500;color:var(--a)}.spacer{flex:1}#format{width:auto}
 progress{accent-color:var(--a);height:6px}#cancel{padding:1px 8px}
+#library{min-width:0}#library label{flex:1;min-width:0}
 input[type=checkbox]{width:auto;accent-color:var(--a)}
 #stage.over{outline:2px dashed var(--a);outline-offset:-12px}
 [hidden]{display:none!important}
@@ -57,18 +58,22 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.0</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
-<button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir">Pasta</button>
+<button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Autorizar pasta Data, Item ou pasta com dependências">Data / Pasta</button>
 <button id="save">Salvar projeto</button>
-<select id="format" aria-label="Saída"><option value="zip">Pacote Unreal</option><option value="glb">Somente GLB</option></select>
+<select id="format" aria-label="Saída"><option value="zip">Pacote Unreal</option><option value="glb">Somente GLB</option><option value="both">GLB + glTF (ZIP)</option></select>
 <button class="primary" id="export">Exportar ↓</button>
 </header>
 <main>
 <aside>
+<div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
+<div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
+<label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
+<button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
 <div class="head"><h2>Hierarquia</h2><span id="count" class="mono"></span></div>
 <input id="filter" type="search" placeholder="Filtrar objetos" aria-label="Filtrar objetos">
-<div id="tree"></div>
+<label><input type="checkbox" id="bones"> Mostrar esqueleto</label><div id="tree"></div>
 <div class="head sep"><h2>Diagnóstico</h2><button id="verify">Validar</button></div>
 <div id="log" role="status">Preparando cena…</div>
 </aside>

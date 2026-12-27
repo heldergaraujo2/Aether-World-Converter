@@ -1,4 +1,4 @@
-# Missão local · avaliação do Aether World Converter 1.0
+# Missão local · avaliação do Aether World Converter 1.1
 
 Você é o agente responsável por testar no Windows a versão entregue na branch awc/mission-01 de heldergaraujo2/Aether-World-Converter. Trabalhe na pasta extraída do pacote ou na cópia isolada da branch. Preserve o histórico. Não altere a main nem o Age of Aether. Não execute arquivos do cliente, do editor antigo ou de terceiros. Não publique resultados. Não copie o conteúdo comercial.
 
@@ -6,7 +6,7 @@ Você é o agente responsável por testar no Windows a versão entregue na branc
 
 Leia README.md, docs/GUIA_INSTALACAO.md, docs/MCP.md e docs/GUIA_UNREAL_5_9.md. Verifique a política Storage-Guard e o espaço antes de gerar cache. Confira os hashes do pacote, a presença do Node 22+ e a instalação real da Unreal 5.9. Não substitua a versão da engine. Se não houver 5.9, conclua o restante e marque G-UE como NOT RUN.
 
-Confirme o caminho do diretório Data apenas se estiver acessível por meios autorizados. A variável AWC_DATA deve apontar para a pasta que contém World1 e Object1, sem colocar o cliente na área de trabalho do MCP. Defina AWC_UE_EDITOR com o caminho absoluto real de UnrealEditor-Cmd.exe 5.9 somente se a versão estiver disponível. Nunca aponte para projeto de produção.
+Use preferencialmente o Data dos exemplos autorais. A amostra pública do cliente é restrita a inventário por awc_scan. Não converta nem reconstrua recursos comerciais. Se usar a árvore autoral fornecida no pacote, defina `$env:AWC_DATA = (Resolve-Path ".\samples\Data").Path` antes do configurador. A variável AWC_DATA deve apontar para a pasta que contém World1 e Object1, sem colocar o cliente na área de trabalho do MCP. Defina AWC_UE_EDITOR com o caminho absoluto real de UnrealEditor-Cmd.exe 5.9 somente se a versão estiver disponível. Nunca aponte para projeto de produção.
 
 Na pasta do programa execute um comando por vez. O configurador recusa uma pasta existente. Use um sufixo novo se necessário e mantenha esse nome em todas as chamadas seguintes.
 
@@ -27,6 +27,20 @@ node .\tools\agent-check.mjs ".\AvaliacaoAWC" --unreal
 ```
 
 Use também as ferramentas MCP diretamente se estiverem disponíveis. Liste as oito ferramentas. Faça awc_scan em @data caso a pasta esteja configurada, awc_validate e awc_animations em @lab. Teste awc_export em uma nova pasta e awc_verify nesse resultado. Faça o mesmo em cenas próprias do usuário se forem fornecidas, preservando as fontes. Registre separadamente os dados reconhecidos na origem, os que chegaram ao GLB e os efetivamente reproduzidos na Unreal.
+
+## 2.1 Mapas, itens e formatos de saída
+
+Leia também docs/MAPAS_E_ITENS.md. Confira no resultado do cliente MCP as seções `examples.map`, `examples.item` e `examples.wings`. Elas usam dados originais gerados em work. Para cada caso confira `check.gltf`, a assinatura do GLB e o número de clipes. Inspecione o preview do piloto. Abra também o seletor direto `AbrirMapaOuItem.cmd` com os três exemplos abaixo e repita na interface por **Data / Pasta** usando `samples\Data`.
+
+| Entrada de teste | Conferência |
+|---|---|
+| `World1/Terrain.map` | Malha de terreno, camada de luz, duas bandeiras animadas e uma placa. Quatro instâncias incluindo o chão. Escolha cada ação e confira as duas bandeiras. Edite uma delas sem deslocar a outra. |
+| `Item/Vela.bmd` | Transparência, dois ossos, movimento em dois clipes com quatro e cinco amostras. |
+| `Item/AsasDeGeada.bmd` | Duas seções e texturas, cinco ossos e três ações com 49, 25 e 37 quadros. Confira frente e costas, articulação e retorno ao primeiro quadro. |
+
+Ative Mostrar esqueleto. Exporte em GLB + glTF, reabra as duas representações e confira a associação de cada material. Se disponível, efetue a prova no AWCLab pela opção --unreal. O cliente tenta o GLB de cada exemplo após a prova inicial. Anote qual etapa falhou se a execução parar. Não importe as duas variantes no mesmo nível.
+
+Registre separadamente a ausência de suporte ao `EncTerrain1.map` do print. Não substitua um arquivo por outro e não trate êxito sintético como prova de abertura desse mapa específico. Para cada arquivo autorizado adicional anote formato, contagens, dependências, ações, falhas e diferenças no destino. Não atribua movimento a uma pose única.
 
 ## 3. Conferir TODAS as animações
 

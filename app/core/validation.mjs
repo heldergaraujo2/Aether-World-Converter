@@ -165,7 +165,7 @@ export async function validate(scene,step=async()=>{}){
       textures.push({...info,name:img.name??'Image '+i,pixels:data.length/4,rgbaSHA256:await digest(data),uses:uses[i]});
     }catch(e){throw Error('Imagem '+i+' • '+e.message);}
   }
-  return {nodes:g.nodes.length,instances:g.nodes.filter(n=>n.mesh!==undefined).length,uniqueMeshes:meshes.length,
+  return {source:g.extras?.awcImport,nodes:g.nodes.length,instances:g.nodes.filter(n=>n.mesh!==undefined).length,uniqueMeshes:meshes.length,
     materials:mats,textures,meshes,clips,skins:g.skins?.length??0,lights:g.extensions?.KHR_lights_punctual?.lights??[],
     parents,warnings:[...warnings],unreal:'NOT RUN'};
 }

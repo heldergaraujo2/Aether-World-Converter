@@ -3,6 +3,8 @@ import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {project} from '../app/cli/io.mjs';
+import {frost} from '../tests/wing-fixture.mjs';
+import {authorData} from '../tests/legacy-fixture.mjs';
 import {need} from '../app/core/codec.mjs';
 
 const [location,mode]=process.argv.slice(2);
@@ -35,7 +37,7 @@ async function call(name,args={}){
   need(!reply.isError,reply.content[0].text);return JSON.parse(reply.content[0].text);
 }
 try{
-  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.0'}});
+  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.1'}});
   await rpc('notifications/initialized',{},true);
   result.tools=(await rpc('tools/list')).tools.map(t=>t.name);
   result.status=await call('awc_status');
@@ -48,11 +50,32 @@ try{
   need(JSON.stringify(result.before.clips)===JSON.stringify(result.after.clips)&&result.after.clips.length===4,'Divergência nas animações');
   need(result.check.nodes===120&&result.check.instances===112&&result.check.sha256===result.package.sha256,'Piloto divergente');
   result.glb='PASS';
+  // Use only the bundled original data, even when an inventory directory is configured.
+  const sample=id+'-Data';
+  await fs.mkdir(path.join(work,sample));
+  await authorData(path.join(work,sample));
+  await frost(path.join(work,sample,'Item'));
+  result.examples={};
+  for(const [kind,file,instances,skins,count]of [['item','Item/Vela.bmd',1,1,2],['wings','Item/AsasDeGeada.bmd',1,1,3],['map','World1/Terrain.map',4,2,2]]){
+    const input=sample+'/'+file,folder=id+'-'+kind;
+    const proof=result.examples[kind]={input,folder};
+    proof.source=await call('awc_validate',{input});
+    proof.output=await call('awc_export',{input,output:folder,format:'both'});
+    proof.check=await call('awc_verify',{folder});
+    const clips=await call('awc_animations',{input:folder+'/scene.gltf'});
+    need(proof.check.instances===instances&&proof.check.skins===skins&&proof.check.gltf&&proof.check.clips.length===count&&
+      proof.check.sha256===proof.output.sha256&&JSON.stringify(proof.check.clips)===JSON.stringify(clips.clips)&&
+      JSON.stringify(clips.clips)===JSON.stringify(proof.source.clips),'Resultado divergente no exemplo '+kind);
+    proof.result='PASS';
+  }
   if(mode){
     result.unreal='INCOMPLETE';
     result.first=await call('awc_import_unreal',{folder:id});
     result.again=await call('awc_import_unreal',{folder:id});
     need(result.again.reused&&result.again.level===result.first.level&&Object.keys(result.first.inventory.found).length===Object.keys(result.again.inventory.found).length,'Reabertura divergente');
+    for(const proof of Object.values(result.examples)){
+      proof.unreal=await call('awc_import_unreal',{folder:proof.folder});
+    }
     result.unreal='IMPORT_RECEIPT_ONLY';
   }
   result.stage='DONE';

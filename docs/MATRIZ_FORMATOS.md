@@ -13,7 +13,11 @@
 | Skin, TRS, morph | Movimento | Sim | GLB | Khronos | Quatro clipes no piloto | Até quatro pesos float. Sem retarget. UE por testar | PARTIAL |
 | KHR_animation_pointer | Material | Cor, emissivo, metal, rugosidade | GLB | Khronos | Emissivo no piloto | Outros destinos de ponteiro falham explicitamente. Sem VFX ou UV animado | PARTIAL |
 | Luz pontual | Luz | Sim | GLB | Khronos | Piloto | Sombras e aparência dependem do motor | PARTIAL |
-| ATT, MAP, OBJ binário, BMD, OZJ, OZT, OZB | Referências legadas | Contagens e tipos por pasta | JSON de inventário | Terceiros | Metadados Git e amostras de prefixo | Sem leitura de nível, conversão ou reprodução do cliente | INVENTÁRIO |
+| MAP v0 + OBJ de instâncias | Terreno e poses | Perfil aberto de [Mapas e itens](MAPAS_E_ITENS.md) | GLB, glTF | Código próprio | World1, World2, 3.000 instâncias autorais | Sem equivalência de versão EncTerrain1 | PARCIAL |
+| BMD v10 | Item ou modelo | Triângulos, quads, juntas e ações internas | GLB, glTF | Código próprio | Asas, bandeira e placa autorais | Sem rig externo, root motion bloqueado ou VFX | PARCIAL |
+| OZJ, OZT, OZB | Texturas e altura | Dependências do perfil | Imagens e terreno da cena | Código próprio e jpeg-js | Texturas e altura sintéticas | Só perfis de cabeçalho documentados | PARCIAL |
+| ATT, EncTerrain1 do cliente, outras versões BMD | Referência legada | Inventário | Nenhuma cena | Terceiros | Metadados | Incompatíveis | INVENTÁRIO |
+| glTF com BIN | Contêiner de cena | Sim | Opcional junto ao GLB | Código próprio | MCP, Blender, verificação de divergência | Preservar os dois arquivos juntos | TESTADO |
 | WorldEditor ZIP | Ferramenta antiga | Ponteiro LFS | Nenhuma | Incerta | Metadados | Nenhuma execução | INVENTÁRIO |
 | USD, FBX, MaterialX | Intercâmbio | Não | Não | Dependente do backend | Não executado | Adaptadores ausentes | NOT RUN |
 | Unreal 5.9 | Destino | Script de laboratório | Atores e assets pretendidos | Epic | Sintaxe Python | Execução no Editor e PIE pendentes | NOT RUN |

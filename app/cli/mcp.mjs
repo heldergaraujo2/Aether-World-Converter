@@ -6,13 +6,15 @@ import {validate} from '../core/validation.mjs';
 import {readScene,confined,scan,convert,verifyPackage,importUE} from './io.mjs';
 
 const desc={
-  input:'Cena relativa à raiz de trabalho ou @lab para o piloto autoral',
+  input:'Cena relativa à raiz, @lab, @data/World1/Terrain.map ou @data/Item/Modelo.bmd',
   output:'Nome simples de uma pasta nova na raiz de trabalho',
   folder:'Subpasta relativa com o pacote exportado',
   data:'Pasta Data relativa à raiz de trabalho ou @data para a raiz de inventário configurada'
 };
 function tool(name,description,required,readOnlyHint=true){
-  return {name,description,inputSchema:{type:'object',properties:Object.fromEntries(required.map(k=>[k,{type:'string',minLength:1,maxLength:1023,description:desc[k]}])),required,additionalProperties:false},
+  const properties=Object.fromEntries(required.map(k=>[k,{type:'string',minLength:1,maxLength:1023,description:desc[k]}]));
+  if(name==='awc_export')properties.format={type:'string',enum:['glb','both'],description:'both inclui também scene.gltf e scene.bin'};
+  return {name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},
     annotations:{readOnlyHint,destructiveHint:false,idempotentHint:readOnlyHint,openWorldHint:false}};
 }
 export const toolList=[
@@ -29,8 +31,9 @@ export async function callTool(base,name,args,signal){
   const spec=toolList.find(t=>t.name===name);
   need(spec&&args&&typeof args==='object'&&!Array.isArray(args),'Ferramenta ou argumentos inválidos');
   const fields=spec.inputSchema.required;
-  need(Object.keys(args).length===fields.length&&fields.every(k=>Object.hasOwn(args,k)&&typeof args[k]==='string'&&args[k].length>0&&args[k].length<=1023),'Parâmetros inválidos');
-  if(name==='awc_status')return {version:'1.0.0',platform:process.platform,node:process.version,formats:['glb','gltf','obj-wavefront','aether-scene.json','height.json','png','jpeg','tga'],worldObject:'inventory-only',unrealConfigured:Boolean(process.env.AWC_UE_EDITOR&&process.env.AWC_UE_LAB),dataConfigured:Boolean(process.env.AWC_DATA),unreal:'NOT RUN'};
+  if(Object.hasOwn(args,'format'))need(name==='awc_export'&&['glb','both'].includes(args.format),'Formato de saída inválido');
+  need(Object.keys(args).every(k=>Object.hasOwn(spec.inputSchema.properties,k))&&fields.every(k=>Object.hasOwn(args,k)&&typeof args[k]==='string'&&args[k].length>0&&args[k].length<=1023),'Parâmetros inválidos');
+  if(name==='awc_status')return {version:'1.1.0',platform:process.platform,node:process.version,formats:['map-open-v0','bmd10','glb','gltf','obj-wavefront','aether-scene.json','height.json','png','jpeg','tga'],worldObject:'open-v0',unrealConfigured:Boolean(process.env.AWC_UE_EDITOR&&process.env.AWC_UE_LAB),dataConfigured:Boolean(process.env.AWC_DATA),unreal:'NOT RUN'};
   if(name==='awc_scan'){
     const data=args.data==='@data'?process.env.AWC_DATA:await confined(base,args.data);
     need(data,'Configure AWC_DATA');return scan(data);
@@ -39,7 +42,15 @@ export async function callTool(base,name,args,signal){
     const dir=await confined(base,args.folder);
     return name==='awc_verify'?verifyPackage(dir):importUE(dir,signal);
   }
-  const input=args.input==='@lab'?'@lab':await confined(base,args.input);
+  let input=args.input;
+  if(input.startsWith('@data/')){
+    const rel=cleanPath(input.slice(6));
+    need(process.env.AWC_DATA&&/^(?:World\d+\/[^/]+\.map|(?:Item|Object\d+)\/[^/]+\.bmd)$/i.test(rel),'Escopo de Data não autorizado ou não configurado');
+    input=await confined(process.env.AWC_DATA,rel);
+  }else if(input!=='@lab'){
+    if(/\.map$/i.test(input))need(cleanPath(input).includes('/'),'WorldN deve ficar dentro da raiz de trabalho');
+    input=await confined(base,input);
+  }
   if(name==='awc_animations'){
     const {clips,skins,warnings}=await validate(await readScene(input));
     return {clips,skins,warnings,playbackInUE:'NOT RUN',scope:'Apenas canais declarados na fonte'};
@@ -49,7 +60,7 @@ export async function callTool(base,name,args,signal){
     return summary;
   }
   need(!cleanPath(args.output).includes('/')&&/^[\p{L}\d_-][\p{L}\d _-]{0,79}$/u.test(args.output),'Use nome simples para a saída');
-  return convert(input,path.join(base,args.output),signal,name==='awc_preview');
+  return convert(input,path.join(base,args.output),signal,name==='awc_preview',args.format==='both');
 }
 export async function serve(folder){
   need(folder,'Indique a raiz de trabalho do MCP');
@@ -75,7 +86,7 @@ export async function serve(folder){
     if(method==='initialize'){
       const version=params?.protocolVersion;
       if(state||!version)return fail(-32602,'Invalid initialize');
-      state=1;return ok({protocolVersion:versions.includes(version)?version:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'aether-world-converter',version:'1.0.0'}});
+      state=1;return ok({protocolVersion:versions.includes(version)?version:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'aether-world-converter',version:'1.1.0'}});
     }
     if(state!==2)return fail(-32002,'Initialize first');
     if(method==='tools/list')return ok({tools:toolList});

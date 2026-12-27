@@ -28,18 +28,43 @@ async function fileBytes(base,rel){
   need(st.isFile()&&st.size>0&&st.size<=MAX,'Arquivo vazio ou maior que 128 MiB');
   return new Uint8Array(await fs.readFile(file));
 }
-export async function readScene(input){
+export async function readScene(input,step){
   if(input==='@lab')return laboratory();
-  const root=path.dirname(input);let total=0;
+  const pathFile=path.resolve(input),folder=path.dirname(pathFile),filename=path.basename(pathFile);
+  const map=/\.map$/i.test(filename),item=/\.bmd$/i.test(filename);
+  const root=map?path.dirname(folder):folder;
+  let total=0;
   const cache=new Map();
-  return openScene(path.basename(input),async name=>{
+  async function read(name){
     if(!cache.has(name)){
       const bytes=await fileBytes(root,name);total+=bytes.length;
       need(total<=MAX&&cache.size<2048,'Orçamento de entrada excedido');
       cache.set(name,bytes);
     }
     return cache.get(name);
-  });
+  }
+  if(item||map){
+    read.names=[];read.step=step;
+    read.tileQuality=Number(process.env.AWC_TILE_QUALITY||16);
+    read.fps=Number(process.env.AWC_BMD_FPS||24);
+    async function list(dir){
+      const absolute=dir?await confined(root,dir):root;
+      for(const f of await fs.readdir(absolute,{withFileTypes:true})){
+        if(f.isFile()&&!f.isSymbolicLink()&&/\.(bmd|ozj|ozt|ozb|bmp|png|jpg|jpeg|tga|map|obj)$/i.test(f.name))read.names.push((dir?dir+'/':'')+f.name);
+      }
+    }
+    if(map){
+      const dir=path.basename(folder),match=/^World\s*(\d+)$/i.exec(dir);
+      need(match,'O MAP precisa estar dentro da pasta WorldN');
+      await list(dir);
+      for(const f of await fs.readdir(root,{withFileTypes:true})){
+        if(f.isDirectory()&&f.name.toLowerCase()==='object'+Number(match[1]))await list(f.name);
+      }
+      return openScene(dir+'/'+filename,read);
+    }
+    await list('');
+  }
+  return openScene(filename,read);
 }
 export async function scan(root){
   const base=await fs.realpath(root),entries=await fs.readdir(base,{withFileTypes:true});
@@ -82,11 +107,11 @@ export async function outputDir(folder,files,signal){
   }catch(err){await fs.rm(temp,{recursive:true,force:true});throw err;}
   return {directory:path.basename(dest),files:Object.keys(files),bytes};
 }
-export async function convert(input,out,signal,preview=false){
+export async function convert(input,out,signal,preview=false,split=false){
   const start=performance.now();
   const step=async()=>{await tick();signal?.throwIfAborted();};
-  await step();const scene=await readScene(input);
-  const files=await exportPackage(scene,step);
+  await step();const scene=await readScene(input,step);
+  const files=await exportPackage(scene,step,split);
   if(preview){
     const template=await fs.readFile(path.join(project,'Aether.html'),'utf8');
     need(template.includes('/*AWC_START*/null'),'Use a versão empacotada ou gere Aether.html');
@@ -99,12 +124,21 @@ export async function verifyPackage(folder){
   const manifest=JSON.parse(txt(await fileBytes(folder,'manifest.json')));
   const bytes=await fileBytes(folder,'scene.glb');
   need(manifest.format==='aether-export'&&manifest.version===1&&manifest.file==='scene.glb'&&await digest(bytes)===manifest.sha256,'Pacote inconsistente • SHA-256');
-  const raw=parseGLB(bytes).g;
+  const {g:raw,bin}=parseGLB(bytes);
+  if(manifest.gltf){
+    const doc=await fileBytes(folder,'scene.gltf'),external=await fileBytes(folder,'scene.bin');
+    const meta=manifest.gltf;
+    need(meta.file==='scene.gltf'&&meta.buffer==='scene.bin'&&await digest(doc)===meta.sha256&&
+      await digest(external)===meta.bufferSHA256&&meta.bufferSHA256===await digest(bin),'glTF ou BIN divergente');
+    const split=JSON.parse(txt(doc));
+    need(split.buffers[0].uri==='scene.bin','Referência glTF divergente');delete split.buffers[0].uri;
+    need(JSON.stringify(raw)===JSON.stringify(split),'Conteúdo GLB e glTF divergente');
+  }
   need(![...raw.buffers,...(raw.images??[])].some(item=>'uri' in item),'O pacote exige GLB autocontido');
   const scene=await readScene(path.join(folder,'scene.glb')),report=await validate(scene);
   need(manifest.nodes.length===scene.g.nodes.length&&manifest.nodes.every((n,i)=>n.id===scene.g.nodes[i].extras.awc.id&&n.label===scene.g.nodes[i].name),'IDs divergentes');
   need(JSON.stringify(report.clips)===JSON.stringify(manifest.animations),'Lista de animações divergente');
-  return {sha256:manifest.sha256,nodes:report.nodes,meshes:report.uniqueMeshes,instances:report.instances,materials:report.materials.length,textures:report.textures.length,clips:report.clips,unreal:'NOT RUN'};
+  return {sha256:manifest.sha256,gltf:!!manifest.gltf,skins:report.skins,nodes:report.nodes,meshes:report.uniqueMeshes,instances:report.instances,materials:report.materials.length,textures:report.textures.length,clips:report.clips,unreal:'NOT RUN'};
 }
 export async function importUE(folder,signal){
   const editor=process.env.AWC_UE_EDITOR,lab=process.env.AWC_UE_LAB;

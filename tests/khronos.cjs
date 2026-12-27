@@ -18,6 +18,11 @@ Object.assign(global,{FileReader,document:{currentScript:null,querySelector},win
 require(path.resolve(validator));
 const input=querySelector('#input');
 input.files=[new File([fs.readFileSync(file)],path.basename(file))];
+// The web validator only resolves external resources included in the same selection.
+if(path.basename(file)==='scene.gltf'){
+  const bin=path.join(path.dirname(file),'scene.bin');
+  input.files.push(new File([fs.readFileSync(bin)],'scene.bin'));
+}
 input.dispatchEvent(new Event('change'));
 process.on('beforeExit',()=>{
   const report=JSON.parse(querySelector('#output').textContent);

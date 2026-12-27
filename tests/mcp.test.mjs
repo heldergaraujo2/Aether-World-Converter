@@ -1,3 +1,4 @@
+import {authorData} from './legacy-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -10,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 test('MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento',{timeout:20000},async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'AWC MCP Á '));
   const file=fileURLToPath(new URL('../awc.mjs',import.meta.url));
-  const child=spawn(process.execPath,[file,'mcp',root],{env:{...process.env,AWC_UE_EDITOR:'',AWC_UE_LAB:''},stdio:['pipe','pipe','inherit']});
+  const child=spawn(process.execPath,[file,'mcp',root],{env:{...process.env,AWC_DATA:path.join(root,'Exemplos'),AWC_TILE_QUALITY:'4',AWC_UE_EDITOR:'',AWC_UE_LAB:''},stdio:['pipe','pipe','inherit']});
   try{
     const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();let seq=0;
     async function rpc(method,params={},notification=false){
@@ -33,6 +34,18 @@ test('MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa s
     for(const d of ['World1','Object1','World6'])await fs.mkdir(path.join(root,'Data',d),{recursive:true});
     assert.equal((await call('awc_scan',{data:'Data'})).pairs,1);
     assert.equal((await call('awc_validate',{input:'@lab'})).instances,112);
+    await authorData(path.join(root,'Exemplos'));
+    const item=await call('awc_animations',{input:'@data/Item/Vela.bmd'});
+    assert.equal(item.clips.length,2);assert.equal(item.skins,1);
+    const mapResult=await call('awc_export',{input:'@data/World1/Terrain.map',output:'Terreno',format:'both'});
+    const mapCheck=await call('awc_verify',{folder:'Terreno'});
+    assert.equal(mapCheck.gltf,true);
+    assert.deepEqual((await call('awc_animations',{input:'Terreno/scene.gltf'})).clips,mapCheck.clips);
+    assert.equal(mapCheck.sha256,mapResult.sha256);assert.equal(mapCheck.instances,4);
+    assert.equal(mapCheck.clips[0].tracks.length,2);
+    for(const input of ['@data/World1/../Item/Vela.bmd','@data/Outro/Vela.bmd','@data/Item/tecido.OZT']){
+      assert.equal((await rpc('tools/call',{name:'awc_validate',arguments:{input}})).result.isError,true);
+    }
     const a=await call('awc_animations',{input:'@lab'});
     assert.equal(a.clips.length,4);
     const first=await call('awc_export',{input:'@lab',output:'Portão 1'});

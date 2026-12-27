@@ -3,7 +3,7 @@ import {validate} from './validation.mjs';
 import {need,digest,utf} from './codec.mjs';
 
 export const json=data=>utf(JSON.stringify(data,null,2)+'\n');
-export async function exportPackage(scene,step){
+export async function exportPackage(scene,step,split=false){
   const report=await validate(scene,step);
   const g=structuredClone(scene.g);
   const nodes=g.nodes.map((n,i)=>{
@@ -20,9 +20,17 @@ export async function exportPackage(scene,step){
   need(signatures(back.g)===signatures(scene.g)&&await digest(back.bin)===await digest(scene.bin),'Perda de geometria, pose ou animação no GLB');
   report.animationRoundtrip={clips:report.clips.length,channels:report.clips.reduce((n,c)=>n+c.tracks.length,0),binaryExact:true,verified:'GLB',enginePlayback:'NOT RUN'};
   const manifest={format:'aether-export',version:1,units:'m',basis:'RH_Y_UP',origin:[0,0,0],file:'scene.glb',sha256:await digest(bytes),
-    nodes,meshes:report.meshes,materials:report.materials,textures:report.textures,lights:report.lights,animations:report.clips};
+    source:report.source,nodes,meshes:report.meshes,materials:report.materials,textures:report.textures,lights:report.lights,animations:report.clips};
   const diagnostics={...report,bytes:bytes.length,limitations:['Terreno exportado como malha.','Colisão, navegação e visibilidade são metadados.','Verificar luz, transparência, sombras, materiais, clipes e PIE na Unreal.','Shaders específicos, VFX e retarget fora do perfil. Validar KHR_animation_pointer no destino.']};
-  return {'scene.glb':bytes,'manifest.json':json(manifest),'report.json':json(diagnostics)};
+  const files={'scene.glb':bytes};
+  if(split){
+    // Same data and labels in both containers. No second pass through the importer.
+    const doc=back.g;
+    doc.buffers[0].uri='scene.bin';
+    files['scene.gltf']=json(doc);files['scene.bin']=back.bin;
+    manifest.gltf={file:'scene.gltf',sha256:await digest(files['scene.gltf']),buffer:'scene.bin',bufferSHA256:await digest(back.bin)};
+  }
+  return {...files,'manifest.json':json(manifest),'report.json':json(diagnostics)};
 }
 export function duplicate(g,index,id){
   const n=g.nodes[index];
@@ -33,7 +41,7 @@ export function duplicate(g,index,id){
   const next=g.nodes.push(copy)-1;siblings.push(next);return next;
 }
 export function removeNode(g,index){
-  need(g.nodes.length>1&&!g.nodes[index].children?.length&&!g.skins?.some(s=>s.joints.includes(index)||s.skeleton===index)
+  need(g.nodes.length>1&&g.nodes[index].skin===undefined&&!awc(g.nodes[index]).helper&&!g.nodes[index].children?.length&&!g.skins?.some(s=>s.joints.includes(index)||s.skeleton===index)
     &&!g.animations?.some(a=>a.channels.some(c=>c.target.node===index)),'Protegido por hierarquia, skin ou animação');
   const remap=i=>i>index?i-1:i, list=a=>a.filter(v=>v!==index).map(remap);
   g.nodes.splice(index,1);g.scenes[0].nodes=list(rootNodes(g));

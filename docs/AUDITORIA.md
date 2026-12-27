@@ -21,3 +21,8 @@ Em WorldEditor/Dialog/DlgMainEditor.cpp do RPGSky, o editor solicita a um plugin
 
 O material técnico está público. Revisar a autorização de distribuição do cliente e do editor antes de divulgar o repositório. Compartilhar somente o pacote do programa. Não usar o ZIP de toda a branch para distribuir o conversor.
 
+## Complemento 1.1
+
+A [estrutura conferida](../PROJECT_MEMORY/EVIDENCIAS/estrutura-1.1.json) mostra 275 BMD em Item. A análise de comprimentos em Object1 encontrou 115 registros de modelos compatíveis com a organização observada do v10. Em 24 há ações com mais de um quadro. Houve correspondência nominal para 105 nomes de textura após normalizar extensão e caixa. Uma ação com várias amostras pode ainda assim ficar imóvel.
+
+Na tabela Terrain.obj sem prefixo, a estrutura indica 2.835 instâncias e 109 tipos. Para cada tipo há um candidato pelo nome. Essa relação não comprova a posição, a aparência, a versão efetiva ou o movimento de uma cena. O par EncTerrain1 tem tamanhos distintos. Seu MAP não passa na identificação do perfil aberto. AWC não usa outra entrada para mascarar esse erro. A amostra comercial não foi renderizada nem convertida. Todos os testes de conversão usaram recursos originais.

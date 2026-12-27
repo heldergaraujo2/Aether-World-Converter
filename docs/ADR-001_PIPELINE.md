@@ -17,3 +17,6 @@ O visor Three.js recebe uma cópia do GLB. O arquivo de saída é produzido dire
 
 Contrato de adaptador em app/core/importers.mjs. Associar uma expressão de sufixo a uma função assíncrona (nome, Uint8Array, read) que devolve {g, bin}. A função deve conferir a assinatura, usar o resolvedor restrito, validar versão e apontar operações não suportadas. Criar testes próprios, positivos e negativos, antes de habilitar um formato. Usar somente documentação e licenças compatíveis. A área de testes da Unreal fica separada do jogo.
 
+## Complemento 1.1
+
+O adaptador de BMD lê o perfil v10 aberto e entrega uma cena no mesmo contrato usado por glTF. O adaptador WorldN cuida da relação com ObjectN, da malha do chão e das instâncias. A ação de um modelo pode animar várias instâncias com os mesmos samplers. Cada cópia tem a própria hierarquia de juntas. O GLB permanece a entrada da automação da Unreal. O par glTF e BIN adicional mantém o mesmo binário para permitir uma segunda leitura independente. Não houve nova dependência de runtime no núcleo.

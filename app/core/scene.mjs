@@ -1,6 +1,6 @@
 import {MAX,need,u32,utf,view,join,txt,resolveBytes,from64,b64,refPath,cleanPath,pixels,encodePNG} from './codec.mjs';
 
-export const defaults=()=>({asset:{version:'2.0',generator:'Aether World Converter 1.0'},scene:0,scenes:[{nodes:[]}],
+export const defaults=()=>({asset:{version:'2.0',generator:'Aether World Converter 1.1'},scene:0,scenes:[{nodes:[]}],
   nodes:[],materials:[],meshes:[],accessors:[],bufferViews:[],buffers:[{byteLength:0}]});
 export const dims={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
 export const types={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};

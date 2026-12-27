@@ -27,3 +27,8 @@ O arquivo packaging/deps.lock contém os SHA-256 das cópias locais. O build nã
 - [Xulek](https://github.com/xulek/muonline-bmd-viewer/tree/3f11bf89f3702261174d8efa1436d56a15c7d97a). Revisão 3f11bf89f3702261174d8efa1436d56a15c7d97a. package.json indicava ISC. A árvore examinada não tinha licença geral autônoma na raiz. Estudo de módulos e tipo de saída de OBJWriter.ts. Nenhum reaproveitamento de código ou assets.
 - [Aether World Converter, base](https://github.com/heldergaraujo2/Aether-World-Converter/tree/919bed99e465ea8281ef32908dce7d8f560376c7). Somente inventário do material legado. Não presumir direito de distribuição por estar publicamente acessível.
 
+## Perfis de interoperabilidade 1.1
+
+Na revisão Xulek indicada acima, estudamos a organização dos registros v10 e o relacionamento dos tipos com modelos, incluindo os módulos de carregamento e de terreno. Foram consultadas também referências públicas de estrutura em [MuMain](https://github.com/Mutizens/MuMain/tree/73b08b3d63a0c5ff618c0b4e2578ee6eae12fe44). Usamos relações de dados e contagens. Nenhum código, executável, decodificador protegido, nível ou ilustração desses repositórios compõe o produto. A licença de qualquer uso adicional permanece a verificar.
+
+As estruturas aceitas estão delimitadas no guia do perfil. app/core/bmd.mjs e world.mjs são implementações independentes. O gerador tests/legacy-fixture.mjs produz o terreno de teste, a placa, a bandeira e seus arquivos auxiliares. tests/wing-fixture.mjs produz as Asas de Geada com duas texturas procedurais, cinco juntas e três ações de teste. São arquivos do próprio conversor, separados do inventário do cliente.

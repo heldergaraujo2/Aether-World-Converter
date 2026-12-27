@@ -9,6 +9,7 @@ const $=key=>document.getElementById(key);
 const startBytes=/*AWC_START*/null;
 const T=window.THREE,stage=$('stage'),canvas=$('canvas');
 let scene,report,model,render,controls,selected=0,outline,mixer,actionTime=0,playing=true,free=false,job,stamp=0;
+let skeletonView;
 let past=[],future=[],objects=[],materialTracks=[],dirty=false;
 const camera=new T.PerspectiveCamera(41,1,.01,2000),world=new T.Scene(),keys=new Set();
 const grid=new T.GridHelper(64,64,0x496276,0x485765);
@@ -43,11 +44,20 @@ function dispose(o){
     c.skeleton?.dispose();
   });
 }
+function showSkeleton(){
+  if(skeletonView){world.remove(skeletonView);dispose(skeletonView);skeletonView=null;}
+  if(!model||!$('bones').checked||!report?.skins)return;
+  skeletonView=new T.SkeletonHelper(model.scene);
+  skeletonView.renderOrder=3;
+  skeletonView.material.depthTest=false;
+  world.add(skeletonView);
+}
 function setView(mode){
   if(!model||!render)return;
   setFree(false);
   const target=mode===4?objects[selected]:model.scene;
   if(!target)return;
+  model.scene.updateMatrixWorld(true);
   const bounds=new T.Box3().setFromObject(target);
   if(bounds.isEmpty())return;
   const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
@@ -70,7 +80,7 @@ function setClip(){
   let duration=0;
   const value=Number($('clips').value);
   for(const [i,clip] of model.animations.entries()){
-    const selectedClip=value===-1||i===value;
+    const selectedClip=value===-1?(scene.g.animations[i].extras?.action??0)===0:i===value;
     const info=report.clips[i];
     for(const [j,track]of info.tracks.entries()){
       if(track.kind!=='material')continue;
@@ -157,7 +167,8 @@ function tree(){
   const g=scene.g,q=$('filter').value.trim().toLowerCase(),frag=document.createDocumentFragment();
   function row(i,depth){
     const n=g.nodes[i],m=awc(n);
-    if(!q||(n.name+' '+m.id).toLowerCase().includes(q)){
+    if(m.helper&&!q&&!$('bones').checked)return;
+    if(!q||(n.name+' '+(m.displayName??'')+' '+m.id).toLowerCase().includes(q)){
       const el=document.createElement('button');el.className='row'+(selected===i?' on':'');el.id='node'+i;el.title=n.name;
       el.style.paddingLeft=6+Math.min(5,depth)*13+'px';const icon=document.createElement('span');icon.textContent=!m.visible?'○':n.children?'⌄':n.skin!==undefined?'◇':n.mesh!==undefined?'⬡':'·';
       el.append(icon,document.createTextNode(n.extras.awc.displayName??n.name));el.onclick=()=>choose(i);el.ondblclick=()=>setView(4);frag.append(el);
@@ -178,9 +189,11 @@ function choose(i,scroll=false){
   $('name').textContent=m.displayName??n.name;$('nodeId').textContent=m.id;
   $('visible').checked=m.visible;$('collision').value=m.collision;$('navigation').value=m.navigation;
   $('fields').replaceChildren();
-  const euler=new T.Euler().setFromQuaternion(new T.Quaternion(...(n.rotation??[0,0,0,1])));
-  const fields=[['Posição · m','translation',n.translation??[0,0,0]],['Rotação · graus','rotation',[euler.x,euler.y,euler.z].map(T.MathUtils.radToDeg)],['Escala','scale',n.scale??[1,1,1]]];
-  if(n.matrix)$('fields').textContent='Matriz 4×4 preservada. Edição TRS indisponível.';
+  const target=m.transformOwner?scene.g.nodes.findIndex(node=>awc(node).id===m.transformOwner):i;
+  const local=scene.g.nodes[target]??n;
+  const euler=new T.Euler().setFromQuaternion(new T.Quaternion(...(local.rotation??[0,0,0,1])));
+  const fields=[['Posição · m','translation',local.translation??[0,0,0]],['Rotação · graus','rotation',[euler.x,euler.y,euler.z].map(T.MathUtils.radToDeg)],['Escala','scale',local.scale??[1,1,1]]];
+  if(local.matrix)$('fields').textContent='Matriz 4×4 preservada. Edição TRS indisponível.';
   else for(const [label,key,values] of fields){
     const box=document.createElement('div'),line=document.createElement('div');line.className='triple';box.textContent=label;
     values.forEach((v,k)=>{
@@ -188,7 +201,7 @@ function choose(i,scroll=false){
       span.textContent='XYZ'[k];input.type='number';input.step=key==='rotation'?1:.1;input.value=Number(v.toFixed(5));input.setAttribute('aria-label',label+' '+span.textContent);
       input.onchange=()=>edit(g=>{
         const arr=[...values];arr[k]=input.valueAsNumber;
-        g.nodes[i][key]=key==='rotation'?new T.Quaternion().setFromEuler(new T.Euler(...arr.map(T.MathUtils.degToRad))).toArray():arr;
+        g.nodes[target][key]=key==='rotation'?new T.Quaternion().setFromEuler(new T.Euler(...arr.map(T.MathUtils.degToRad))).toArray():arr;
       });
       wrap.append(span,input);line.append(wrap);
     });box.append(line);$('fields').append(box);
@@ -203,6 +216,7 @@ function choose(i,scroll=false){
     row.append(c,document.createTextNode(mat.name),document.createElement('br'),note);$('materials').append(row);
   }
   if(!$('materials').children.length)$('materials').textContent='Sem malha neste nó';
+  $('remove').disabled=n.skin!==undefined||!!m.helper||!!n.children;
   $('clone').disabled=n.mesh===undefined||!!n.children||n.skin!==undefined;
 }
 
