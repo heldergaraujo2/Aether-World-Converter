@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aether Scene 1",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "units",
+    "basis",
+    "origin",
+    "resource"
+  ],
+  "properties": {
+    "format": {
+      "const": "aether-scene"
+    },
+    "version": {
+      "const": 1
+    },
+    "units": {
+      "const": "m"
+    },
+    "basis": {
+      "const": "RH_Y_UP"
+    },
+    "origin": {
+      "const": [
+        0,
+        0,
+        0
+      ]
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\.[gG][lL][bB]$"
+        },
+        "glbBase64": {
+          "type": "string",
+          "minLength": 1,
+          "contentEncoding": "base64"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "glbBase64"
+          ]
+        }
+      ]
+    },
+    "instancesFile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instances": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "mesh"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          },
+          "parent": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          },
+          "mesh": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "translation": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "rotation": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            }
+          },
+          "scale": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "collision": {
+            "enum": [
+              "inherit",
+              "none",
+              "simple",
+              "complex"
+            ]
+          },
+          "navigation": {
+            "enum": [
+              "inherit",
+              "block",
+              "ignore"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "not": {
+    "required": [
+      "instances",
+      "instancesFile"
+    ]
+  }
+}

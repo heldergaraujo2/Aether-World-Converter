@@ -1,0 +1,8 @@
+# Estado da missão AWC-01
+
+Data 27/12/2026. Branch awc/mission-01 criada sobre 919bed99e465ea8281ef32908dce7d8f560376c7. Primeiro commit de implementação ab6f35d0f80c9b1236cf37436d89f0e8b71e3f74. Confira o HEAD vigente antes de editar. O repositório principal do jogo está fora do escopo.
+
+O [relatório da versão](../docs/RELATORIO_FINAL.md) consolida o piloto, os testes e as pendências. CLI, MCP e edição local disponíveis. O fluxo direto dos binários World/Object não foi implementado. O usuário prioriza todas as animações, inclusive bandeiras. A avaliação final será conduzida por um agente local via MCP. Não substituir as evidências locais por suposições. Próximo passo em [MISSAO_AGENTE_MCP.md](../MISSAO_AGENTE_MCP.md).
+
+Não sobrescrever o material de teste. Se o usuário enviar o relatório local, registrar os resultados na próxima entrada de CHECKPOINTS antes da correção. Manter os pacotes sem conteúdo do cliente.
+

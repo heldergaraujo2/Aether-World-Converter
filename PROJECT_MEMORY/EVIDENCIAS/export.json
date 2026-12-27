@@ -1,0 +1,13 @@
+{
+  "directory": "final-map",
+  "files": [
+    "scene.glb",
+    "manifest.json",
+    "report.json"
+  ],
+  "bytes": 217880,
+  "elapsedMs": 58,
+  "peakRSSKiB": 53252,
+  "sha256": "7da70885673bd0948100f15d149d126f7378167d3b06367ba1baead1a96c3649",
+  "unreal": "NOT RUN"
+}

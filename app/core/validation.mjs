@@ -38,6 +38,7 @@ export async function validate(scene,step=async()=>{}){
     const n=g.nodes[i],m=awc(n);seen.add(i);parents[i]=parent;
     need(typeof m.id==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(m.id)&&!ids.has(m.id),'ID inválido ou repetido • '+m.id);ids.add(m.id);
     need(typeof m.visible==='boolean'&&['inherit','none','simple','complex'].includes(m.collision)&&['inherit','block','ignore'].includes(m.navigation),'Metadados inválidos • '+m.id);
+    need(typeof n.name==='string'&&n.name.length<=1024,'Nome de nó inválido');
     if(n.mesh!==undefined)need(index(n.mesh,g.meshes),'Malha ausente • '+m.id);
     if(n.skin!==undefined)need(index(n.skin,g.skins)&&n.mesh!==undefined,'Skin inválida • '+m.id);
     if(n.matrix!==undefined){
@@ -125,6 +126,7 @@ export async function validate(scene,step=async()=>{}){
   const clips=(g.animations??[]).map((a,i)=>{
     let duration=0;
     need(a.channels?.length,'Clipe vazio');
+    const targets=new Set();
     const tracks=a.channels.map(ch=>{
       const s=a.samplers[ch.sampler],path=ch.target.path,node=ch.target.node,t=data[s?.input],v=data[s?.output];
       const pointer=ch.target.extensions?.KHR_animation_pointer?.pointer;
@@ -133,8 +135,11 @@ export async function validate(scene,step=async()=>{}){
         need(prop&&node===undefined&&g.materials[+prop[1]]&&g.extensionsUsed?.includes('KHR_animation_pointer'),'Canal não suportado no clipe '+i+' • '+pointer);
         warnings.add('Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • '+pointer);
       }else need(seen.has(node)&&!g.nodes[node].matrix&&['rotation','translation','scale','weights'].includes(path),'Alvo de animação não suportado no clipe '+i+' • '+path);
+      const key=prop?pointer:node+'/'+path;
+      need(!targets.has(key),'Canal de animação repetido • '+key);targets.add(key);
       need(t?.type==='SCALAR'&&t.componentType===5126&&v&&['LINEAR','STEP','CUBICSPLINE'].includes(s.interpolation??'LINEAR'),'Amostragem inválida');
       const morph=path==='weights'?(g.meshes[g.nodes[node].mesh]?.primitives[0]?.targets?.length??0):1;
+      need(v.componentType===5126,'Canal exige valores float • '+key);
       need(v.count===t.count*morph*(s.interpolation==='CUBICSPLINE'?3:1)&&v.type===(prop?(prop[2]==='emissiveFactor'?'VEC3':prop[3]==='baseColorFactor'?'VEC4':'SCALAR'):path==='rotation'?'VEC4':path==='weights'?'SCALAR':'VEC3'),'Canal incompatível');
       for(let j=0;j<t.count;j++){
         need(t.get(j)>=0&&(!j||t.get(j)>t.get(j-1)),'Tempo de animação inválido');
@@ -144,7 +149,10 @@ export async function validate(scene,step=async()=>{}){
         }
       }
       const end=t.get(t.count-1);duration=Math.max(duration,end);
-      return {id:prop?'material_'+prop[1]:awc(g.nodes[node]).id,path,pointer,kind:prop?'material':path==='weights'?'morph':bones.has(node)?'skeletal':'transform',keys:t.count,start:t.get(0),end,interpolation:s.interpolation??'LINEAR'};
+      const spacing=t.count>1?(end-t.get(0))/(t.count-1):0;
+      let uniform=spacing>0;
+      for(let j=1;j<t.count&&uniform;j++)uniform=Math.abs(t.get(j)-t.get(j-1)-spacing)<1e-5;
+      return {id:prop?'material_'+prop[1]:awc(g.nodes[node]).id,path,...(pointer?{pointer}:{}),kind:prop?'material':path==='weights'?'morph':bones.has(node)?'skeletal':'transform',keys:t.count,start:t.get(0),end,uniformHz:uniform?Number((1/spacing).toFixed(4)):null,interpolation:s.interpolation??'LINEAR'};
     });
     return {name:a.name??'Clip '+i,duration,fps:a.extras?.fps??null,loop:a.extras?.loop??null,tracks};
   });

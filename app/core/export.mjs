@@ -27,7 +27,7 @@ export async function exportPackage(scene,step){
 export function duplicate(g,index,id){
   const n=g.nodes[index];
   need(n?.mesh!==undefined&&n.skin===undefined&&!n.children?.length&&!g.skins?.some(s=>s.joints.includes(index)),'Selecione uma malha estática sem filhos');
-  const copy=structuredClone(n);awc(copy).id=id;copy.name=n.name+' +';
+  const copy=structuredClone(n);awc(copy).id=id;copy.name=(awc(n).displayName??n.name)+' +';awc(copy).displayName=copy.name;
   const siblings=g.nodes.find(p=>p.children?.includes(index))?.children??rootNodes(g);
   if(copy.matrix)copy.matrix[12]+=1;else(copy.translation??=[0,0,0])[0]+=1;
   const next=g.nodes.push(copy)-1;siblings.push(next);return next;

@@ -1,0 +1,32 @@
+✔ piloto • IDs, texturas, malhas e materiais (2.073699ms)
+✔ GLB conserva clipes, tempos, juntas, atributos, UV e transformações locais (20.776374ms)
+✔ GLB truncado, OBJ binário e formato não registrado falham (1.280598ms)
+✔ glTF externo, buffer compartilhado e projeto com tabela de instâncias (23.833451ms)
+✔ OBJ Wavefront • duas seções, MTL, índices negativos e textura TGA (17.486303ms)
+✔ heightmap com escala métrica e PNG corrompido (2.498472ms)
+✔ JPEG autoral • decodificação completa e truncamento (4.18142ms)
+✔ duplicar, editar, persistir, excluir e proteger junta animada (30.876414ms)
+✔ rejeita ID repetido (1.609907ms)
+✔ rejeita ciclo (1.325898ms)
+✔ rejeita escala zero (1.170502ms)
+✔ rejeita valor não finito (0.915406ms)
+✔ rejeita referência quebrada (3.379897ms)
+✔ rejeita ação desconhecida (11.377785ms)
+✔ rejeita skin incompleta (3.079812ms)
+✔ rejeita extensão obrigatória ausente (1.267569ms)
+✔ rejeita índice fora da malha (3.031519ms)
+✔ bloqueio de paths, links e referências externas (9.540063ms)
+✔ inventário • World1, Object 01, World6, Object12 e ZIP separado (5.036164ms)
+✔ exportação atômica, acentos, cancelamento, destino existente, alteração de bytes (87.190948ms)
+✔ sem motor configurado a integração não simula sucesso (0.444904ms)
+✔ MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento (433.199722ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+✔ bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (renderer simulado) (674.812489ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 857.707452

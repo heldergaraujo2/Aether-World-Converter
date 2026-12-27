@@ -7,7 +7,7 @@ import {validate} from '../core/validation.mjs';
 import {exportPackage} from '../core/export.mjs';
 import {laboratory} from '../core/lab.mjs';
 import {MAX,need,cleanPath,digest,txt,b64} from '../core/codec.mjs';
-import {glb} from '../core/scene.mjs';
+import {glb,parseGLB} from '../core/scene.mjs';
 
 export const project=path.resolve(fileURLToPath(new URL('../..',import.meta.url)));
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -99,8 +99,11 @@ export async function verifyPackage(folder){
   const manifest=JSON.parse(txt(await fileBytes(folder,'manifest.json')));
   const bytes=await fileBytes(folder,'scene.glb');
   need(manifest.format==='aether-export'&&manifest.version===1&&manifest.file==='scene.glb'&&await digest(bytes)===manifest.sha256,'Pacote inconsistente • SHA-256');
+  const raw=parseGLB(bytes).g;
+  need(![...raw.buffers,...(raw.images??[])].some(item=>'uri' in item),'O pacote exige GLB autocontido');
   const scene=await readScene(path.join(folder,'scene.glb')),report=await validate(scene);
   need(manifest.nodes.length===scene.g.nodes.length&&manifest.nodes.every((n,i)=>n.id===scene.g.nodes[i].extras.awc.id&&n.label===scene.g.nodes[i].name),'IDs divergentes');
+  need(JSON.stringify(report.clips)===JSON.stringify(manifest.animations),'Lista de animações divergente');
   return {sha256:manifest.sha256,nodes:report.nodes,meshes:report.uniqueMeshes,instances:report.instances,materials:report.materials.length,textures:report.textures.length,clips:report.clips,unreal:'NOT RUN'};
 }
 export async function importUE(folder,signal){
@@ -119,7 +122,7 @@ export async function importUE(folder,signal){
     // Never terminate an editor in the middle of an asset save.
   });
   const receipt=await fs.readFile(result,'utf8').then(JSON.parse).catch(()=>null);
-  need(code===0&&receipt?.ok===true&&receipt.sha256===info.sha256,'Importação não confirmada • '+(receipt?.error??'sem recibo válido')+' • exit '+code);
+  need(code===0&&receipt?.ok===true&&receipt.sha256===info.sha256,'Importação não confirmada • '+path.basename(result)+' • '+(receipt?.error??'sem recibo válido')+' • exit '+code);
   return {...receipt,receipt:path.basename(result),PIE:'NOT RUN'};
 }
 

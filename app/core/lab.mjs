@@ -66,8 +66,17 @@ export async function laboratory(){
     return -.28+.13*Math.cos(x*.64)*Math.sin(z*.55)+Math.max(0,Math.abs(u)-.24)*2.7+Math.max(0,-v-.31)*3;
   });
   delete ground.uv;
+  // Close the irregular rim of the terrain to meet the base at y = -0.42 m.
+  function edge(i,j,x,z){
+    const a=ground.p.slice(3*i,3*i+3),b=ground.p.slice(3*j,3*j+3),k=ground.p.length/3;
+    ground.p.push(...a,...b,b[0],-.42,b[2],a[0],-.42,a[2]);
+    for(let v=0;v<4;v++)ground.n.push(x,0,z);
+    ground.i.push(k,k+1,k+2,k,k+2,k+3);
+  }
+  for(let x=0;x<40;x++){edge(x,x+1,0,-1);edge(32*41+x+1,32*41+x,0,1);}
+  for(let z=0;z<32;z++){edge(41*(z+1),41*z,-1,0);edge(41*z+40,41*(z+1)+40,1,0);}
   b.node('island',{mesh:b.mesh('Terrain',ground,shore)},null,{terrain:{type:'mesh',samples:[41,33]},collision:'complex',navigation:'block'});
-  block('plinth',dark,0,-.82,0,18, .84,14);
+  block('plinth',dark,0,-.83,0,18, .82,14);
   block('lagoon',sea,0,-.16,0,15,.3,13.8);
   const gate=b.node('portico',{translation:[0,0,-1.2],rotation:rot(1,-.13)});
   block('base',rock,0,.18,0,9,.76,5,gate);

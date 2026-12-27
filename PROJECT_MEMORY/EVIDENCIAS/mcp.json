@@ -1,0 +1,657 @@
+{
+  "id": "pilot-1798410518407",
+  "stage": "DONE",
+  "unreal": "NOT RUN",
+  "PIE": "NOT RUN",
+  "visual": "NOT RUN",
+  "windowsLaunch": "NOT RUN",
+  "session": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "aether-world-converter",
+      "version": "1.0.0"
+    }
+  },
+  "tools": [
+    "awc_status",
+    "awc_scan",
+    "awc_validate",
+    "awc_animations",
+    "awc_export",
+    "awc_preview",
+    "awc_verify",
+    "awc_import_unreal"
+  ],
+  "status": {
+    "version": "1.0.0",
+    "platform": "linux",
+    "node": "v24.24.0",
+    "formats": [
+      "glb",
+      "gltf",
+      "obj-wavefront",
+      "aether-scene.json",
+      "height.json",
+      "png",
+      "jpeg",
+      "tga"
+    ],
+    "worldObject": "inventory-only",
+    "unrealConfigured": false,
+    "dataConfigured": false,
+    "unreal": "NOT RUN"
+  },
+  "before": {
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "skins": 1,
+    "warnings": [
+      "Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • /materials/5/emissiveFactor"
+    ],
+    "playbackInUE": "NOT RUN",
+    "scope": "Apenas canais declarados na fonte"
+  },
+  "source": {
+    "nodes": 120,
+    "instances": 112,
+    "uniqueMeshes": 16,
+    "materials": [
+      {
+        "name": "Basalto",
+        "mode": "OPAQUE",
+        "channels": {
+          "base": {
+            "image": 0,
+            "space": "sRGB",
+            "uv": 0
+          },
+          "normal": {
+            "image": 1,
+            "space": "linear",
+            "uv": 0
+          }
+        },
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.9,
+          0.89,
+          0.84,
+          1
+        ]
+      },
+      {
+        "name": "Musgo",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.12,
+          0.3,
+          0.23,
+          1
+        ]
+      },
+      {
+        "name": "Ardósia",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.09,
+          0.14,
+          0.19,
+          1
+        ]
+      },
+      {
+        "name": "Calcário",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.73,
+          0.64,
+          0.48,
+          1
+        ]
+      },
+      {
+        "name": "Cobre",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.68,
+          0.26,
+          0.06,
+          1
+        ]
+      },
+      {
+        "name": "Âmbar",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          1,
+          0.32,
+          0.015
+        ],
+        "color": [
+          1,
+          0.4,
+          0.045,
+          1
+        ]
+      },
+      {
+        "name": "Água",
+        "mode": "BLEND",
+        "channels": {},
+        "doubleSided": true,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.02,
+          0.48,
+          0.55,
+          0.72
+        ]
+      },
+      {
+        "name": "Junco",
+        "mode": "MASK",
+        "channels": {
+          "base": {
+            "image": 2,
+            "space": "sRGB",
+            "uv": 0
+          }
+        },
+        "doubleSided": true,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "Bandeira",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": true,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.97,
+          0.12,
+          0.025,
+          1
+        ]
+      },
+      {
+        "name": "Cristal",
+        "mode": "BLEND",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0.01,
+          0.26,
+          0.24
+        ],
+        "color": [
+          0.05,
+          0.95,
+          0.84,
+          0.66
+        ]
+      }
+    ],
+    "textures": [
+      {
+        "w": 64,
+        "h": 64,
+        "channels": 4,
+        "mime": "image/png",
+        "minAlpha": 255,
+        "maxAlpha": 255,
+        "name": "Basalt",
+        "pixels": 4096,
+        "rgbaSHA256": "371e3c6f9cd3e5429754413108c2c22e08745ad6f0b9e538b54a50602c552c85",
+        "uses": [
+          {
+            "material": 0,
+            "sem": "base",
+            "space": "sRGB"
+          }
+        ]
+      },
+      {
+        "w": 64,
+        "h": 64,
+        "channels": 4,
+        "mime": "image/png",
+        "minAlpha": 255,
+        "maxAlpha": 255,
+        "name": "Fine grain",
+        "pixels": 4096,
+        "rgbaSHA256": "6d5af60ea6ad0e8b5c26ae213f49edf91515133c1e40424e567652b0e4ff4a8f",
+        "uses": [
+          {
+            "material": 0,
+            "sem": "normal",
+            "space": "linear"
+          }
+        ]
+      },
+      {
+        "w": 64,
+        "h": 64,
+        "channels": 4,
+        "mime": "image/png",
+        "minAlpha": 0,
+        "maxAlpha": 255,
+        "name": "Reeds",
+        "pixels": 4096,
+        "rgbaSHA256": "90c62f5b45d0208faf7b25e2b5091ed06e024cc63b9c284a2ad8af5e8412e636",
+        "uses": [
+          {
+            "material": 7,
+            "sem": "base",
+            "space": "sRGB"
+          }
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "skins": 1,
+    "lights": [
+      {
+        "type": "point",
+        "color": [
+          1,
+          0.65,
+          0.28
+        ],
+        "intensity": 32,
+        "range": 6,
+        "name": "Lantern"
+      }
+    ],
+    "warnings": [
+      "Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • /materials/5/emissiveFactor"
+    ],
+    "unreal": "NOT RUN"
+  },
+  "package": {
+    "directory": "pilot-1798410518407",
+    "files": [
+      "scene.glb",
+      "manifest.json",
+      "report.json",
+      "preview.html"
+    ],
+    "bytes": 1341374,
+    "elapsedMs": 48,
+    "peakRSSKiB": 71040,
+    "sha256": "7da70885673bd0948100f15d149d126f7378167d3b06367ba1baead1a96c3649",
+    "unreal": "NOT RUN"
+  },
+  "check": {
+    "sha256": "7da70885673bd0948100f15d149d126f7378167d3b06367ba1baead1a96c3649",
+    "nodes": 120,
+    "meshes": 16,
+    "instances": 112,
+    "materials": 10,
+    "textures": 3,
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "unreal": "NOT RUN"
+  },
+  "after": {
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "skins": 1,
+    "warnings": [
+      "Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • /materials/5/emissiveFactor"
+    ],
+    "playbackInUE": "NOT RUN",
+    "scope": "Apenas canais declarados na fonte"
+  },
+  "glb": "PASS"
+}

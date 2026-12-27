@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: data:; worker-src blob:">
+<title>Aether World Converter</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--panel:#161b21;--text:#e0e7ef;--sub:#9baaba;--line:#2a323b;--a:#88e5cf;--btn:#222b35}
+body{margin:0;background:#10141a;color:var(--text);font:13px/1.5 "Segoe UI",Arial,sans-serif;display:grid;height:100vh;grid-template-rows:64px 1fr 32px;overflow:hidden}
+header,aside,footer,.bar,.player,.head,.group{display:flex;align-items:center;gap:8px}
+header,footer{background:#12171d;padding:0 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:600;font-size:15px}
+.brand span{color:var(--a);font-size:11px;letter-spacing:.06em;font-weight:500}
+button,input,select{font:inherit;background:var(--btn);color:inherit;border:1px solid #323d49;border-radius:6px;padding:7px 11px;min-width:0;outline-offset:3px}
+button,select{cursor:pointer}button{white-space:nowrap;font-weight:500}button:hover:not(:disabled),select:hover{background:#344352}
+button:disabled{opacity:.37;cursor:default}button.on,.row.on{background:#1b393a;color:var(--a);border-color:#35655f}
+button.primary{background:var(--a);color:#0e2625;font-weight:650;border-color:var(--a)}
+button.primary:hover:not(:disabled){background:#a4f8df}
+main{display:grid;grid-template-columns:clamp(200px,18vw,288px) 1fr clamp(256px,21vw,332px);min-height:0}
+aside{background:var(--panel);flex-direction:column;align-items:stretch;min-height:0;padding:16px 14px;border-right:1px solid var(--line);gap:14px;overflow:auto}
+aside:last-child{border-left:1px solid var(--line);border-right:0}
+h2,.label,h3{margin:0;font-size:11px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.105em}
+h2{color:#d7e1ec}h3{margin:0 0 10px}.head{justify-content:space-between}
+.sub,small{color:var(--sub)}.mono,output{font:12px Consolas,monospace;color:#b0c3d5}
+#tree{flex:1;overflow:auto;min-height:105px;scrollbar-width:thin}
+.row{width:100%;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent;font-size:12.5px;border-radius:4px;padding:5px 7px;margin-bottom:1px;color:#c3cfdb}
+.row span{color:#8a9db1;display:inline-block;width:19px}
+.sep{border-top:1px solid var(--line);padding-top:14px}#log{height:85px;overflow:auto;white-space:pre-line;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+#log.error{color:#ffab8e}
+input,select{background:#10161d;width:100%;border-color:#303c48}
+#center{min-width:0;min-height:0;display:grid;grid-template-rows:48px 1fr 58px}
+.bar,.player{padding:0 13px;background:#181e25}
+.bar{border-bottom:1px solid var(--line)}.bar button,.bar select,.player button{font-size:12px;padding:5px 9px}.bar select,.player select{width:auto;max-width:40%}
+#stage{position:relative;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 51% 42%,#435461,#24303a 68%,#19212c)}
+canvas{display:block;width:100%;height:100%;outline:none}
+.hud{position:absolute;top:18px;left:18px;pointer-events:none}
+#filename{font-weight:600;font-size:16px;overflow-wrap:anywhere}.hud small{color:#c3d0de}
+#hint{position:absolute;bottom:14px;left:16px;color:#b3c1d0;font-size:12px;pointer-events:none}
+.player{border-top:1px solid var(--line);gap:12px}input[type=range]{accent-color:var(--a);padding:0}
+.player select{max-width:33%}#time{white-space:nowrap}#name{font-size:17px;font-weight:600;overflow-wrap:anywhere}#nodeId{overflow-wrap:anywhere}
+#fields>div{margin-bottom:12px}label{color:#bcc9d6;font-size:12px;display:block}
+.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}
+.triple input{padding:6px 4px;font:12px Consolas,monospace}
+.triple span{font-size:10px;color:#f2ad9d}.triple label:nth-child(2) span{color:#81ddb1}.triple label:last-child span{color:#90bdff}
+#props{display:grid;grid-template-columns:1fr 1fr;gap:8px}#props select{padding:6px;font-size:12px;margin-top:4px}
+#materials div{margin:7px 0;overflow-wrap:anywhere}i.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;border:1px solid #909fb0}
+footer{border-top:1px solid var(--line);color:var(--sub);border-bottom:none;font-size:12px}
+footer b{font-weight:500;color:var(--a)}.spacer{flex:1}#format{width:auto}
+progress{accent-color:var(--a);height:6px}#cancel{padding:1px 8px}
+input[type=checkbox]{width:auto;accent-color:var(--a)}
+#stage.over{outline:2px dashed var(--a);outline-offset:-12px}
+[hidden]{display:none!important}
+@media(max-width:1090px){.brand span,.optional{display:none}header{gap:4px;padding:0 9px}button{padding:7px}.bar{gap:4px;padding:0 5px}.player{padding:0 6px;gap:6px}aside{padding:10px}.bar select{max-width:30%}}
+@media(max-width:840px){body{overflow:auto;min-width:745px;min-height:625px}.brand{font-size:12px}main{grid-template-columns:158px 1fr 218px}.bar button{font-size:11px;padding:4px}.bar select{font-size:11px}.player select{max-width:100px}.player output{font-size:10px}header button,header select{font-size:11px}#hint{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.0</span></div></div>
+<input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
+<button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir">Pasta</button>
+<button id="save">Salvar projeto</button>
+<select id="format" aria-label="Saída"><option value="zip">Pacote Unreal</option><option value="glb">Somente GLB</option></select>
+<button class="primary" id="export">Exportar ↓</button>
+</header>
+<main>
+<aside>
+<div class="head"><h2>Hierarquia</h2><span id="count" class="mono"></span></div>
+<input id="filter" type="search" placeholder="Filtrar objetos" aria-label="Filtrar objetos">
+<div id="tree"></div>
+<div class="head sep"><h2>Diagnóstico</h2><button id="verify">Validar</button></div>
+<div id="log" role="status">Preparando cena…</div>
+</aside>
+<div id="center">
+<div class="bar">
+<button id="undo" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redo" title="Refazer (Ctrl+Y)" disabled>↷</button>
+<span class="spacer"></span>
+<select id="view" aria-label="Vista"><option>Perspectiva</option><option>Frente</option><option>Costas</option><option>Topo</option><option>Seleção</option></select>
+<button id="grid" class="on">Grade</button><button id="free">Livre</button><button id="shot" title="Salvar captura da cena">PNG</button>
+</div>
+<div id="stage"><canvas id="canvas" tabindex="0" aria-label="Cena 3D"></canvas><div class="hud"><div id="filename"></div><small id="stats"></small></div>
+<div id="hint">Arraste para orbitar · Botão direito para mover · Roda para zoom</div></div>
+<div class="player"><button id="play">Pausar</button><select id="clips" aria-label="Animações"></select><input id="scrub" type="range" aria-label="Tempo" min="0" max="2" value="0" step=".001"><output id="time">0.00 s</output></div>
+</div>
+<aside>
+<div class="head"><h2>Inspetor</h2><label><input type="checkbox" id="visible" checked> Visível</label></div>
+<div><div id="name">Selecione um nó</div><div id="nodeId" class="mono"></div></div>
+<div class="sep"><h3>Transformação local</h3><div id="fields"></div>
+<div class="group"><button id="clone">+ Instância</button><button id="remove">Excluir</button></div></div>
+<div class="sep" id="props"><label>Colisão<select id="collision"><option value="inherit">Herdar</option><option value="none">Nenhuma</option><option value="simple">Simples</option><option value="complex">Complexa</option></select></label>
+<label>Navegação<select id="navigation"><option value="inherit">Herdar</option><option value="block">Bloquear</option><option value="ignore">Ignorar</option></select></label></div>
+<div class="sep"><h3>Materiais</h3><div id="materials"></div></div>
+<div class="sep"><h3>Animações da cena</h3><div id="motion"></div></div>
+</aside>
+</main>
+<footer><b id="status">Local</b><progress hidden id="progress" max="100"></progress><button hidden id="cancel">Cancelar</button><span class="spacer"></span><span class="optional">WebGL · Metros · Y para cima　/　</span>GLB 2.0　→　Unreal 5.9</footer>
+<script>/*VENDORS*/</script>
+<script type="module">/*APP*/</script></body></html>
+

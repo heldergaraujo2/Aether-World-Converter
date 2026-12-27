@@ -19,6 +19,7 @@ export const toolList=[
   tool('awc_status','Ambiente, formatos e situação da integração',[]),
   tool('awc_scan','Parear WorldN com ObjectN. Somente inventário de nomes, extensões e tamanhos.',['data']),
   tool('awc_validate','Verificar geometria, nós, materiais, pixels e clipes.',['input']),
+  tool('awc_animations','Listar todos os clipes, alvos, chaves, tempo, interpolação e canais que exigem conferência.',['input']),
   tool('awc_export','Produzir scene.glb, manifest.json e report.json.',['input','output'],false),
   tool('awc_preview','Exportar e incluir visualizador offline com a cena carregada.',['input','output'],false),
   tool('awc_verify','Reabrir pacote, verificar SHA-256 e conferir os IDs.',['folder']),
@@ -39,6 +40,10 @@ export async function callTool(base,name,args,signal){
     return name==='awc_verify'?verifyPackage(dir):importUE(dir,signal);
   }
   const input=args.input==='@lab'?'@lab':await confined(base,args.input);
+  if(name==='awc_animations'){
+    const {clips,skins,warnings}=await validate(await readScene(input));
+    return {clips,skins,warnings,playbackInUE:'NOT RUN',scope:'Apenas canais declarados na fonte'};
+  }
   if(name==='awc_validate'){
     const {meshes,parents,...summary}=await validate(await readScene(input),async()=>{signal?.throwIfAborted();});
     return summary;

@@ -1,0 +1,67 @@
+import {createInterface} from 'node:readline';
+import {spawn} from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {project} from '../app/cli/io.mjs';
+import {need} from '../app/core/codec.mjs';
+
+const [location,mode]=process.argv.slice(2);
+need(location&&(!mode||mode==='--unreal'),'node tools/agent-check.mjs <pasta do agente> [--unreal]');
+const root=await fs.realpath(location);
+const work=path.join(root,'work');
+const cfg=JSON.parse(await fs.readFile(path.join(root,'mcp.json'),'utf8')).mcpServers.aether;
+const env={...process.env};
+for(const key of ['AWC_UE_EDITOR','AWC_DATA','AWC_UE_LAB'])env[key]=cfg.env[key]??'';
+if(env.AWC_UE_LAB)need(path.resolve(env.AWC_UE_LAB)===path.join(root,'AWCLab','AWCLab.uproject'),'Laboratório incorreto');
+const id='pilot-'+Date.now();
+const output=path.join(root,'resultado-'+id+'.json');
+const result={id,stage:'START',unreal:'NOT RUN',PIE:'NOT RUN',visual:'NOT RUN',windowsLaunch:'NOT RUN'};
+const child=spawn(process.execPath,[path.join(project,'awc.mjs'),'mcp',work],{env,stdio:['pipe','pipe','inherit'],shell:false});
+const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();
+let sequence=0;
+async function rpc(method,params={},notify=false){
+  const uid=notify?undefined:++sequence;
+  child.stdin.write(JSON.stringify({jsonrpc:'2.0',id:uid,method,params})+'\n');
+  if(notify)return;
+  const response=await lines.next();
+  need(!response.done,'O MCP encerrou a conexão');
+  const message=JSON.parse(response.value);
+  need(message.id===uid&&!message.error,message.error?.message??'ID diferente');
+  return message.result;
+}
+async function call(name,args={}){
+  result.stage=name;
+  const reply=await rpc('tools/call',{name,arguments:args});
+  need(!reply.isError,reply.content[0].text);return JSON.parse(reply.content[0].text);
+}
+try{
+  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.0'}});
+  await rpc('notifications/initialized',{},true);
+  result.tools=(await rpc('tools/list')).tools.map(t=>t.name);
+  result.status=await call('awc_status');
+  if(env.AWC_DATA)result.pairs=await call('awc_scan',{data:'@data'});
+  result.before=await call('awc_animations',{input:'@lab'});
+  result.source=await call('awc_validate',{input:'@lab'});
+  result.package=await call('awc_preview',{input:'@lab',output:id});
+  result.check=await call('awc_verify',{folder:id});
+  result.after=await call('awc_animations',{input:id+'/scene.glb'});
+  need(JSON.stringify(result.before.clips)===JSON.stringify(result.after.clips)&&result.after.clips.length===4,'Divergência nas animações');
+  need(result.check.nodes===120&&result.check.instances===112&&result.check.sha256===result.package.sha256,'Piloto divergente');
+  result.glb='PASS';
+  if(mode){
+    result.unreal='INCOMPLETE';
+    result.first=await call('awc_import_unreal',{folder:id});
+    result.again=await call('awc_import_unreal',{folder:id});
+    need(result.again.reused&&result.again.level===result.first.level&&Object.keys(result.first.inventory.found).length===Object.keys(result.again.inventory.found).length,'Reabertura divergente');
+    result.unreal='IMPORT_RECEIPT_ONLY';
+  }
+  result.stage='DONE';
+}catch(e){result.error=e.message;process.exitCode=2;}
+finally{
+  child.stdin.end();
+  await fs.writeFile(output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+  console.log('Relatório MCP • '+output);
+  console.log('GLB • '+(result.glb??'INCOMPLETE')+' | Unreal • '+result.unreal+' | PIE • '+result.PIE);
+  if(result.error)console.error(result.error);
+}
+
