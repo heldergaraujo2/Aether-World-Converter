@@ -6,7 +6,7 @@ import {prepareModel,meters,bmdRotation,decodeLegacyImage} from './bmd.mjs';
 // Keep these recoverable requests distinct from malformed or unsupported input.
 export class MapFolderRequest extends Error{
   constructor(directory,world,prefix=''){
-    super(directory==='Data'?'Selecione Data, que contém World'+world+' e Object'+world+'.':
+    super(directory==='Data'?(world===null?'Selecione Data ou a pasta World de origem do MAP.':'Selecione Data, que contém World'+world+' e Object'+world+'.'):
       'Falta a pasta '+directory+' com os modelos do mapa. Selecione a pasta correspondente ao mesmo projeto.');
     this.directory=directory;this.world=world;this.prefix=prefix;
   }
@@ -44,8 +44,8 @@ export function tileName(i){
 export function entries(bytes,mapByte){
   const d=view(bytes),version=bytes[0];
   const offset=bytes.length%30===3?3:4;
-  need(bytes.length>=offset&&version===(offset===4?0:mapByte)&&bytes.length===offset+30*d.getUint16(offset-2,true),'Tabela de objetos incompatível com o mapa');
-  if(offset===4)need(bytes[1]===mapByte,'Número do mundo divergente');
+  need(bytes.length>=offset&&version===0&&bytes.length===offset+30*d.getUint16(offset-2,true),'Tabela de objetos incompatível com o mapa');
+  if(offset===4)need(bytes[1]===mapByte,'O OBJ indica World'+(bytes[1]+1)+', mas a pasta é World'+(mapByte+1));
   const list=[];
   for(let p=offset;p<bytes.length;p+=30){
     const type=d.getUint16(p,true);
@@ -59,7 +59,8 @@ export function entries(bytes,mapByte){
 export function openLayers(a){
   const start=a.length-3*65536;
   need((start===1||start===2)&&a[0]===0,'Entrada MAP não reconhecida. Somente dados de terreno abertos no perfil 0. Nenhum outro mapa foi carregado.');
-  return {world:a[start-1],base:a.subarray(start,start+65536),over:a.subarray(start+65536,start+131072),blend:a.subarray(start+131072)};
+  // Compact profile: version only. The optional second byte identifies the world.
+  return {world:start===2?a[1]:null,base:a.subarray(start,start+65536),over:a.subarray(start+65536,start+131072),blend:a.subarray(start+131072)};
 }
 export function heights(a){
   const off=a[4]===66&&a[5]===77?4:0,v=view(a);
@@ -76,13 +77,26 @@ async function terrain(ctx,folder,map){
   const elev=heights((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
   const light=await lookup([folder+'TerrainLight.ozj',folder+'TerrainLight.jpg',folder+'TerrainLight.png'],true);
   const lighting=light?await decodeLegacyImage(light.bytes,light.name):null;
-  const unique=[...new Set([...map.base,...map.over])].filter(k=>k!==255),tiles=new Map();
+  const needed=new Set(),tiles=new Map();
   need(!map.base.includes(255),'Camada base com tile ausente');
-  for(const k of unique){
+  // Skip a layer only when all four blend corners make its contribution zero.
+  // An absent overlay (255) always leaves the entire base visible.
+  for(let i=0;i<65536;i++){
+    const base=map.base[i],over=map.over[i],a=map.blend;
+    if(over===255){needed.add(base);continue;}
+    const k=i+(i%256===255?0:1),down=i>=65280?0:256;
+    const sum=a[i]+a[k]+a[i+down]+a[k+down];
+    if(sum<4*255)needed.add(base);
+    if(sum>0)needed.add(over);
+  }
+  for(const k of needed){
     const stem=tileName(k);
-    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext));
-    const img=await decodeLegacyImage(src.bytes,src.name);
-    tiles.set(k,img);
+    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext),ctx.partial);
+    if(src)tiles.set(k,await decodeLegacyImage(src.bytes,src.name));
+    else{
+      ctx.markMissing(folder+stem,'tile',{tile:k});
+      tiles.set(k,{w:1,h:1,data:Uint8Array.of(255,0,210,255)});
+    }
   }
   const res=quality*256,rgba=new Uint8Array(res*res*4);
   for(let row=0;row<res;row++){
@@ -95,10 +109,10 @@ async function terrain(ctx,folder,map){
       const m=tiles.get(map.base[i]),n=tiles.get(map.over[i]);
       const f=n?((alpha[i]*(1-fx)+alpha[k]*fx)*(1-fy)+(alpha[i+down]*(1-fx)+alpha[k+down]*fx)*fy)/255:0;
       const sx=Math.floor((col+.5)*64/quality);
-      const p=sample(m,sx,sy),q=n?sample(n,sx,sy):0,t=(row*res+col)*4;
+      const p=m?sample(m,sx,sy):0,q=n?sample(n,sx,sy):0,t=(row*res+col)*4;
       const li=lighting?sample(lighting,Math.floor(col*lighting.w/res),Math.floor(row*lighting.h/res)):0;
       for(let c=0;c<3;c++){
-        const v=m.data[p+c]*(1-f)+(n?n.data[q+c]*f:0);
+        const v=(m?m.data[p+c]*(1-f):0)+(n?n.data[q+c]*f:0);
         rgba[t+c]=Math.round(v*(lighting?lighting.data[li+c]/255:1));
       }
       rgba[t+3]=255;
@@ -108,7 +122,7 @@ async function terrain(ctx,folder,map){
   const material=b.g.materials.push({name:'Terrain',pbrMetallicRoughness:{baseColorTexture:{index:tex},metallicFactor:0,roughnessFactor:1}})-1;
   const geom=plane(256,256,256,256,(x,z)=>.015*elev[Math.min(255,256-z)*256+Math.min(x,255)]);
   for(let i=1;i<geom.uv.length;i+=2)geom.uv[i]=1-geom.uv[i];
-  const meta={type:'mesh',grid:[256,256],layers:2,tiles:unique.length,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
+  const meta={type:'mesh',grid:[256,256],layers:2,tiles:needed.size,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
   b.node('terrain',{name:'Terreno',mesh:b.mesh('Terrain',geom,material),translation:[128,0,-128]},null,{terrain:meta,collision:'complex'});
   return meta;
 }
@@ -133,7 +147,14 @@ export async function legacy(name,bytes,read){
     if(optional)return null;
     throw Error('Dependência ausente • '+options[0]+' • selecione a pasta Data completa.');
   }
-  const ctx={b,models,materials,step,quality,fps,lookup};
+  // A viewer may identify missing resources visually. Conversion stays strict.
+  const missingResources=[];
+  const partial=read.allowPartial===true;
+  const markMissing=(path,kind,detail={})=>{
+    missingResources.push({path,kind,...detail});
+    warnings.push('Falta '+path+(detail.count?' • tipo '+detail.type+' • '+detail.count+' ocorrência(s)':''));
+  };
+  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing};
   const meta={entry:file,format:'bmd10',models,fpsAssumed:fps};
   if(/\.bmd$/i.test(file)){
     const model=await prepareModel(ctx,name,bytes,true);
@@ -143,22 +164,33 @@ export async function legacy(name,bytes,read){
   }else{
     const layers=openLayers(bytes);
     const match=/^((?:.*\/)?)(World\s*(\d+))\/$/i.exec(folder);
-    if(!match)throw new MapFolderRequest('Data',layers.world+1);
-    need(Number(match[3])>0,'O índice da pasta World deve ser positivo.');
+    if(!match)throw new MapFolderRequest('Data',layers.world===null?null:layers.world+1);
+    need(Number.isSafeInteger(Number(match[3]))&&Number(match[3])>0,'O índice da pasta World deve ser positivo.');
     const number=Number(match[3]),siblings=match[1]+'Object'+number+'/';
-    need(layers.world===number-1,'O índice interno do MAP diverge de World'+number);
+    if(layers.world!==null)need(layers.world===number-1,'O MAP indica World'+(layers.world+1)+', mas a pasta é World'+number);
     const objectName=folder+file.slice(0,-4)+'.obj';
-    const placements=entries((await lookup([objectName])).bytes,layers.world);
+    const table=await lookup([objectName]);
+    const placements=entries(table.bytes,number-1);
+    meta.headers={map:layers.world===null?1:2,obj:table.bytes.length%30};
+    meta.table=table.name.split('/').at(-1);
     const types=[...new Set(placements.map(p=>p.type))].sort((a,b)=>a-b);
     if(types.length&&![...index.keys()].some(k=>k.startsWith(siblings.toLowerCase())&&k.endsWith('.bmd'))){
       throw new MapFolderRequest('Object'+number,number,match[1]);
     }
+    ctx.shared=match[1]+'Item/';
+    ctx.sharedUsed=new Set();
     const definitions=new Map(),missing=[];
     for(const type of types){
       const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
       if(!found)missing.push(type);else definitions.set(type,found);
     }
-    need(!missing.length,'BMD não localizado em Object'+number+' para os tipos '+missing.slice(0,20).join(', '));
+    if(missing.length){
+      const counts=new Map();
+      for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
+      for(const type of missing)markMissing(siblings+objectFiles(number,type)[0],'model',{type,count:counts.get(type)});
+      need(partial,warnings.slice(0,20).join('\n'));
+      meta.unresolvedPlacements=missing.reduce((sum,type)=>sum+counts.get(type),0);
+    }
     await step('Lendo a altura e as camadas',8);
     meta.format='world0';meta.world=number;meta.placements=placements.length;
     meta.terrain=await terrain(ctx,folder,layers);
@@ -174,10 +206,20 @@ export async function legacy(name,bytes,read){
     for(const [i,p] of placements.entries()){
       const {type,...trs}=p;
       if(i%256===0)await step('Instâncias '+(i+1)+' / '+placements.length,83);
-      definitions.get(type).instantiate('obj_'+String(i+1).padStart(5,'0'),trs,{objectType:type});
+      const id='obj_'+String(i+1).padStart(5,'0'),model=definitions.get(type);
+      if(model)model.instantiate(id,trs,{objectType:type});
+      else b.node(id,{name:'Ausente '+objectFiles(number,type)[0]+' '+id,...trs},null,{objectType:type,missingModel:true});
+    }
+    if(ctx.sharedUsed.size){
+      meta.sharedItemTextures=[...ctx.sharedUsed];
+      warnings.push('Texturas resolvidas na pasta Item do mesmo projeto • '+meta.sharedItemTextures.join(', '));
     }
     warnings.push('Terreno em malha com duas camadas compostas. ATT, água dinâmica, efeitos e regras do cliente não foram traduzidos.');
     if(!meta.terrain.lightmap)warnings.push('Sem TerrainLight compatível, usado apenas o piso.');
+  }
+  if(missingResources.length){
+    meta.incomplete=true;meta.missing=missingResources;
+    warnings.unshift('Prévia parcial • '+missingResources.length+' recurso(s) ausente(s). Modelos ausentes ficam sem malha. Texturas ausentes aparecem em magenta.');
   }
   if(b.g.animations?.length)warnings.push('Clipes BMD a '+fps+' Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.');
   if(models.some(m=>m.lockedTranslations))warnings.push('Translação bloqueada preservada no manifesto, sem aplicação de root motion.');

@@ -5,6 +5,7 @@ import {need,digest,utf} from './codec.mjs';
 export const json=data=>utf(JSON.stringify(data,null,2)+'\n');
 export async function exportPackage(scene,step,split=false){
   const report=await validate(scene,step);
+  need(!report.source?.incomplete,'Prévia parcial. Complete os recursos antes de exportar o pacote.');
   const g=structuredClone(scene.g);
   const nodes=g.nodes.map((n,i)=>{
     const id=awc(n).id,label='AWC_'+id.replaceAll('-','_')+'__'+i;

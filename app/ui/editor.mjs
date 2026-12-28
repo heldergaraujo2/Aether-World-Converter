@@ -24,7 +24,7 @@ function download(name,content,type='application/octet-stream'){
 }
 async function perform(fn){
   if(job)return;
-  job=new AbortController();
+  job=new AbortController();$('entries').disabled=true;
   $('progress').hidden=$('cancel').hidden=false;
   const step=async(label,p)=>{
     $('status').textContent=label;$('progress').value=p;
@@ -32,7 +32,7 @@ async function perform(fn){
   };
   try{await step('Preparando',5);const result=await fn(step);$('status').textContent=result?.status??'✓ Pronto';}
   catch(e){$('status').textContent=job.signal.aborted?'Cancelado':'Falha';say(job.signal.aborted?'Operação cancelada':e.message,true);}
-  finally{job=null;$('progress').hidden=$('cancel').hidden=true;}
+  finally{job=null;$('entries').disabled=false;$('progress').hidden=$('cancel').hidden=true;}
 }
 function dispose(o){
   o?.traverse(c=>{
@@ -76,6 +76,19 @@ function setFree(value){
 }
 function setClip(){
   if(!model)return;
+  if(!model.nodeNames)return bindClips();
+  // Three.js searches the tree for every binding. Keep its first-match
+  // order but index the names once per large map. Only bind synchronously.
+  const original=T.PropertyBinding.findNode;
+  try{
+    T.PropertyBinding.findNode=(root,name)=>{
+      if(root===model.scene&&model.nodeNames.has(name))return model.nodeNames.get(name);
+      return original(root,name);
+    };
+    bindClips();
+  }finally{T.PropertyBinding.findNode=original;}
+}
+function bindClips(){
   mixer.stopAllAction();actionTime=0;materialTracks=[];
   let duration=0;
   const value=Number($('clips').value);

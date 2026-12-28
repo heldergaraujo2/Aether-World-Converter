@@ -3,7 +3,7 @@ import {validate} from './app/core/validation.mjs';
 import {serve} from './app/cli/mcp.mjs';
 import {need} from './app/core/codec.mjs';
 const [cmd,input,output,...rest]=process.argv.slice(2);
-const help=`Aether World Converter 1.1.1 • Node 22+
+const help=`Aether World Converter 1.1.2 • Node 22+
   node awc.mjs scan <Data>
   node awc.mjs validate <cena | @lab>
   node awc.mjs export <cena | @lab> <nova pasta>

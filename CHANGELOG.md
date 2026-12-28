@@ -1,5 +1,12 @@
 # Histórico
 
+## 1.1.2 · 27/12/2026
+
+- Corrigida a associação de MAP e OBJ compactos com WorldN e ObjectN. Os índices explícitos continuam validados.
+- Identificação de MAP e BMD avulsos pelo conteúdo. Resolução de texturas compartilhadas em Item e descarte de camadas de piso completamente ocultas.
+- Prévia parcial identificada para dependências ausentes. Saída anterior protegida após uma falha. Caminho da cena no visor.
+- Orçamento de 100 mil nós e índice de nomes no vínculo das animações de mapas grandes. Testes autorais para World1 a 5 e itens no MCP.
+
 ## 1.1.1 · 27/12/2026
 
 - Abertura de WorldN e ObjectN em etapas pelo navegador. Um MAP isolado agora é identificado antes da solicitação de Data.

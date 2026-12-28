@@ -141,4 +141,68 @@ test('bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (rende
   await extra(paired);await ready();
   assert.equal(api.current.report.instances,4);
 
+  // Same file names under different worlds. Exercise the actual select → load path.
+  const {numbered}=await import('./world-fixture.mjs');
+  const dense=process.env.AWC_DENSE_TEST==='1';
+  for(let number=2;number<=5;number++){
+    const big=dense&&number===4;
+    const {world,objects,table,map}=await numbered(base,number,big?9399:number+2,big);
+    if(number===2){
+      await fs.copyFile(map,path.join(world,'Terrain2.map'));
+      const data=Buffer.from(await fs.readFile(table)).subarray(0,63);
+      data.writeUInt16LE(2,1);
+      await fs.writeFile(path.join(world,'Terrain2.obj'),data);
+    }
+    if(number===3)await fs.unlink(path.join(objects,'tecido.OZT'));
+    if(number===5)await fs.unlink(path.join(objects,'Object31.bmd'));
+    for(const dir of [world,objects])for(const name of await fs.readdir(dir)){
+      const f=new File([await fs.readFile(path.join(dir,name))],name);
+      Object.defineProperty(f,'webkitRelativePath',{value:'Data/'+path.basename(dir)+'/'+name});files.push(f);
+    }
+  }
+  await api.openFiles(files);
+  const pick=async name=>{
+    get('entries').value='Data/'+name;get('entries').onchange();
+    assert.equal(get('export').disabled,true);
+    await get('loadEntry').onclick();
+    assert.equal(get('filename').textContent,name,get('log').textContent);
+    assert.equal(get('export').disabled,!!api.current.report.source.incomplete);
+  };
+  for(const [name,count] of [['World1/Terrain.map',4],['World2/Terrain.map',5],['World2/Terrain2.map',3],
+    ['World3/Terrain.map',6],['World4/Terrain.map',dense?9400:7]]){
+    const previousFind=THREE.PropertyBinding.findNode;
+    await pick(name);await ready();
+    assert.equal(THREE.PropertyBinding.findNode,previousFind);
+    assert.equal(api.current.report.instances,count);
+    assert.equal(api.current.report.source.world,Number(name[5]));
+    assert.equal(api.current.report.source.table,name.slice(7,-3)+'obj');
+    if(name.startsWith('World3'))assert.deepEqual([...api.current.report.source.sharedItemTextures],['tecido.OZT']);
+    if(name.startsWith('World4')&&dense){
+      assert.equal(api.current.report.nodes,76320);
+      assert.equal(api.current.report.skins,6692);
+      assert.equal(api.current.model.animations[0].tracks.length,6692);
+      api.seek(1/24);
+      assert.ok(bone('obj_06692_j1').quaternion.x>.33);
+    }
+  }
+  await pick('World5/Terrain.map');
+  assert.equal(get('status').textContent,'Prévia parcial');assert.equal(get('partialGLB').hidden,false);
+  assert.match(get('log').textContent,/Object31\.bmd/);
+  assert.equal(api.current.report.source.unresolvedPlacements,5);
+  assert.equal(api.current.report.instances,3);
+  assert.equal(get('save').disabled,true);
+  const lone=new File([files.find(f=>f.name==='Vela.bmd')],'Vela.bmd');
+  await api.openFiles([lone]);assert.equal(get('status').textContent,'Aguardando Item');
+  await extra(files);await ready();
+  assert.equal(get('filename').textContent,'Item/Vela.bmd');assert.equal(api.current.report.skins,1);
+  assert.equal(get('export').disabled,false);
+  const bad=new Uint8Array(await lone.arrayBuffer());bad[3]=12;
+  await api.openFiles([new File([bad],'Teste.bmd')]);
+  assert.match(get('log').textContent,/Teste\.bmd.*BMD 12/);
+  assert.equal(get('filename').textContent,'Item/Vela.bmd');
+  assert.equal(get('export').disabled,true);assert.equal(get('resume').hidden,false);
+  get('resume').click();assert.equal(get('export').disabled,false);
+  await api.openFiles([single]);await extra(files);await ready();assert.equal(api.current.report.source.world,1);
+  const loose2=new File([files.find(f=>f.webkitRelativePath==='Data/World2/Terrain.map')],'Terrain.map');
+  await api.openFiles([loose2]);await extra(files);await ready();assert.equal(api.current.report.source.world,2);
 });

@@ -5,6 +5,7 @@ import path from 'node:path';
 import {project} from '../app/cli/io.mjs';
 import {frost} from '../tests/wing-fixture.mjs';
 import {authorData} from '../tests/legacy-fixture.mjs';
+import {numbered} from '../tests/world-fixture.mjs';
 import {need} from '../app/core/codec.mjs';
 
 const [location,mode]=process.argv.slice(2);
@@ -37,7 +38,7 @@ async function call(name,args={}){
   need(!reply.isError,reply.content[0].text);return JSON.parse(reply.content[0].text);
 }
 try{
-  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.1.1'}});
+  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.1.2'}});
   await rpc('notifications/initialized',{},true);
   result.tools=(await rpc('tools/list')).tools.map(t=>t.name);
   result.status=await call('awc_status');
@@ -55,8 +56,13 @@ try{
   await fs.mkdir(path.join(work,sample));
   await authorData(path.join(work,sample));
   await frost(path.join(work,sample,'Item'));
+  const worlds=[];
+  for(const n of [2,3,4,5]){
+    await numbered(path.join(work,sample),n,n+2);
+    worlds.push(['world'+n,'World'+n+'/Terrain.map',n+3,2,2]);
+  }
   result.examples={};
-  for(const [kind,file,instances,skins,count]of [['item','Item/Vela.bmd',1,1,2],['wings','Item/AsasDeGeada.bmd',1,1,3],['map','World1/Terrain.map',4,2,2]]){
+  for(const [kind,file,instances,skins,count]of [['item','Item/Vela.bmd',1,1,2],['wings','Item/AsasDeGeada.bmd',1,1,3],['map','World1/Terrain.map',4,2,2],...worlds]){
     const input=sample+'/'+file,folder=id+'-'+kind;
     const proof=result.examples[kind]={input,folder};
     proof.source=await call('awc_validate',{input});

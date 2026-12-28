@@ -1,5 +1,5 @@
 import {need,pixels,digest,view} from './codec.mjs';
-import {dims,types,awc,rootNodes} from './scene.mjs';
+import {dims,types,awc,rootNodes,MAX_NODES} from './scene.mjs';
 
 const finite=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
 const index=(v,arr)=>Number.isInteger(v)&&v>=0&&v<(arr?.length??0);
@@ -27,7 +27,7 @@ export function getData(scene,i){
 export async function validate(scene,step=async()=>{}){
   const {g,bin}=scene;checkTree(g);
   const warnings=new Set(Array.isArray(g.extras?.warnings)?g.extras.warnings.filter(x=>typeof x==='string'):[]);
-  need(g.nodes.length&&g.nodes.length<=50000&&g.meshes.length,'Cena vazia ou mais de 50 mil nós');
+  need(g.nodes.length&&g.nodes.length<=MAX_NODES&&g.meshes.length,'Cena vazia ou acima do limite de '+MAX_NODES+' nós');
   const known=['KHR_lights_punctual','KHR_materials_unlit','KHR_materials_emissive_strength','KHR_texture_transform','KHR_animation_pointer'];
   for(const ext of g.extensionsRequired??[])need(known.includes(ext),'Extensão obrigatória não suportada • '+ext);
   for(const ext of g.extensionsUsed??[])if(!known.includes(ext))warnings.add('Extensão opcional preservada sem garantia no visor • '+ext);

@@ -48,6 +48,8 @@ canvas{display:block;width:100%;height:100%;outline:none}
 footer{border-top:1px solid var(--line);color:var(--sub);border-bottom:none;font-size:12px}
 footer b{font-weight:500;color:var(--a)}.spacer{flex:1}#format{width:auto}
 progress{accent-color:var(--a);height:6px}#cancel{padding:1px 8px}
+#notice{color:#ffca94;background:#291e19ed;padding:7px 10px;border-left:3px solid #ffae68;margin-top:7px;font-size:12px;max-width:clamp(210px,34vw,470px);overflow-wrap:anywhere}
+#resume,#partialGLB{border-color:#805734;color:#ffca94}
 #mapHelp{border:1px solid #386357;background:#172b2a;border-radius:7px;padding:11px;overflow-wrap:anywhere}
 #mapHelp h3{color:var(--a);margin-bottom:6px}#mapHelp p{font-size:12px;color:#cbdcd7;margin:0 0 9px}
 #mapHelp button{width:100%;padding:6px 2px}#mapHelp button+button{margin-top:6px}
@@ -61,7 +63,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1.1</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1.2</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
 <input hidden type="file" id="extraFolder" webkitdirectory multiple>
 <button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Selecione Data ou escolha WorldN e depois ObjectN. A janela só mostra pastas.">Data / Pasta</button>
@@ -75,6 +77,8 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <h3 id="needTitle">Abrir mapa</h3><p id="needInfo"></p>
 <button class="primary" id="chooseExtra">Selecionar pasta</button><button id="stopPair">Cancelar abertura</button>
 </section>
+<button id="resume" hidden>Voltar à cena exibida</button>
+<button id="partialGLB" hidden>Baixar GLB parcial…</button>
 <div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
 <div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
 <label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
@@ -92,7 +96,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <select id="view" aria-label="Vista"><option>Perspectiva</option><option>Frente</option><option>Costas</option><option>Topo</option><option>Seleção</option></select>
 <button id="grid" class="on">Grade</button><button id="free">Livre</button><button id="shot" title="Salvar captura da cena">PNG</button>
 </div>
-<div id="stage"><canvas id="canvas" tabindex="0" aria-label="Cena 3D"></canvas><div class="hud"><div id="filename"></div><small id="stats"></small></div>
+<div id="stage"><canvas id="canvas" tabindex="0" aria-label="Cena 3D"></canvas><div class="hud"><div id="filename"></div><small id="stats"></small><div id="notice" role="status" hidden></div></div>
 <div id="hint">Arraste para orbitar · Botão direito para mover · Roda para zoom</div></div>
 <div class="player"><button id="play">Pausar</button><select id="clips" aria-label="Animações"></select><input id="scrub" type="range" aria-label="Tempo" min="0" max="2" value="0" step=".001"><output id="time">0.00 s</output></div>
 </div>
@@ -8909,6 +8913,7 @@ function zipFiles(files){
 
 
 
+const MAX_NODES=100000;
 const defaults=()=>({asset:{version:'2.0',generator:'Aether World Converter 1.1'},scene:0,scenes:[{nodes:[]}],
   nodes:[],materials:[],meshes:[],accessors:[],bufferViews:[],buffers:[{byteLength:0}]});
 const dims={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
@@ -9086,7 +9091,7 @@ function getData(scene,i){
 async function validate(scene,step=async()=>{}){
   const {g,bin}=scene;checkTree(g);
   const warnings=new Set(Array.isArray(g.extras?.warnings)?g.extras.warnings.filter(x=>typeof x==='string'):[]);
-  need(g.nodes.length&&g.nodes.length<=50000&&g.meshes.length,'Cena vazia ou mais de 50 mil nós');
+  need(g.nodes.length&&g.nodes.length<=MAX_NODES&&g.meshes.length,'Cena vazia ou acima do limite de '+MAX_NODES+' nós');
   const known=['KHR_lights_punctual','KHR_materials_unlit','KHR_materials_emissive_strength','KHR_texture_transform','KHR_animation_pointer'];
   for(const ext of g.extensionsRequired??[])need(known.includes(ext),'Extensão obrigatória não suportada • '+ext);
   for(const ext of g.extensionsUsed??[])if(!known.includes(ext))warnings.add('Extensão opcional preservada sem garantia no visor • '+ext);
@@ -9265,7 +9270,7 @@ function parseBmd(bytes){
   const r=new Reader(bytes);
   need(r.u8()===66&&r.u8()===77&&r.u8()===68,'Assinatura BMD ausente');
   const version=r.u8();
-  need(version===10,'BMD '+version+' fora do perfil. Requer modelo v10 aberto.');
+  need(version===10,'BMD '+version+' fora do perfil. Use um modelo v10 aberto ou exporte o item para GLB em uma ferramenta compatível.');
   r.name(); // Never propagate a path from the author's machine.
   const nm=r.count(512),nb=r.count(512),na=r.count(512),parts=[],actions=[],bones=[];
   need(nm>0,'BMD sem malha de objeto ou item');
@@ -9353,7 +9358,20 @@ async function bmdMaterial(ctx,folder,file){
   need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(base),'Referência de textura inválida • '+base);
   const stem=base.replace(/\.[^.]+$/,'');
   const options=/\.tga$/i.test(base)?[stem+'.ozt',base,stem+'.png']:/\.jpe?g$/i.test(base)?[stem+'.ozj',base,stem+'.png']:[base];
-  const tex=await lookup(options.map(f=>folder+f));
+  const key='missing:'+folder+base.toLowerCase();
+  if(materials.has(key))return materials.get(key);
+  // Only map objects can fall back to Item inside the very same selected Data.
+  const paths=options.map(f=>folder+f);
+  if(ctx.shared)paths.push(...options.map(f=>ctx.shared+f));
+  const tex=await lookup(paths,ctx.partial);
+  if(tex&&ctx.shared&&tex.name.toLowerCase().startsWith(ctx.shared.toLowerCase()))ctx.sharedUsed.add(tex.name.split('/').at(-1));
+  if(!tex){
+    ctx.markMissing(folder+base,'texture',{alternatives:options});
+    const mat=b.g.materials.push({name:'Ausente '+base,doubleSided:true,
+      pbrMetallicRoughness:{baseColorFactor:[1,0,.7,1],metallicFactor:0,roughnessFactor:1},extras:{missingTexture:true}})-1;
+    materials.set(key,mat);
+    return mat;
+  }
   if(materials.has(tex.name))return materials.get(tex.name);
   let img;
   try{img=await decodeLegacyImage(tex.bytes,tex.name);}catch(e){throw Error(base+' • '+e.message);}
@@ -9428,7 +9446,7 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
   return {label,mesh,summary,instantiate(id,trs,extra={}){
     const meta={...extra,bmd:label};
     if(!rigged)return b.node(id,{name:label+'_'+id,mesh,...trs},null,meta);
-    need(b.g.nodes.length+bones.length+2<=50000,'Mapa excede o orçamento de nós com os esqueletos');
+    need(b.g.nodes.length+bones.length+2<=MAX_NODES,'Mapa excede o orçamento de nós com os esqueletos');
     const root=b.node(id+'_rig',{name:id+'_armature',...trs},null,{helper:true,owner:id});
     const joints=bones.map((bone,i)=>b.g.nodes.push({name:id+'_'+i+'_'+bone.name,translation:jointLocal[i].t,rotation:jointLocal[i].r,
       extras:{awc:{id:id+'_j'+i,helper:true,owner:id,bone:bone.name}}})-1);
@@ -9456,7 +9474,7 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
 // Keep these recoverable requests distinct from malformed or unsupported input.
 class MapFolderRequest extends Error{
   constructor(directory,world,prefix=''){
-    super(directory==='Data'?'Selecione Data, que contém World'+world+' e Object'+world+'.':
+    super(directory==='Data'?(world===null?'Selecione Data ou a pasta World de origem do MAP.':'Selecione Data, que contém World'+world+' e Object'+world+'.'):
       'Falta a pasta '+directory+' com os modelos do mapa. Selecione a pasta correspondente ao mesmo projeto.');
     this.directory=directory;this.world=world;this.prefix=prefix;
   }
@@ -9494,8 +9512,8 @@ function tileName(i){
 function entries(bytes,mapByte){
   const d=view(bytes),version=bytes[0];
   const offset=bytes.length%30===3?3:4;
-  need(bytes.length>=offset&&version===(offset===4?0:mapByte)&&bytes.length===offset+30*d.getUint16(offset-2,true),'Tabela de objetos incompatível com o mapa');
-  if(offset===4)need(bytes[1]===mapByte,'Número do mundo divergente');
+  need(bytes.length>=offset&&version===0&&bytes.length===offset+30*d.getUint16(offset-2,true),'Tabela de objetos incompatível com o mapa');
+  if(offset===4)need(bytes[1]===mapByte,'O OBJ indica World'+(bytes[1]+1)+', mas a pasta é World'+(mapByte+1));
   const list=[];
   for(let p=offset;p<bytes.length;p+=30){
     const type=d.getUint16(p,true);
@@ -9509,7 +9527,8 @@ function entries(bytes,mapByte){
 function openLayers(a){
   const start=a.length-3*65536;
   need((start===1||start===2)&&a[0]===0,'Entrada MAP não reconhecida. Somente dados de terreno abertos no perfil 0. Nenhum outro mapa foi carregado.');
-  return {world:a[start-1],base:a.subarray(start,start+65536),over:a.subarray(start+65536,start+131072),blend:a.subarray(start+131072)};
+  // Compact profile: version only. The optional second byte identifies the world.
+  return {world:start===2?a[1]:null,base:a.subarray(start,start+65536),over:a.subarray(start+65536,start+131072),blend:a.subarray(start+131072)};
 }
 function heights(a){
   const off=a[4]===66&&a[5]===77?4:0,v=view(a);
@@ -9526,13 +9545,26 @@ async function terrain(ctx,folder,map){
   const elev=heights((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
   const light=await lookup([folder+'TerrainLight.ozj',folder+'TerrainLight.jpg',folder+'TerrainLight.png'],true);
   const lighting=light?await decodeLegacyImage(light.bytes,light.name):null;
-  const unique=[...new Set([...map.base,...map.over])].filter(k=>k!==255),tiles=new Map();
+  const needed=new Set(),tiles=new Map();
   need(!map.base.includes(255),'Camada base com tile ausente');
-  for(const k of unique){
+  // Skip a layer only when all four blend corners make its contribution zero.
+  // An absent overlay (255) always leaves the entire base visible.
+  for(let i=0;i<65536;i++){
+    const base=map.base[i],over=map.over[i],a=map.blend;
+    if(over===255){needed.add(base);continue;}
+    const k=i+(i%256===255?0:1),down=i>=65280?0:256;
+    const sum=a[i]+a[k]+a[i+down]+a[k+down];
+    if(sum<4*255)needed.add(base);
+    if(sum>0)needed.add(over);
+  }
+  for(const k of needed){
     const stem=tileName(k);
-    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext));
-    const img=await decodeLegacyImage(src.bytes,src.name);
-    tiles.set(k,img);
+    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext),ctx.partial);
+    if(src)tiles.set(k,await decodeLegacyImage(src.bytes,src.name));
+    else{
+      ctx.markMissing(folder+stem,'tile',{tile:k});
+      tiles.set(k,{w:1,h:1,data:Uint8Array.of(255,0,210,255)});
+    }
   }
   const res=quality*256,rgba=new Uint8Array(res*res*4);
   for(let row=0;row<res;row++){
@@ -9545,10 +9577,10 @@ async function terrain(ctx,folder,map){
       const m=tiles.get(map.base[i]),n=tiles.get(map.over[i]);
       const f=n?((alpha[i]*(1-fx)+alpha[k]*fx)*(1-fy)+(alpha[i+down]*(1-fx)+alpha[k+down]*fx)*fy)/255:0;
       const sx=Math.floor((col+.5)*64/quality);
-      const p=sample(m,sx,sy),q=n?sample(n,sx,sy):0,t=(row*res+col)*4;
+      const p=m?sample(m,sx,sy):0,q=n?sample(n,sx,sy):0,t=(row*res+col)*4;
       const li=lighting?sample(lighting,Math.floor(col*lighting.w/res),Math.floor(row*lighting.h/res)):0;
       for(let c=0;c<3;c++){
-        const v=m.data[p+c]*(1-f)+(n?n.data[q+c]*f:0);
+        const v=(m?m.data[p+c]*(1-f):0)+(n?n.data[q+c]*f:0);
         rgba[t+c]=Math.round(v*(lighting?lighting.data[li+c]/255:1));
       }
       rgba[t+3]=255;
@@ -9558,7 +9590,7 @@ async function terrain(ctx,folder,map){
   const material=b.g.materials.push({name:'Terrain',pbrMetallicRoughness:{baseColorTexture:{index:tex},metallicFactor:0,roughnessFactor:1}})-1;
   const geom=plane(256,256,256,256,(x,z)=>.015*elev[Math.min(255,256-z)*256+Math.min(x,255)]);
   for(let i=1;i<geom.uv.length;i+=2)geom.uv[i]=1-geom.uv[i];
-  const meta={type:'mesh',grid:[256,256],layers:2,tiles:unique.length,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
+  const meta={type:'mesh',grid:[256,256],layers:2,tiles:needed.size,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
   b.node('terrain',{name:'Terreno',mesh:b.mesh('Terrain',geom,material),translation:[128,0,-128]},null,{terrain:meta,collision:'complex'});
   return meta;
 }
@@ -9583,7 +9615,14 @@ async function legacy(name,bytes,read){
     if(optional)return null;
     throw Error('Dependência ausente • '+options[0]+' • selecione a pasta Data completa.');
   }
-  const ctx={b,models,materials,step,quality,fps,lookup};
+  // A viewer may identify missing resources visually. Conversion stays strict.
+  const missingResources=[];
+  const partial=read.allowPartial===true;
+  const markMissing=(path,kind,detail={})=>{
+    missingResources.push({path,kind,...detail});
+    warnings.push('Falta '+path+(detail.count?' • tipo '+detail.type+' • '+detail.count+' ocorrência(s)':''));
+  };
+  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing};
   const meta={entry:file,format:'bmd10',models,fpsAssumed:fps};
   if(/\.bmd$/i.test(file)){
     const model=await prepareModel(ctx,name,bytes,true);
@@ -9593,22 +9632,33 @@ async function legacy(name,bytes,read){
   }else{
     const layers=openLayers(bytes);
     const match=/^((?:.*\/)?)(World\s*(\d+))\/$/i.exec(folder);
-    if(!match)throw new MapFolderRequest('Data',layers.world+1);
-    need(Number(match[3])>0,'O índice da pasta World deve ser positivo.');
+    if(!match)throw new MapFolderRequest('Data',layers.world===null?null:layers.world+1);
+    need(Number.isSafeInteger(Number(match[3]))&&Number(match[3])>0,'O índice da pasta World deve ser positivo.');
     const number=Number(match[3]),siblings=match[1]+'Object'+number+'/';
-    need(layers.world===number-1,'O índice interno do MAP diverge de World'+number);
+    if(layers.world!==null)need(layers.world===number-1,'O MAP indica World'+(layers.world+1)+', mas a pasta é World'+number);
     const objectName=folder+file.slice(0,-4)+'.obj';
-    const placements=entries((await lookup([objectName])).bytes,layers.world);
+    const table=await lookup([objectName]);
+    const placements=entries(table.bytes,number-1);
+    meta.headers={map:layers.world===null?1:2,obj:table.bytes.length%30};
+    meta.table=table.name.split('/').at(-1);
     const types=[...new Set(placements.map(p=>p.type))].sort((a,b)=>a-b);
     if(types.length&&![...index.keys()].some(k=>k.startsWith(siblings.toLowerCase())&&k.endsWith('.bmd'))){
       throw new MapFolderRequest('Object'+number,number,match[1]);
     }
+    ctx.shared=match[1]+'Item/';
+    ctx.sharedUsed=new Set();
     const definitions=new Map(),missing=[];
     for(const type of types){
       const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
       if(!found)missing.push(type);else definitions.set(type,found);
     }
-    need(!missing.length,'BMD não localizado em Object'+number+' para os tipos '+missing.slice(0,20).join(', '));
+    if(missing.length){
+      const counts=new Map();
+      for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
+      for(const type of missing)markMissing(siblings+objectFiles(number,type)[0],'model',{type,count:counts.get(type)});
+      need(partial,warnings.slice(0,20).join('\n'));
+      meta.unresolvedPlacements=missing.reduce((sum,type)=>sum+counts.get(type),0);
+    }
     await step('Lendo a altura e as camadas',8);
     meta.format='world0';meta.world=number;meta.placements=placements.length;
     meta.terrain=await terrain(ctx,folder,layers);
@@ -9624,10 +9674,20 @@ async function legacy(name,bytes,read){
     for(const [i,p] of placements.entries()){
       const {type,...trs}=p;
       if(i%256===0)await step('Instâncias '+(i+1)+' / '+placements.length,83);
-      definitions.get(type).instantiate('obj_'+String(i+1).padStart(5,'0'),trs,{objectType:type});
+      const id='obj_'+String(i+1).padStart(5,'0'),model=definitions.get(type);
+      if(model)model.instantiate(id,trs,{objectType:type});
+      else b.node(id,{name:'Ausente '+objectFiles(number,type)[0]+' '+id,...trs},null,{objectType:type,missingModel:true});
+    }
+    if(ctx.sharedUsed.size){
+      meta.sharedItemTextures=[...ctx.sharedUsed];
+      warnings.push('Texturas resolvidas na pasta Item do mesmo projeto • '+meta.sharedItemTextures.join(', '));
     }
     warnings.push('Terreno em malha com duas camadas compostas. ATT, água dinâmica, efeitos e regras do cliente não foram traduzidos.');
     if(!meta.terrain.lightmap)warnings.push('Sem TerrainLight compatível, usado apenas o piso.');
+  }
+  if(missingResources.length){
+    meta.incomplete=true;meta.missing=missingResources;
+    warnings.unshift('Prévia parcial • '+missingResources.length+' recurso(s) ausente(s). Modelos ausentes ficam sem malha. Texturas ausentes aparecem em magenta.');
   }
   if(b.g.animations?.length)warnings.push('Clipes BMD a '+fps+' Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.');
   if(models.some(m=>m.lockedTranslations))warnings.push('Translação bloqueada preservada no manifesto, sem aplicação de root motion.');
@@ -9730,6 +9790,7 @@ async function openScene(name,read){
 const json=data=>utf(JSON.stringify(data,null,2)+'\n');
 async function exportPackage(scene,step,split=false){
   const report=await validate(scene,step);
+  need(!report.source?.incomplete,'Prévia parcial. Complete os recursos antes de exportar o pacote.');
   const g=structuredClone(scene.g);
   const nodes=g.nodes.map((n,i)=>{
     const id=awc(n).id,label='AWC_'+id.replaceAll('-','_')+'__'+i;
@@ -9942,7 +10003,7 @@ function download(name,content,type='application/octet-stream'){
 }
 async function perform(fn){
   if(job)return;
-  job=new AbortController();
+  job=new AbortController();$('entries').disabled=true;
   $('progress').hidden=$('cancel').hidden=false;
   const step=async(label,p)=>{
     $('status').textContent=label;$('progress').value=p;
@@ -9950,7 +10011,7 @@ async function perform(fn){
   };
   try{await step('Preparando',5);const result=await fn(step);$('status').textContent=result?.status??'✓ Pronto';}
   catch(e){$('status').textContent=job.signal.aborted?'Cancelado':'Falha';say(job.signal.aborted?'Operação cancelada':e.message,true);}
-  finally{job=null;$('progress').hidden=$('cancel').hidden=true;}
+  finally{job=null;$('entries').disabled=false;$('progress').hidden=$('cancel').hidden=true;}
 }
 function dispose(o){
   o?.traverse(c=>{
@@ -9994,6 +10055,19 @@ function setFree(value){
 }
 function setClip(){
   if(!model)return;
+  if(!model.nodeNames)return bindClips();
+  // Three.js searches the tree for every binding. Keep its first-match
+  // order but index the names once per large map. Only bind synchronously.
+  const original=T.PropertyBinding.findNode;
+  try{
+    T.PropertyBinding.findNode=(root,name)=>{
+      if(root===model.scene&&model.nodeNames.has(name))return model.nodeNames.get(name);
+      return original(root,name);
+    };
+    bindClips();
+  }finally{T.PropertyBinding.findNode=original;}
+}
+function bindClips(){
   mixer.stopAllAction();actionTime=0;materialTracks=[];
   let duration=0;
   const value=Number($('clips').value);
@@ -10156,24 +10230,32 @@ async function completeMapSelection(pending,files){
   const {request,main,source}=pending;
   const folder=request.directory;
   const picked=selectionFiles(files);
-  if(folder==='Data'){
-    const leaf=main.split('/').at(-1);
+  if(folder==='Data'||folder==='Item'){
+    const item=folder==='Item',leaf=main.split('/').at(-1),original=source.get(main);
     const candidates=[...picked.keys()].filter(path=>{
       const pieces=path.split('/');
-      return pieces.length>=2&&pieces.at(-2).toLowerCase()==='world'+request.world&&
-        pieces.at(-1).toLowerCase()===leaf.toLowerCase();
+      const dir=/^world\s*(\d+)$/i.exec(pieces.at(-2)??'');
+      return pieces.length>=2&&pieces.at(-1).toLowerCase()===leaf.toLowerCase()&&
+        (item||(dir&&Number(dir[1])>0&&(request.world===null||Number(dir[1])===request.world)));
     });
-    const wanted='World'+request.world+'/'+leaf;
-    need(candidates.length>0,'Não encontrei '+wanted+'. Escolha a pasta Data do arquivo original.');
-    need(candidates.length===1,'Há mais de um '+wanted+'. Selecione a pasta Data de um único projeto.');
-    const key=candidates[0],candidate=picked.get(key),original=source.get(main);
-    // One exact match only. Comparing at most one validated MAP (about 192 KiB)
-    // prevents silently switching maps when two projects use the same filename.
-    const mismatch='O conteúdo de '+wanted+' difere do MAP escolhido. Selecione a pasta de origem.';
-    need(candidate.size===original.size,mismatch);
-    const [a,b]=await Promise.all([original.arrayBuffer(),candidate.arrayBuffer()]);
-    const bytes=new Uint8Array(b);
-    need(new Uint8Array(a).every((v,i)=>v===bytes[i]),mismatch);
+    const wanted=item?leaf:'World'+(request.world??'N')+'/'+leaf;
+    need(candidates.length>0,'Não encontrei '+wanted+'. Escolha a pasta de origem.');
+    need(original.size<=MAX,'Arquivo acima de 128 MiB');
+    // A compact MAP has no world id. Match the actual chosen file, never
+    // the first directory containing a Terrain.map with the right size.
+    const bytes=new Uint8Array(await original.arrayBuffer());
+    let key,checked=0;
+    for(const path of candidates){
+      const f=picked.get(path);
+      if(f.size!==original.size)continue;
+      checked+=f.size;
+      need(checked<=MAX,'Muitos candidatos. Escolha apenas a pasta de origem.');
+      const candidate=new Uint8Array(await f.arrayBuffer());
+      if(!bytes.every((v,i)=>v===candidate[i]))continue;
+      need(!key,'Há mais de um arquivo idêntico a '+wanted+'. Escolha apenas a pasta de origem.');
+      key=path;
+    }
+    need(key,'O conteúdo de '+wanted+' difere do arquivo escolhido. Selecione a pasta de origem.');
     return {main:key,source:picked};
   }
   const combined=new Map(source);
@@ -10209,7 +10291,9 @@ async function show(s,name,step,reset=true,index=0){
   if(model){
     world.add(model.scene);mixer=new T.AnimationMixer(model.scene);
     const ids=new Map(s.g.nodes.map((n,i)=>[awc(n).id,i]));
+    if(info.source?.format==='world0'&&info.nodes>2000)model.nodeNames=new Map();
     model.scene.traverse(obj=>{
+      if(model.nodeNames&&obj.name&&!model.nodeNames.has(obj.name))model.nodeNames.set(obj.name,obj);
       const i=ids.get(obj.userData.awc?.id)??model.parser.associations.get(obj)?.nodes;
       if(Number.isInteger(i)){obj.userData.nodeIndex=i;objects[i]=obj;obj.visible=awc(s.g.nodes[i]).visible;}
     });
@@ -10229,7 +10313,9 @@ async function show(s,name,step,reset=true,index=0){
   if(reset&&info.source?.format==='bmd10')index=s.g.nodes.findIndex(n=>n.mesh!==undefined);
   tree();choose(Math.min(s.g.nodes.length-1,index),true);
   $('undo').disabled=!past.length;$('redo').disabled=!future.length;
-  say([!render?'Sem WebGL. Visor indisponível.':'Cena validada',...info.warnings].join('\n'),!render);
+  if(reset)opening=null;
+  syncOutput();
+  say([!render?'Sem WebGL. Visor indisponível.':info.source?.incomplete?'Cena incompleta':'Cena validada',...info.warnings].join('\n'),!render||info.source?.incomplete);
 }
 const snapshot=()=>({g:scene.g,index:selected});
 function edit(fn){
@@ -10248,17 +10334,29 @@ function historyMove(source,dest){
     source.pop();dest.push(old);dirty=true;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   });
 }
-let localFiles=new Map(),pendingMap;
+let localFiles=new Map(),pendingMap,opening=null;
+function syncOutput(){
+  const partial=report?.source?.incomplete,notice=$('notice');
+  $('export').disabled=!scene||!!opening||!!partial;
+  $('save').disabled=!scene||!!opening||!!partial;
+  $('partialGLB').hidden=!partial||!!opening;
+  $('resume').hidden=!opening||!scene||!!pendingMap;
+  notice.hidden=!opening&&!partial;
+  const missing=report?.source?.unresolvedPlacements??0;
+  notice.textContent=opening?'A cena exibida é a anterior. Abertura pendente • '+opening:
+    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Confira as faltas em Diagnóstico.':'';
+}
+function holdOutput(name){opening=name;syncOutput();}
 function stopLink(){
-  pendingMap=null;$('mapHelp').hidden=true;$('export').disabled=false;
+  pendingMap=null;$('mapHelp').hidden=true;syncOutput();
 }
 function askFolder(request,main,source){
   pendingMap={request,main,source};
-  $('export').disabled=true;
+  syncOutput();
   const folder=request.directory,name=main.split('/').at(-1);
-  $('needTitle').textContent='Falta a pasta '+folder;
-  $('needInfo').textContent=folder==='Data'?
-    'Para abrir '+name+', escolha Data, um nível acima de World'+request.world+'. A janela mostra só pastas. Confirme em “Fazer upload”.':
+  $('needTitle').textContent=folder==='Item'?'Localizar texturas do item':'Falta a pasta '+folder;
+  $('needInfo').textContent=folder==='Item'?'Selecione a pasta do BMD ou Data para localizar o item e suas texturas.':
+    folder==='Data'?'Para abrir '+name+', escolha Data ou World'+(request.world??'N')+' de origem. A janela mostra só pastas. Confirme em “Fazer upload”.':
     'Para completar '+name+', volte a Data e escolha '+folder+' ao lado de World'+request.world+', no mesmo projeto. Confirme em “Fazer upload”.';
   $('chooseExtra').textContent='Selecionar '+folder;
   $('mapHelp').hidden=false;$('mapHelp').scrollIntoView({block:'nearest'});
@@ -10273,18 +10371,20 @@ function listEntries(files){
   const names=primary.length?primary:candidates;
   localFiles=files;
   const menu=$('entries');
-  menu.replaceChildren(new Option('Escolha o mapa ou item',''));
+  menu.replaceChildren(new Option('Escolha o mapa ou item',''));menu.value='';
   $('library').hidden=names.length<=1;
   if(names.length>1){
     const rank=n=>/\.map$/i.test(n)?0:/\/item\//i.test(n)?1:2;
-    names.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'pt-BR',{numeric:true}));
+    const collator=new Intl.Collator('pt-BR',{numeric:true});
+    names.sort((a,b)=>rank(a)-rank(b)||collator.compare(a,b));
     for(const n of names)menu.add(new Option(n.split('/').slice(-2).join('/'),n));
   }
   return names;
 }
 async function loadSelected(main,files){
   if(!main||job)return;
-  stopLink();
+  const label=main.split('/').slice(-2).join('/');
+  stopLink();holdOutput(label);
   return perform(async step=>{
     const cache=new Map();let bytes=0;
     async function read(path){
@@ -10298,30 +10398,30 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    let next;
-    const leaf=main.split('/').at(-1);
-    try{next=await openScene(main,read);}
-    catch(e){
+    read.allowPartial=true;
+    try{
+      if(files.size===1&&!main.includes('/')&&/\.bmd$/i.test(main)){
+        const header=await read(main);
+        if(header[0]===66&&header[1]===77&&header[2]===68&&header[3]===10)
+          return askFolder({directory:'Item',message:'Selecione a pasta de origem de '+label+' com as texturas.'},main,files);
+      }
+      const next=await openScene(main,read);
+      if(!replaceAllowed()){resumeScene();return {status:'Abertura cancelada'};}
+      await show(next,label,step);
+      if(report.source?.incomplete)return {status:'Prévia parcial'};
+    }catch(e){
       if(e instanceof MapFolderRequest)return askFolder(e,main,files);
-      if(/\.map$/i.test(main))throw Error(leaf+' • '+e.message);
-      throw e;
+      throw Error(label+' • '+e.message+(scene?'\nCena em exibição • '+$('filename').textContent:''));
     }
-    if(!replaceAllowed())return {status:'Abertura cancelada'};
-    await show(next,leaf,step);
   });
 }
 async function openFiles(files){
   if(!files.length||job)return;
-  stopLink();
+  stopLink();holdOutput('seleção de arquivo');
   try{
     const map=selectionFiles(files);
     const names=listEntries(map);
     need(names.length,'Nenhum formato habilitado nesta seleção');
-    if(names.length===1&&files.length===1&&/\.bmd$/i.test(names[0])){
-      $('status').textContent='Aguardando pasta do item';
-      say('Clique em Data / Pasta e escolha a pasta que contém o BMD e as texturas do item.');
-      return;
-    }
     if(names.length===1)return loadSelected(names[0],map);
     $('status').textContent='Escolha um arquivo';
     say('Pasta autorizada. Escolha um arquivo na lista e clique em Carregar.');
@@ -10333,7 +10433,7 @@ async function attachFolder(files){
   try{
     const {main,source}=await completeMapSelection(pending,files);
     if(pending!==pendingMap||job)return;
-    if(pending.request.directory==='Data'){
+    if(['Data','Item'].includes(pending.request.directory)){
       listEntries(source);$('entries').value=main;
     }else localFiles=source;
     await loadSelected(main,source);
@@ -10346,8 +10446,14 @@ async function attachFolder(files){
 }
 $('chooseExtra').onclick=()=>$('extraFolder').click();
 $('extraFolder').onchange=e=>{const files=[...e.target.files];e.target.value='';return attachFolder(files);};
-$('stopPair').onclick=()=>{
-  stopLink();$('status').textContent='Abertura cancelada';say('A cena atual foi mantida.');
+function resumeScene(){
+  opening=null;stopLink();$('entries').value='';
+  $('status').textContent=report?.source?.incomplete?'Prévia parcial':'Abertura cancelada';
+  say(['Cena mantida • '+$('filename').textContent,...(report?.warnings??[])].join('\n'));
+}
+$('resume').onclick=$('stopPair').onclick=()=>{if(!job)resumeScene();};
+$('entries').onchange=()=>{
+  if(!job){stopLink();holdOutput($('entries').value.split('/').slice(-2).join('/')||'seleção de arquivo');}
 };
 
 $('loadEntry').onclick=()=>loadSelected($('entries').value,localFiles);
@@ -10377,7 +10483,15 @@ $('save').onclick=()=>perform(async step=>{
   await validate(scene,step);const out=workFile(scene);need(out.length<=MAX,'Projeto acima de 128 MiB');await step('Salvando',98);
   download('mapa.aether-scene.json',out,'application/json');dirty=false;
 });
+$('partialGLB').onclick=()=>perform(async step=>{
+  need(!opening&&report?.source?.incomplete,'Esta cena não é uma prévia parcial.');
+  if(!confirm('Este GLB ficará incompleto. Pode conter objetos sem malha e texturas em magenta. Baixar somente para inspeção?'))return {status:'Prévia parcial'};
+  await validate(scene,step);
+  download('AWC-PARCIAL.glb',glb(scene),'model/gltf-binary');
+  return {status:'Prévia parcial'};
+});
 $('export').onclick=()=>perform(async step=>{
+  need(!opening,'Volte à cena exibida ou carregue o novo arquivo antes de exportar.');
   const files=await exportPackage(scene,step,$('format').value==='both');await step('Finalizando',99);
   if($('format').value!=='glb')download('Aether-Unreal.zip',zipFiles(files),'application/zip');
   else download('scene.glb',files['scene.glb'],'model/gltf-binary');

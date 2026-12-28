@@ -1,4 +1,4 @@
-import {need,cleanPath} from '../core/codec.mjs';
+import {need,cleanPath,MAX} from '../core/codec.mjs';
 
 // A file picker grants no access to a file's parent. Every additional file
 // below comes from the second picker, with a webkitRelativePath chosen by the user.
@@ -16,24 +16,32 @@ export async function completeMapSelection(pending,files){
   const {request,main,source}=pending;
   const folder=request.directory;
   const picked=selectionFiles(files);
-  if(folder==='Data'){
-    const leaf=main.split('/').at(-1);
+  if(folder==='Data'||folder==='Item'){
+    const item=folder==='Item',leaf=main.split('/').at(-1),original=source.get(main);
     const candidates=[...picked.keys()].filter(path=>{
       const pieces=path.split('/');
-      return pieces.length>=2&&pieces.at(-2).toLowerCase()==='world'+request.world&&
-        pieces.at(-1).toLowerCase()===leaf.toLowerCase();
+      const dir=/^world\s*(\d+)$/i.exec(pieces.at(-2)??'');
+      return pieces.length>=2&&pieces.at(-1).toLowerCase()===leaf.toLowerCase()&&
+        (item||(dir&&Number(dir[1])>0&&(request.world===null||Number(dir[1])===request.world)));
     });
-    const wanted='World'+request.world+'/'+leaf;
-    need(candidates.length>0,'Não encontrei '+wanted+'. Escolha a pasta Data do arquivo original.');
-    need(candidates.length===1,'Há mais de um '+wanted+'. Selecione a pasta Data de um único projeto.');
-    const key=candidates[0],candidate=picked.get(key),original=source.get(main);
-    // One exact match only. Comparing at most one validated MAP (about 192 KiB)
-    // prevents silently switching maps when two projects use the same filename.
-    const mismatch='O conteúdo de '+wanted+' difere do MAP escolhido. Selecione a pasta de origem.';
-    need(candidate.size===original.size,mismatch);
-    const [a,b]=await Promise.all([original.arrayBuffer(),candidate.arrayBuffer()]);
-    const bytes=new Uint8Array(b);
-    need(new Uint8Array(a).every((v,i)=>v===bytes[i]),mismatch);
+    const wanted=item?leaf:'World'+(request.world??'N')+'/'+leaf;
+    need(candidates.length>0,'Não encontrei '+wanted+'. Escolha a pasta de origem.');
+    need(original.size<=MAX,'Arquivo acima de 128 MiB');
+    // A compact MAP has no world id. Match the actual chosen file, never
+    // the first directory containing a Terrain.map with the right size.
+    const bytes=new Uint8Array(await original.arrayBuffer());
+    let key,checked=0;
+    for(const path of candidates){
+      const f=picked.get(path);
+      if(f.size!==original.size)continue;
+      checked+=f.size;
+      need(checked<=MAX,'Muitos candidatos. Escolha apenas a pasta de origem.');
+      const candidate=new Uint8Array(await f.arrayBuffer());
+      if(!bytes.every((v,i)=>v===candidate[i]))continue;
+      need(!key,'Há mais de um arquivo idêntico a '+wanted+'. Escolha apenas a pasta de origem.');
+      key=path;
+    }
+    need(key,'O conteúdo de '+wanted+' difere do arquivo escolhido. Selecione a pasta de origem.');
     return {main:key,source:picked};
   }
   const combined=new Map(source);

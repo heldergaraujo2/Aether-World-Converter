@@ -1,12 +1,16 @@
 # Aether World Converter
 
-Versão 1.1.1. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. A integração com a Unreal Engine 5.9 aguarda execução em laboratório. O Windows x64 ainda requer teste de abertura.
+Versão 1.1.2. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. A integração com a Unreal Engine 5.9 aguarda execução em laboratório. O Windows x64 ainda requer teste de abertura.
 
 **O que já abre**. AWC lê o perfil MAP aberto v0, busca os objetos no par WorldN e ObjectN e abre itens BMD v10 com texturas, esqueleto e ações internas. A versão do arquivo `EncTerrain1.map` do print continua incompatível. Não existe substituição automática por outro mapa. Consulte [Mapas e itens](docs/MAPAS_E_ITENS.md) para ver as condições de entrada.
 
 Para testar agora, extraia o pacote, abra o EXE, clique em **Data / Pasta**, escolha `samples\Data` e carregue `Item/AsasDeGeada.bmd`. Marque **Mostrar esqueleto** e confira as três ações. Para o mapa de teste, selecione `World1/Terrain.map`. A opção **GLB + glTF (ZIP)** entrega as duas variantes da cena. No Windows com Node 22+, `AbrirMapaOuItem.cmd` oferece o seletor de arquivo direto e gera a prévia local.
 
 **Ao selecionar World1**. A janela de pastas só exibe diretórios. Confirme **Fazer upload** mesmo se a lista estiver vazia. Para um mapa compatível, complete a seleção em **Selecionar Object1**. Também é possível usar **Data / Pasta** e confirmar Data, um nível acima de World1. [Passo a passo](docs/MAPAS_E_ITENS.md#se-a-janela-de-world1-estiver-vazia).
+
+## Outros mundos e itens
+
+Na versão 1.1.2 o perfil compacto de MAP e OBJ usa o número da pasta WorldN. Selecione **Data / Pasta → Data** para autorizar os modelos de ObjectN e as imagens compartilhadas em Item. Em **Mapas e itens** selecione o arquivo desejado e clique em **Carregar**. Confira o caminho sobre a cena antes de exportar. A prévia parcial indica recursos ausentes e permite obter um GLB identificado para inspeção. Consulte [Outros mundos e itens](docs/MAPAS_E_ITENS.md#outros-mundos-e-itens-na-versão-112).
 
 ## Começar
 

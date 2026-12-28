@@ -1,3 +1,4 @@
+import {MAX_NODES} from './scene.mjs';
 import {need,view,pixels,encodePNG,cleanPath} from './codec.mjs';
 
 // Little-endian, fixed-record v10. Storage unit is one centimetre in this profile.
@@ -34,7 +35,7 @@ export function parseBmd(bytes){
   const r=new Reader(bytes);
   need(r.u8()===66&&r.u8()===77&&r.u8()===68,'Assinatura BMD ausente');
   const version=r.u8();
-  need(version===10,'BMD '+version+' fora do perfil. Requer modelo v10 aberto.');
+  need(version===10,'BMD '+version+' fora do perfil. Use um modelo v10 aberto ou exporte o item para GLB em uma ferramenta compatível.');
   r.name(); // Never propagate a path from the author's machine.
   const nm=r.count(512),nb=r.count(512),na=r.count(512),parts=[],actions=[],bones=[];
   need(nm>0,'BMD sem malha de objeto ou item');
@@ -122,7 +123,20 @@ export async function bmdMaterial(ctx,folder,file){
   need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(base),'Referência de textura inválida • '+base);
   const stem=base.replace(/\.[^.]+$/,'');
   const options=/\.tga$/i.test(base)?[stem+'.ozt',base,stem+'.png']:/\.jpe?g$/i.test(base)?[stem+'.ozj',base,stem+'.png']:[base];
-  const tex=await lookup(options.map(f=>folder+f));
+  const key='missing:'+folder+base.toLowerCase();
+  if(materials.has(key))return materials.get(key);
+  // Only map objects can fall back to Item inside the very same selected Data.
+  const paths=options.map(f=>folder+f);
+  if(ctx.shared)paths.push(...options.map(f=>ctx.shared+f));
+  const tex=await lookup(paths,ctx.partial);
+  if(tex&&ctx.shared&&tex.name.toLowerCase().startsWith(ctx.shared.toLowerCase()))ctx.sharedUsed.add(tex.name.split('/').at(-1));
+  if(!tex){
+    ctx.markMissing(folder+base,'texture',{alternatives:options});
+    const mat=b.g.materials.push({name:'Ausente '+base,doubleSided:true,
+      pbrMetallicRoughness:{baseColorFactor:[1,0,.7,1],metallicFactor:0,roughnessFactor:1},extras:{missingTexture:true}})-1;
+    materials.set(key,mat);
+    return mat;
+  }
   if(materials.has(tex.name))return materials.get(tex.name);
   let img;
   try{img=await decodeLegacyImage(tex.bytes,tex.name);}catch(e){throw Error(base+' • '+e.message);}
@@ -197,7 +211,7 @@ export async function prepareModel(ctx,name,bytes,keepSkeleton=false){
   return {label,mesh,summary,instantiate(id,trs,extra={}){
     const meta={...extra,bmd:label};
     if(!rigged)return b.node(id,{name:label+'_'+id,mesh,...trs},null,meta);
-    need(b.g.nodes.length+bones.length+2<=50000,'Mapa excede o orçamento de nós com os esqueletos');
+    need(b.g.nodes.length+bones.length+2<=MAX_NODES,'Mapa excede o orçamento de nós com os esqueletos');
     const root=b.node(id+'_rig',{name:id+'_armature',...trs},null,{helper:true,owner:id});
     const joints=bones.map((bone,i)=>b.g.nodes.push({name:id+'_'+i+'_'+bone.name,translation:jointLocal[i].t,rotation:jointLocal[i].r,
       extras:{awc:{id:id+'_j'+i,helper:true,owner:id,bone:bone.name}}})-1);

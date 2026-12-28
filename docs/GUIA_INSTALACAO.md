@@ -25,7 +25,7 @@ A pasta pai deve existir. Escolha um nome de saída novo. O comando preview incl
 
 ## Limites operacionais
 
-Perfil conservador de 128 MiB de entrada binária acumulada por carga, 2.048 recursos externos na CLI, até 50.000 nós e profundidade 256. Imagens até 16.777.216 pixels e 8.192 por lado. O JSON em base64 ocupa mais espaço. Uma cena próxima dos limites pode exigir muitas vezes o seu tamanho em RAM. Arquivos de fontes desconhecidas não são adequados. O orçamento não é uma garantia de desempenho.
+Perfil conservador de 128 MiB de entrada binária acumulada por carga, 2.048 recursos externos na CLI, até 100.000 nós e profundidade 256. Imagens até 16.777.216 pixels e 8.192 por lado. O JSON em base64 ocupa mais espaço. Uma cena próxima dos limites pode exigir muitas vezes o seu tamanho em RAM. Arquivos de fontes desconhecidas não são adequados. O orçamento não é uma garantia de desempenho.
 
 Verifique o espaço e a política Storage-Guard do PC antes de gerar pacotes, derivados e cache da Unreal. O teste de espaço na CLI é uma verificação complementar. O piloto não mediu o custo do cache da Unreal. Nenhum instalador eleva privilégios. Para remover, feche o visor e guarde seus mapas e resultados em outra pasta antes de excluir apenas a cópia extraída do conversor.
 

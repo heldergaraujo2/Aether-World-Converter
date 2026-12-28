@@ -58,7 +58,7 @@ export async function readScene(input,step){
       need(match,'O MAP precisa estar dentro da pasta WorldN');
       await list(dir);
       for(const f of await fs.readdir(root,{withFileTypes:true})){
-        if(f.isDirectory()&&f.name.toLowerCase()==='object'+Number(match[1]))await list(f.name);
+        if(f.isDirectory()&&['object'+Number(match[1]),'item'].includes(f.name.toLowerCase()))await list(f.name);
       }
       return openScene(dir+'/'+filename,read);
     }
@@ -136,6 +136,7 @@ export async function verifyPackage(folder){
   }
   need(![...raw.buffers,...(raw.images??[])].some(item=>'uri' in item),'O pacote exige GLB autocontido');
   const scene=await readScene(path.join(folder,'scene.glb')),report=await validate(scene);
+  need(!manifest.source?.incomplete&&!report.source?.incomplete,'Pacote parcial, importação bloqueada.');
   need(manifest.nodes.length===scene.g.nodes.length&&manifest.nodes.every((n,i)=>n.id===scene.g.nodes[i].extras.awc.id&&n.label===scene.g.nodes[i].name),'IDs divergentes');
   need(JSON.stringify(report.clips)===JSON.stringify(manifest.animations),'Lista de animações divergente');
   return {sha256:manifest.sha256,gltf:!!manifest.gltf,skins:report.skins,nodes:report.nodes,meshes:report.uniqueMeshes,instances:report.instances,materials:report.materials.length,textures:report.textures.length,clips:report.clips,unreal:'NOT RUN'};

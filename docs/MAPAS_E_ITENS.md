@@ -1,4 +1,4 @@
-# AWC 1.1.1 para mapas e itens
+# AWC 1.1.2 para mapas e itens
 
 ## Abrir sem instalar o Node
 
@@ -20,6 +20,16 @@ A janela **Selecionar pasta para upload** mostra diretórios. Pode aparecer “N
 - **Por arquivo**. Em **Abrir**, escolha um MAP aberto. Se o cabeçalho for aceito, clique em **Selecionar Data** e indique a pasta que contém World1 e Object1. O programa confere o nome, o mundo e os bytes do MAP antes de continuar. Para selecionar somente World1 neste passo, confirme depois o diretório de modelos.
 - **Se aparecer Falha**. Confira o nome e o motivo no painel Diagnóstico. Uma entrada de formato desconhecido continua incompatível mesmo com as duas pastas. A cena anterior permanece até a nova carga. Confira o título da cena antes de exportar.
 
+## Outros mundos e itens na versão 1.1.2
+
+Na dúvida, selecione **Data / Pasta** e confirme **Data**. Assim o programa vê WorldN, ObjectN e Item do mesmo projeto. Escolha **World2/Terrain.map** e clique em **Carregar**. Confira o caminho que aparece sobre a cena, a quantidade de objetos e o diagnóstico. Se existir **World2/Terrain2.map**, esse arquivo usa **Terrain2.obj**. Os resultados podem ser diferentes mesmo quando as duas superfícies são idênticas.
+
+- O MAP compacto não informa o mundo. A pasta determina o par. Se um MAP aberto ou OBJ contiver um índice explícito, ele deve concordar com a pasta. Com **Abrir** e um MAP avulso, escolha Data quando solicitado. Em caso de duplicatas idênticas selecione só a WorldN correta e complete com ObjectN.
+- Um BMD v10 avulso pode ser reencontrado pelo nome e pelos bytes. Escolha a pasta do item quando solicitado. BMD v12 continua fora do perfil. Para um objeto de mapa que compartilha imagens, o programa dá preferência à pasta ObjectN e procura em Item da mesma Data apenas se não encontrar a referência local. O diagnóstico lista as imagens compartilhadas. Confira o material.
+- Se a abertura falhar, a cena anterior continua identificada. **Voltar à cena exibida** libera novamente a saída daquela cena. A seleção pendente e a prévia parcial bloqueiam **Exportar** e **Salvar projeto**.
+- **Prévia parcial** indica que a leitura estrutural passou e faltam dependências. Consulte o painel Diagnóstico. Modelos ausentes têm um nó sem malha que preserva a transformação. Magenta sinaliza texturas ou pisos ausentes. Use **Baixar GLB parcial…** apenas para inspeção e confirme o aviso. O arquivo AWC-PARCIAL.glb inclui `extras.awcImport.incomplete` e `extras.awcImport.missing`. Para gerar o pacote final complete os recursos e selecione Data outra vez. CLI e MCP exigem os recursos desde a carga. Arquivos inválidos, tabelas ausentes e versões incompatíveis continuam bloqueados.
+- Em cenas grandes use **Piso 1K** para a primeira inspeção. O limite abrange até 100.000 nós, incluindo ossos e auxiliares. A fluidez depende da GPU e da memória.
+
 ## Seletor direto do Windows
 
 Com Node.js 22 ou superior no PATH, abra `AbrirMapaOuItem.cmd`. Ele usa a janela de arquivos do Windows PowerShell e procura as dependências adjacentes. Selecione um MAP ou BMD próprio. A ferramenta exporta a cena inicial, grava os diagnósticos e abre `preview.html` no navegador padrão. Cada execução usa uma pasta nova em `%USERPROFILE%\AetherWorldConverter\Exportacoes`. Se editar a prévia, exporte de novo para incorporar as alterações. O seletor nativo requer avaliação no Windows.
@@ -30,8 +40,8 @@ Com Node.js 22 ou superior no PATH, abra `AbrirMapaOuItem.cmd`. Ele usa a janela
 
 | Entrada | Relações e convenções do perfil | Tratamento |
 |---|---|---|
-| `Data/WorldN/Nome.map` | 3 blocos de 65.536 bytes após índice do mundo N−1 ou versão 0 e índice. No cabeçalho simples de MAP aceita-se o índice 0. | Duas camadas e intensidade, 255 indica camada superior ausente. |
-| `Data/WorldN/Nome.obj` | Mesmo nome-base. Índice ou versão 0 e índice, quantidade de registros e 30 bytes por instância. | Tipo, XYZ, ângulos em graus e escala. Tabela binária, distinguida do Wavefront textual. |
+| `Data/WorldN/Nome.map` | 3 blocos de 65.536 bytes após versão 0 isolada ou versão 0 seguida de N−1. | Duas camadas e intensidade, 255 indica camada superior ausente. |
+| `Data/WorldN/Nome.obj` | Mesmo nome-base. Versão 0 isolada ou seguida de N−1, quantidade de registros e 30 bytes por instância. | Tipo, XYZ, ângulos em graus e escala. Tabela binária, distinguida do Wavefront textual. |
 | `TerrainHeight.ozb` ou `.bmp` | BMP indexado de 8 bits, sem compressão, 256². Campo de altura em ordem de armazenamento. | Malha de 256 m por lado, passo vertical assumido de 1,5 cm, borda repetida. Sem Landscape. |
 | Pisos e iluminação | `TileGrass01`, `TileGround01` e outras famílias de `tileName` no código. `TerrainLight` é opcional. | Cor composta com a luz em 1K, 2K ou 4K. A conversão reduz resolução por célula e perde a separação das camadas na malha. |
 | `Data/ObjectN` | `Object01.bmd` corresponde ao tipo 0 e assim por diante. World1 também consulta a tabela de nomes de `objectFiles`. | Reutiliza malha, materiais e texturas. Rig próprio por instância animada. Um tipo sem modelo bloqueia a conversão. |
@@ -46,7 +56,7 @@ O leitor preserva as ações internas suportadas como clipes separados. Na visua
 
 Uma única pose sem movimento não cria um clipe artificial. Objetos estáticos em mapas usam geometria na pose inicial. O item avulso mantém seu esqueleto disponível. Se a origem não contém osso próprio, o programa não cria um rig de personagem. Não estão implementados retarget, vínculo a um personagem externo, velocidades determinadas por lógica do jogo, animações externas de água ou vegetação, partículas, ATT, colisão ou navegação prontas. As trilhas de translação bloqueada ficam no manifesto e não geram root motion. Repetição e taxa de 24 Hz são suposições configuráveis quanto à taxa. Uma ação de pose única pode ter duração zero. Não há conversão para FBX ou USD.
 
-Para a CLI e o MCP, defina `AWC_BMD_FPS` de 1 a 120 e `AWC_TILE_QUALITY` em 4, 8 ou 16 texels por célula antes de iniciar o processo. Valores padrão de 24 e 16. Os limites incluem 128 MiB de entrada agregada, 2.048 arquivos lidos na CLI, 50 mil nós, 16 megapixels por imagem e 128 MiB no GLB. Reduza a qualidade do piso se o uso de memória for alto. O editor não mede fidelidade automática em relação ao jogo.
+Para a CLI e o MCP, defina `AWC_BMD_FPS` de 1 a 120 e `AWC_TILE_QUALITY` em 4, 8 ou 16 texels por célula antes de iniciar o processo. Valores padrão de 24 e 16. Os limites incluem 128 MiB de entrada agregada, 2.048 arquivos lidos na CLI, 100 mil nós, 16 megapixels por imagem e 128 MiB no GLB. Reduza a qualidade do piso se o uso de memória for alto. O editor não mede fidelidade automática em relação ao jogo.
 
 ## Exemplos reproduzíveis
 

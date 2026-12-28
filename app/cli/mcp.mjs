@@ -33,7 +33,7 @@ export async function callTool(base,name,args,signal){
   const fields=spec.inputSchema.required;
   if(Object.hasOwn(args,'format'))need(name==='awc_export'&&['glb','both'].includes(args.format),'Formato de saída inválido');
   need(Object.keys(args).every(k=>Object.hasOwn(spec.inputSchema.properties,k))&&fields.every(k=>Object.hasOwn(args,k)&&typeof args[k]==='string'&&args[k].length>0&&args[k].length<=1023),'Parâmetros inválidos');
-  if(name==='awc_status')return {version:'1.1.1',platform:process.platform,node:process.version,formats:['map-open-v0','bmd10','glb','gltf','obj-wavefront','aether-scene.json','height.json','png','jpeg','tga'],worldObject:'open-v0',unrealConfigured:Boolean(process.env.AWC_UE_EDITOR&&process.env.AWC_UE_LAB),dataConfigured:Boolean(process.env.AWC_DATA),unreal:'NOT RUN'};
+  if(name==='awc_status')return {version:'1.1.2',platform:process.platform,node:process.version,formats:['map-open-v0','bmd10','glb','gltf','obj-wavefront','aether-scene.json','height.json','png','jpeg','tga'],worldObject:'open-v0',unrealConfigured:Boolean(process.env.AWC_UE_EDITOR&&process.env.AWC_UE_LAB),dataConfigured:Boolean(process.env.AWC_DATA),unreal:'NOT RUN'};
   if(name==='awc_scan'){
     const data=args.data==='@data'?process.env.AWC_DATA:await confined(base,args.data);
     need(data,'Configure AWC_DATA');return scan(data);
@@ -86,7 +86,7 @@ export async function serve(folder){
     if(method==='initialize'){
       const version=params?.protocolVersion;
       if(state||!version)return fail(-32602,'Invalid initialize');
-      state=1;return ok({protocolVersion:versions.includes(version)?version:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'aether-world-converter',version:'1.1.1'}});
+      state=1;return ok({protocolVersion:versions.includes(version)?version:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'aether-world-converter',version:'1.1.2'}});
     }
     if(state!==2)return fail(-32002,'Initialize first');
     if(method==='tools/list')return ok({tools:toolList});

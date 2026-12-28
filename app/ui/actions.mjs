@@ -15,7 +15,9 @@ async function show(s,name,step,reset=true,index=0){
   if(model){
     world.add(model.scene);mixer=new T.AnimationMixer(model.scene);
     const ids=new Map(s.g.nodes.map((n,i)=>[awc(n).id,i]));
+    if(info.source?.format==='world0'&&info.nodes>2000)model.nodeNames=new Map();
     model.scene.traverse(obj=>{
+      if(model.nodeNames&&obj.name&&!model.nodeNames.has(obj.name))model.nodeNames.set(obj.name,obj);
       const i=ids.get(obj.userData.awc?.id)??model.parser.associations.get(obj)?.nodes;
       if(Number.isInteger(i)){obj.userData.nodeIndex=i;objects[i]=obj;obj.visible=awc(s.g.nodes[i]).visible;}
     });
@@ -35,7 +37,9 @@ async function show(s,name,step,reset=true,index=0){
   if(reset&&info.source?.format==='bmd10')index=s.g.nodes.findIndex(n=>n.mesh!==undefined);
   tree();choose(Math.min(s.g.nodes.length-1,index),true);
   $('undo').disabled=!past.length;$('redo').disabled=!future.length;
-  say([!render?'Sem WebGL. Visor indisponível.':'Cena validada',...info.warnings].join('\n'),!render);
+  if(reset)opening=null;
+  syncOutput();
+  say([!render?'Sem WebGL. Visor indisponível.':info.source?.incomplete?'Cena incompleta':'Cena validada',...info.warnings].join('\n'),!render||info.source?.incomplete);
 }
 const snapshot=()=>({g:scene.g,index:selected});
 function edit(fn){
@@ -54,17 +58,29 @@ function historyMove(source,dest){
     source.pop();dest.push(old);dirty=true;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   });
 }
-let localFiles=new Map(),pendingMap;
+let localFiles=new Map(),pendingMap,opening=null;
+function syncOutput(){
+  const partial=report?.source?.incomplete,notice=$('notice');
+  $('export').disabled=!scene||!!opening||!!partial;
+  $('save').disabled=!scene||!!opening||!!partial;
+  $('partialGLB').hidden=!partial||!!opening;
+  $('resume').hidden=!opening||!scene||!!pendingMap;
+  notice.hidden=!opening&&!partial;
+  const missing=report?.source?.unresolvedPlacements??0;
+  notice.textContent=opening?'A cena exibida é a anterior. Abertura pendente • '+opening:
+    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Confira as faltas em Diagnóstico.':'';
+}
+function holdOutput(name){opening=name;syncOutput();}
 function stopLink(){
-  pendingMap=null;$('mapHelp').hidden=true;$('export').disabled=false;
+  pendingMap=null;$('mapHelp').hidden=true;syncOutput();
 }
 function askFolder(request,main,source){
   pendingMap={request,main,source};
-  $('export').disabled=true;
+  syncOutput();
   const folder=request.directory,name=main.split('/').at(-1);
-  $('needTitle').textContent='Falta a pasta '+folder;
-  $('needInfo').textContent=folder==='Data'?
-    'Para abrir '+name+', escolha Data, um nível acima de World'+request.world+'. A janela mostra só pastas. Confirme em “Fazer upload”.':
+  $('needTitle').textContent=folder==='Item'?'Localizar texturas do item':'Falta a pasta '+folder;
+  $('needInfo').textContent=folder==='Item'?'Selecione a pasta do BMD ou Data para localizar o item e suas texturas.':
+    folder==='Data'?'Para abrir '+name+', escolha Data ou World'+(request.world??'N')+' de origem. A janela mostra só pastas. Confirme em “Fazer upload”.':
     'Para completar '+name+', volte a Data e escolha '+folder+' ao lado de World'+request.world+', no mesmo projeto. Confirme em “Fazer upload”.';
   $('chooseExtra').textContent='Selecionar '+folder;
   $('mapHelp').hidden=false;$('mapHelp').scrollIntoView({block:'nearest'});
@@ -79,18 +95,20 @@ function listEntries(files){
   const names=primary.length?primary:candidates;
   localFiles=files;
   const menu=$('entries');
-  menu.replaceChildren(new Option('Escolha o mapa ou item',''));
+  menu.replaceChildren(new Option('Escolha o mapa ou item',''));menu.value='';
   $('library').hidden=names.length<=1;
   if(names.length>1){
     const rank=n=>/\.map$/i.test(n)?0:/\/item\//i.test(n)?1:2;
-    names.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'pt-BR',{numeric:true}));
+    const collator=new Intl.Collator('pt-BR',{numeric:true});
+    names.sort((a,b)=>rank(a)-rank(b)||collator.compare(a,b));
     for(const n of names)menu.add(new Option(n.split('/').slice(-2).join('/'),n));
   }
   return names;
 }
 async function loadSelected(main,files){
   if(!main||job)return;
-  stopLink();
+  const label=main.split('/').slice(-2).join('/');
+  stopLink();holdOutput(label);
   return perform(async step=>{
     const cache=new Map();let bytes=0;
     async function read(path){
@@ -104,30 +122,30 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    let next;
-    const leaf=main.split('/').at(-1);
-    try{next=await openScene(main,read);}
-    catch(e){
+    read.allowPartial=true;
+    try{
+      if(files.size===1&&!main.includes('/')&&/\.bmd$/i.test(main)){
+        const header=await read(main);
+        if(header[0]===66&&header[1]===77&&header[2]===68&&header[3]===10)
+          return askFolder({directory:'Item',message:'Selecione a pasta de origem de '+label+' com as texturas.'},main,files);
+      }
+      const next=await openScene(main,read);
+      if(!replaceAllowed()){resumeScene();return {status:'Abertura cancelada'};}
+      await show(next,label,step);
+      if(report.source?.incomplete)return {status:'Prévia parcial'};
+    }catch(e){
       if(e instanceof MapFolderRequest)return askFolder(e,main,files);
-      if(/\.map$/i.test(main))throw Error(leaf+' • '+e.message);
-      throw e;
+      throw Error(label+' • '+e.message+(scene?'\nCena em exibição • '+$('filename').textContent:''));
     }
-    if(!replaceAllowed())return {status:'Abertura cancelada'};
-    await show(next,leaf,step);
   });
 }
 async function openFiles(files){
   if(!files.length||job)return;
-  stopLink();
+  stopLink();holdOutput('seleção de arquivo');
   try{
     const map=selectionFiles(files);
     const names=listEntries(map);
     need(names.length,'Nenhum formato habilitado nesta seleção');
-    if(names.length===1&&files.length===1&&/\.bmd$/i.test(names[0])){
-      $('status').textContent='Aguardando pasta do item';
-      say('Clique em Data / Pasta e escolha a pasta que contém o BMD e as texturas do item.');
-      return;
-    }
     if(names.length===1)return loadSelected(names[0],map);
     $('status').textContent='Escolha um arquivo';
     say('Pasta autorizada. Escolha um arquivo na lista e clique em Carregar.');
@@ -139,7 +157,7 @@ async function attachFolder(files){
   try{
     const {main,source}=await completeMapSelection(pending,files);
     if(pending!==pendingMap||job)return;
-    if(pending.request.directory==='Data'){
+    if(['Data','Item'].includes(pending.request.directory)){
       listEntries(source);$('entries').value=main;
     }else localFiles=source;
     await loadSelected(main,source);
@@ -152,8 +170,14 @@ async function attachFolder(files){
 }
 $('chooseExtra').onclick=()=>$('extraFolder').click();
 $('extraFolder').onchange=e=>{const files=[...e.target.files];e.target.value='';return attachFolder(files);};
-$('stopPair').onclick=()=>{
-  stopLink();$('status').textContent='Abertura cancelada';say('A cena atual foi mantida.');
+function resumeScene(){
+  opening=null;stopLink();$('entries').value='';
+  $('status').textContent=report?.source?.incomplete?'Prévia parcial':'Abertura cancelada';
+  say(['Cena mantida • '+$('filename').textContent,...(report?.warnings??[])].join('\n'));
+}
+$('resume').onclick=$('stopPair').onclick=()=>{if(!job)resumeScene();};
+$('entries').onchange=()=>{
+  if(!job){stopLink();holdOutput($('entries').value.split('/').slice(-2).join('/')||'seleção de arquivo');}
 };
 
 $('loadEntry').onclick=()=>loadSelected($('entries').value,localFiles);
@@ -183,7 +207,15 @@ $('save').onclick=()=>perform(async step=>{
   await validate(scene,step);const out=workFile(scene);need(out.length<=MAX,'Projeto acima de 128 MiB');await step('Salvando',98);
   download('mapa.aether-scene.json',out,'application/json');dirty=false;
 });
+$('partialGLB').onclick=()=>perform(async step=>{
+  need(!opening&&report?.source?.incomplete,'Esta cena não é uma prévia parcial.');
+  if(!confirm('Este GLB ficará incompleto. Pode conter objetos sem malha e texturas em magenta. Baixar somente para inspeção?'))return {status:'Prévia parcial'};
+  await validate(scene,step);
+  download('AWC-PARCIAL.glb',glb(scene),'model/gltf-binary');
+  return {status:'Prévia parcial'};
+});
 $('export').onclick=()=>perform(async step=>{
+  need(!opening,'Volte à cena exibida ou carregue o novo arquivo antes de exportar.');
   const files=await exportPackage(scene,step,$('format').value==='both');await step('Finalizando',99);
   if($('format').value!=='glb')download('Aether-Unreal.zip',zipFiles(files),'application/zip');
   else download('scene.glb',files['scene.glb'],'model/gltf-binary');

@@ -1,4 +1,4 @@
-# Missão local · avaliação do Aether World Converter 1.1.1
+# Missão local · avaliação do Aether World Converter 1.1.2
 
 Você é o agente responsável por testar no Windows a versão entregue na branch awc/mission-01 de heldergaraujo2/Aether-World-Converter. Trabalhe na pasta extraída do pacote ou na cópia isolada da branch. Preserve o histórico. Não altere a main nem o Age of Aether. Não execute arquivos do cliente, do editor antigo ou de terceiros. Não publique resultados. Não copie o conteúdo comercial.
 
@@ -37,6 +37,8 @@ Leia também docs/MAPAS_E_ITENS.md. Confira no resultado do cliente MCP as seç�
 | `World1/Terrain.map` | Malha de terreno, camada de luz, duas bandeiras animadas e uma placa. Quatro instâncias incluindo o chão. Escolha cada ação e confira as duas bandeiras. Edite uma delas sem deslocar a outra. |
 | `Item/Vela.bmd` | Transparência, dois ossos, movimento em dois clipes com quatro e cinco amostras. |
 | `Item/AsasDeGeada.bmd` | Duas seções e texturas, cinco ossos e três ações com 49, 25 e 37 quadros. Confira frente e costas, articulação e retorno ao primeiro quadro. |
+
+Em 1.1.2 o teste MCP também gera `examples.world2` até `examples.world5` com dados próprios. Na pasta work identifique a pasta pilot-…-Data do relatório. Selecione-a no navegador por **Data / Pasta**. Alterne World1 → 2 → 3 → 4 → 5 → Item → World2. Confira a atualização do caminho sobre a cena e 4, 5, 6, 7 e 8 instâncias respectivamente, contando o chão. Verifique o par MAP/OBJ, as duas bandeiras animadas e a exportação no navegador. Se uma seleção falhar, confirme o bloqueio da saída anterior. Para ensaiar prévia parcial, use uma cópia temporária própria sem Object5/Object31.bmd. Confira o aviso e se o pacote normal fica bloqueado. Não remova nada da fonte.
 
 Ative Mostrar esqueleto. Exporte em GLB + glTF, reabra as duas representações e confira a associação de cada material. Se disponível, efetue a prova no AWCLab pela opção --unreal. O cliente tenta o GLB de cada exemplo após a prova inicial. Anote qual etapa falhou se a execução parar. Não importe as duas variantes no mesmo nível.
 

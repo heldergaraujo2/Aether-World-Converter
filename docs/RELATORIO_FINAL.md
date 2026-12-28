@@ -88,3 +88,7 @@ node .\awc.mjs verify ".\Mapa3000"
 ## Atualização 1.1.1
 
 O [checkpoint da abertura de mapas](../PROJECT_MEMORY/CHECKPOINTS/2026-12-27-AWC-01-1.1.1.md) registra a correção para MAP avulso, seleção separada de pastas e novos testes. O programa mantém os mesmos perfis de formato. O resultado local do World1 do usuário e a importação na Unreal seguem pendentes.
+
+## Atualização 1.1.2
+
+O [checkpoint de mundos e itens](../PROJECT_MEMORY/CHECKPOINTS/2026-12-27-AWC-01-1.1.2.md) separa os dados do inventário, os 38 testes autorais, o novo limite de nós, as prévias parciais e as verificações MCP e Blender. Windows, Unreal 5.9 e PIE seguem pendentes.
