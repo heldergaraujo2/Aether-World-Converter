@@ -1,26 +1,35 @@
 import {Builder,awc,rootNodes,MAX_NODES} from './scene.mjs';
 import {need} from './codec.mjs';
 import {validate} from './validation.mjs';
-import {issueLabel,partialLabel} from './world.mjs';
+import {issueLabel,partialLabel} from './compat.mjs';
 
-// Append shared glTF data once. The replacement's hierarchy, skins and animation
-// targets are private to each anchor, so different placements can keep their TRS.
-export async function replaceModel(scene,type,asset,name,step){
-  const before=scene.g.extras?.awcImport;
-  const issue=before?.missing?.find(x=>x.kind==='model'&&x.type===type);
-  need(issue&&Number.isSafeInteger(type),'O tipo escolhido não tem modelo pendente • '+type);
+export async function checkSubstitute(asset,step){
   const info=await validate(asset,step);
   need(info.instances>0&&!info.source?.incomplete&&info.source?.format!=='world0','Escolha um modelo completo, não um mapa ou prévia parcial.');
   const src=asset.g;
   const supported=['KHR_lights_punctual','KHR_materials_unlit','KHR_materials_emissive_strength','KHR_texture_transform','KHR_animation_pointer'];
   need([...(src.extensionsRequired??[]),...(src.extensionsUsed??[])].every(e=>supported.includes(e)),'Extensão não suportada no substituto');
   need(!src.nodes.some(n=>n.camera!==undefined),'Remova as câmeras do modelo de substituição.');
+  return info;
+}
+
+// Append shared glTF data once. The replacement's hierarchy, skins and animation
+// targets are private to each anchor, so different placements can keep their TRS.
+export async function replaceModel(scene,type,asset,name,step,batch=null){
+  const before=scene.g.extras?.awcImport;
+  const issue=before?.missing?.find(x=>x.kind==='model'&&x.type===type);
+  need(issue&&Number.isSafeInteger(type),'O tipo escolhido não tem modelo pendente • '+type);
+  const info=batch?.info??await checkSubstitute(asset,step);
+  const src=asset.g;
   const match=n=>awc(n).missingModel===true&&awc(n).objectType===type;
   const count=scene.g.nodes.filter(match).length;
   need(count===issue.count&&count>0,'Os marcadores mudaram. Desfaça a exclusão ou reabra o mapa.');
   need(scene.g.nodes.length+src.nodes.length*count<=MAX_NODES,'Substituição excede o limite de nós.');
-  const g=structuredClone(scene.g),meta=g.extras.awcImport,b=new Builder(g);
-  b.bytes(scene.bin);
+  // A new map may contain many companions. Append to its private builder
+  // before publication. Manual edits always clone the user's current scene.
+  const oldIssues=new Set(before.missing.map(issueLabel));
+  const g=batch?scene.g:structuredClone(scene.g),meta=g.extras.awcImport,b=batch?scene:new Builder(g);
+  if(!batch)b.bytes(scene.bin);
   const start=b.bytes(asset.bin);
   const offsets={};
   for(const key of ['bufferViews','accessors','images','textures','samplers','materials','meshes']){
@@ -108,13 +117,13 @@ export async function replaceModel(scene,type,asset,name,step){
   }
   const remaining=meta.missing.filter(x=>x.kind!=='model'||x.type!==type);
   meta.missing=remaining;meta.incomplete=remaining.length>0;
-  meta.unresolvedPlacements=remaining.filter(x=>x.kind==='model').reduce((n,x)=>n+x.count,0);
+  meta.unresolvedPlacements=remaining.filter(x=>x.kind==='model'||x.kind==='placement').reduce((n,x)=>n+x.count,0);
   (meta.replacements??=[]).push({type,count,resource:name,original:issue,instancesPerPlacement:info.instances,clips:clips.map(c=>c.name)});
-  const oldIssues=new Set(before.missing.map(issueLabel));
   g.extras.warnings=g.extras.warnings.filter(w=>!w.startsWith('Prévia parcial •')&&!oldIssues.has(w));
-  g.extras.warnings.unshift('Substituição manual • tipo '+type+' • '+name+' • '+count+' ocorrência(s). Confira escala, origem e animações.');
+  g.extras.warnings.unshift((batch?'GLB associado':'Substituição manual')+' • tipo '+type+' • '+name+' • '+count+' ocorrência(s). Confira escala, origem e animações.');
   if(remaining.length)g.extras.warnings.unshift(partialLabel(remaining.length),...remaining.map(issueLabel));
   g.extras.warnings=[...new Set([...g.extras.warnings,...info.warnings])];
+  if(batch)return;
   const result=b.finish();
   await validate(result,step);
   return result;

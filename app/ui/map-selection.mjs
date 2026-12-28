@@ -50,10 +50,10 @@ export async function completeMapSelection(pending,files){
     const parts=path.split('/');
     need(parts.length>=2&&parts[0].toLowerCase()===folder.toLowerCase(),
       'Pasta incorreta. Escolha '+folder+' do mesmo projeto de World'+request.world+'.');
-    if(parts.length!==2||!/\.(bmd|ozj|ozt|jpg|jpeg|png|tga)$/i.test(parts[1]))continue;
+    if(parts.length!==2||!/\.(bmd|awc\.glb|ozj|ozt|jpg|jpeg|png|tga)$/i.test(parts[1]))continue;
     const target=cleanPath(request.prefix+folder+'/'+parts[1]);
     need(!combined.has(target),'Dependência duplicada • '+target+'. Selecione Data novamente.');
-    if(/\.bmd$/i.test(target))bmd++;
+    if(/\.(bmd|awc\.glb)$/i.test(target))bmd++;
     combined.set(target,f);
   }
   need(bmd>0,'Nenhum modelo BMD em '+folder+'. Escolha a pasta que contém os modelos.');

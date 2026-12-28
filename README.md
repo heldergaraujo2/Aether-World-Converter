@@ -1,8 +1,8 @@
 # Aether World Converter
 
-Versão 1.2.1. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. O piloto 1.2.0 foi importado pelo operador. A correção de vínculos 1.2.1 ainda precisa passar pela Unreal 5.9 no AWCLab. O Windows x64 ainda requer teste de abertura.
+Versão 1.3.0. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. O piloto 1.2.0 foi importado pelo operador. A correção de vínculos 1.2.1 ainda precisa passar pela Unreal 5.9 no AWCLab. O Windows x64 ainda requer teste de abertura.
 
-**O que já abre**. AWC lê o perfil MAP aberto v0, busca os objetos no par WorldN e ObjectN e abre itens BMD v10 com texturas, esqueleto e ações internas. A versão do arquivo `EncTerrain1.map` do print continua incompatível. Não existe substituição automática por outro mapa. Consulte [Mapas e itens](docs/MAPAS_E_ITENS.md) para ver as condições de entrada.
+**O que já abre**. AWC lê o perfil MAP aberto v0, busca os objetos no par WorldN e ObjectN e abre itens BMD v10 com texturas, esqueleto e ações internas. EncTerrain aceita perfil aberto ou um par autorizado com o sufixo .awc. Não existe substituição automática por outro mapa. Consulte [Mapas e itens](docs/MAPAS_E_ITENS.md) para ver as condições de entrada.
 
 Para testar agora, extraia o pacote, abra o EXE, clique em **Data / Pasta**, escolha `samples\Data` e carregue `Item/AsasDeGeada.bmd`. Marque **Mostrar esqueleto** e confira as três ações. Para o mapa de teste, selecione `World1/Terrain.map`. A opção **GLB + glTF (ZIP)** entrega as duas variantes da cena. No Windows com Node 22+, `AbrirMapaOuItem.cmd` oferece o seletor de arquivo direto e gera a prévia local.
 
@@ -12,7 +12,9 @@ Para testar agora, extraia o pacote, abra o EXE, clique em **Data / Pasta**, esc
 
 Selecione **Data / Pasta → Data**. Para cenas com dependências ausentes ou modelos incompatíveis, escolha **Pacote Unreal → Exportar parcial** e confirme. Extraia `Aether-Unreal-PARCIAL.zip` em pasta nova. Confira `pendencias.json` e o caminho da cena. Para usar um modelo próprio, escolha o tipo no painel de pendências e clique em **Substituir modelo**. O mapa original fica intacto. [Guia de mapas e itens](docs/MAPAS_E_ITENS.md#pacote-parcial-e-substituições).
 
-BMD v12 é identificado pelo cabeçalho e fica pendente em um mapa. AWC 1.2.0 não interpreta sua geometria nem suas ações. BMD v10 aberto, GLB, glTF ou OBJ próprios podem substituir as instâncias na cena. Para itens avulsos use um modelo em formato suportado.
+A versão 1.3.0 associa modelos abertos em lote. Para um Object01.bmd v12, selecione **Data / Pasta** com Object01.awc.bmd (v10) ou Object01.awc.glb na mesma pasta. O conversor identifica v12 e usa a geometria e as ações do recurso fornecido. A leitura direta de conteúdo protegido exige um leitor autorizado ainda indisponível. Para diagnosticar um mapa que mostra só o chão, veja [Compatibilidade e malhas](docs/MAPAS_E_ITENS.md#compatibilidade-e-malhas).
+
+O editor agora isola posições inválidas, suaviza o piso e permite ajustar o tratamento do fundo preto. Aceita variantes adicionais de altura e reduz o número de juntas sem influência quando prevê excesso de nós. O estado parcial identifica objetos em repouso e recursos pendentes.
 
 ## Começar
 

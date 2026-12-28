@@ -1,6 +1,6 @@
 # Unreal Engine 5.9 · prova em laboratório isolado
 
-**AWC 1.2.1 em avaliação.** O operador informou sucesso no piloto 1.2.0 e IDs duplicados em itens e mapas. A versão atual verifica os caminhos dos atores, a correspondência dos componentes com o manifesto e as tags persistidas. A prova em Unreal 5.9 desta revisão permanece pendente. Use exclusivamente AWCLab.
+**AWC 1.3.0 em avaliação.** O operador confirmou 11 importações e 11 reaberturas na 1.2.1 com o editor 5.9. O importador foi mantido nesta versão. A prova de regressão e a reprodução em PIE da 1.3.0 continuam pendentes. Use exclusivamente AWCLab.
 
 ## Regressão de importação e reabertura
 

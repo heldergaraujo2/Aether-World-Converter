@@ -50,7 +50,7 @@ export async function callTool(base,name,args,signal){
       options.replacements[type]=await confined(base,file);
     }
   }
-  if(name==='awc_status')return {version:'1.2.1',platform:process.platform,node:process.version,formats:['map-open-v0','bmd10','glb','gltf','obj-wavefront','aether-scene.json','height.json','png','jpeg','tga'],worldObject:'open-v0',partialExport:true,replacements:['glb','gltf','bmd10','obj'],unrealConfigured:Boolean(process.env.AWC_UE_EDITOR&&process.env.AWC_UE_LAB),dataConfigured:Boolean(process.env.AWC_DATA),unreal:'NOT RUN'};
+  if(name==='awc_status')return {version:'1.3.0',platform:process.platform,node:process.version,formats:['map-open-v0','bmd10','glb','gltf','obj-wavefront','aether-scene.json','height.json','png','jpeg','tga'],worldObject:'open-v0',compatibility:{bmd12:'open-companion',encTerrain:'open-v0-or-companion-pair',nativeProtected:false,ozbBits:[8,16,24,32],invalidPlacements:'partial-only',rigBudget:100000},partialExport:true,replacements:['glb','gltf','bmd10','obj'],unrealConfigured:Boolean(process.env.AWC_UE_EDITOR&&process.env.AWC_UE_LAB),dataConfigured:Boolean(process.env.AWC_DATA),unreal:'NOT RUN'};
   if(name==='awc_scan'){
     const data=args.data==='@data'?process.env.AWC_DATA:await confined(base,args.data);
     need(data,'Configure AWC_DATA');return scan(data);
@@ -103,7 +103,7 @@ export async function serve(folder){
     if(method==='initialize'){
       const version=params?.protocolVersion;
       if(state||!version)return fail(-32602,'Invalid initialize');
-      state=1;return ok({protocolVersion:versions.includes(version)?version:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'aether-world-converter',version:'1.2.1'}});
+      state=1;return ok({protocolVersion:versions.includes(version)?version:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'aether-world-converter',version:'1.3.0'}});
     }
     if(state!==2)return fail(-32002,'Initialize first');
     if(method==='tools/list')return ok({tools:toolList});

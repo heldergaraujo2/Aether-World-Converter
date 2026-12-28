@@ -23,6 +23,23 @@ async function run(base){
     if(n===3)await fs.unlink(path.join(objects,'tecido.OZT'));
     if(n===5)await fs.unlink(path.join(objects,'Object31.bmd'));
   }
+  const compat=await numbered(root,34,8);
+  for(const n of ['01','31']){
+    const file=path.join(compat.objects,'Object'+n);
+    await fs.rename(file+'.bmd',file+'.awc.bmd');
+    await fs.writeFile(file+'.bmd',Buffer.from([66,77,68,12]));
+  }
+  const enc=path.join(compat.world,'EncTerrain34');
+  await fs.copyFile(compat.map,enc+'.awc.map');
+  await fs.copyFile(compat.table,enc+'.awc.obj');
+  await fs.writeFile(enc+'.map',Buffer.alloc(196610,83));
+  const broken=await numbered(root,11,4),obj=await fs.readFile(broken.table);
+  obj.writeFloatLE(NaN,3+6);await fs.writeFile(broken.table,obj);
+  const height=Buffer.alloc(66620);height.write('BM');height.write('BM',4);
+  height.writeUInt32LE(196664,6);height.writeUInt32LE(54,14);height.writeUInt32LE(40,18);
+  height.writeUInt32LE(256,22);height.writeUInt32LE(256,26);height.writeUInt16LE(1,30);
+  height.writeUInt16LE(24,32);height.fill(190,58);
+  await fs.writeFile(path.join(broken.world,'TerrainHeight.OZB'),height);
   const invalid=Buffer.from(await fs.readFile(path.join(root,'Item','Vela.bmd')));
   invalid[3]=12;await fs.writeFile(path.join(root,'Item','Incompativel.bmd'),invalid);
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,
@@ -50,14 +67,17 @@ async function run(base){
       return r;
     };
     for(const [name,n] of [['World1/Terrain.map',4],['World2/Terrain.map',5],['World2/Terrain2.map',6],
-      ['World3/Terrain.map',6],['World4/Terrain.map',dense?9400:7],['World5/Terrain.map',3],['Item/AsasDeGeada.bmd',1]]){
-      const r=await pick(name),partial=name.startsWith('World5');
+      ['World3/Terrain.map',6],['World4/Terrain.map',dense?9400:7],['World5/Terrain.map',3],['World11/Terrain.map',4],
+      ['World34/EncTerrain34.map',9],['Item/AsasDeGeada.bmd',1]]){
+      const r=await pick(name),partial=/^World(5|11)\//.test(name);
       assert.equal(r.status,partial?'Prévia parcial':'✓ Pronto');
       assert.equal(r.filename,name);
       assert.ok(r.stats.startsWith(n+' instâncias '));
       assert.equal(await el('export').isDisabled(),false);
-      if(name.startsWith('World3'))assert.match(r.log,/pasta Item/);
-      if(partial)assert.match(r.log,/Object31/);
+      if(name.startsWith('World3/'))assert.match(r.log,/pasta Item/);
+      if(name.startsWith('World11'))assert.match(await el('notice').textContent(),/Posições inválidas ignoradas • 1/);
+      if(name.startsWith('World34'))assert.match(r.log,/par aberto/);
+      if(name.startsWith('World5'))assert.match(r.log,/Object31/);
       if(name==='World2/Terrain2.map'){
         const wait=page.waitForEvent('download');
         await el('export').click();

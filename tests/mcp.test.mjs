@@ -8,7 +8,7 @@ import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
-test('MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento',{timeout:20000},async()=>{
+test('MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento',{timeout:45000},async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'AWC MCP Á '));
   const file=fileURLToPath(new URL('../awc.mjs',import.meta.url));
   const child=spawn(process.execPath,[file,'mcp',root],{env:{...process.env,AWC_DATA:path.join(root,'Exemplos'),AWC_TILE_QUALITY:'4',AWC_UE_EDITOR:'',AWC_UE_LAB:''},stdio:['pipe','pipe','inherit']});
@@ -58,6 +58,17 @@ test('MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa s
     const repaired=await call('awc_export',{input:src,output:'Reparado',replacements:{0:'Exemplos/Item/Vela.bmd'}});
     assert.equal(repaired.incomplete,false);
     assert.equal((await call('awc_verify',{folder:'Reparado'})).status,'substituted');
+    const advertised=await call('awc_status');
+    assert.equal(advertised.version,'1.3.0');assert.equal(advertised.compatibility.nativeProtected,false);
+    const data=path.join(root,'Exemplos');
+    await fs.copyFile(path.join(data,'Item/Vela.bmd'),path.join(data,'Object1/Tree01.awc.bmd'));
+    await fs.writeFile(path.join(data,'World1/EncTerrain1.map'),Buffer.alloc(196610,82));
+    for(const ext of ['map','obj'])await fs.copyFile(path.join(data,'World1/Terrain.'+ext),path.join(data,'World1/EncTerrain1.awc.'+ext));
+    const enc='@data/World1/EncTerrain1.map';
+    const auto=await call('awc_validate',{input:enc});
+    assert.equal(auto.instances,4);assert.equal(auto.source.replacements.length,2);
+    assert.equal((await call('awc_export',{input:enc,output:'Associado'})).status,'substituted');
+    assert.equal((await call('awc_verify',{folder:'Associado'})).instances,4);
     const a=await call('awc_animations',{input:'@lab'});
     assert.equal(a.clips.length,4);
     const first=await call('awc_export',{input:'@lab',output:'Portão 1'});

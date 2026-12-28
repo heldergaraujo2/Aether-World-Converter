@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit('Expected PE x64')
     entries={'Aether.html':(dest/'Aether.html').read_bytes(),exe.name:data}
     paths=['README.md','MISSAO_AGENTE_MCP.md','awc.mjs','packaging/deps.lock','integrations/unreal/import_awc.py',
-           'AbrirMapaOuItem.cmd','tools/pick.mjs','tools/configure.mjs','tests/legacy-fixture.mjs','tests/wing-fixture.mjs','tests/world-fixture.mjs','docs/MAPAS_E_ITENS.md','tests/fixtures_original/color.jpg','tools/agent-check.mjs','tools/check-imports.mjs','tests/fixtures_original/Portao.glb',
+           'AbrirMapaOuItem.cmd','tools/pick.mjs','tools/configure.mjs','tests/compat.test.mjs','tests/legacy-fixture.mjs','tests/wing-fixture.mjs','tests/world-fixture.mjs','docs/MAPAS_E_ITENS.md','tests/fixtures_original/color.jpg','tools/agent-check.mjs','tools/check-imports.mjs','tests/fixtures_original/Portao.glb',
            'vendor/jpeg.cjs','vendor/Apache-2.0.txt','vendor/jpeg-LICENSE.txt','vendor/three-LICENSE.txt',
            'docs/GUIA_INSTALACAO.md','docs/GUIA_UNREAL_5_9.md','docs/MCP.md','docs/FORMATO.md',
            'docs/aether-scene.schema.json','docs/FONTES_E_LICENCAS.md','docs/MATRIZ_FORMATOS.md']

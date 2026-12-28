@@ -8,6 +8,14 @@ export async function worldProfile(ctx,folder){
     need(file.bytes.length<=65536,'Perfil de terreno acima de 64 KiB');
     doc=JSON.parse(txt(file.bytes));need(doc?.format==='awc-world/1','Perfil de terreno desconhecido');
   }
+  const alpha=doc.textureAlpha??{};
+  need(alpha&&typeof alpha==='object'&&!Array.isArray(alpha)&&Object.keys(alpha).length<=512,'Regras de transparência inválidas');
+  ctx.textureAlpha=new Map();
+  for(const [name,value] of Object.entries(alpha)){
+    const key=name.toLowerCase();
+    need(!ctx.textureAlpha.has(key)&&['auto','keep','black'].includes(value),'Regra de transparência inválida • '+name);
+    ctx.textureAlpha.set(key,value);
+  }
   const zones=doc.zones??[],effects=doc.effects??[];
   need(Array.isArray(zones)&&zones.length<=64&&Array.isArray(effects)&&effects.length<=8,'Perfil de terreno fora dos limites');
   const cells=new Uint8Array(65536);

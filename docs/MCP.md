@@ -53,3 +53,7 @@ Com os arquivos autorais abaixo presentes na raiz work, use as chamadas de exemp
 | awc_import_unreal | `{"folder":"Parcial04","allowPartial":true}` |
 
 `allowPartial` precisa ser booleano e é necessário a cada operação de exportação ou importação parcial. Validação, animações e prévia também aceitam essa opção. `replacements` aceita até 64 pares de tipo numérico para arquivo próprio sob work. Não permite caminho absoluto nem travessia de diretório. Use `water` apenas para a estimativa opcional do piso 5. A leitura de modelos v12 não é nativa. O relatório identifica a versão. Não declare fidelidade a partir de uma substituição.
+
+## Diagnóstico de mapas na 1.3.0
+
+Consulte compatibility em awc_status. As oito ferramentas permanecem com os parâmetros anteriores. Em awc_validate, use allowPartial=true para identificar objetos incompatíveis sem descartar as posições válidas. Verifique source.invalidPlacements, source.missing, source.replacements e source.rigBudget antes de exportar. O estado substituted indica associação de modelos ou par aberto. Sem associados o suporte nativo a dados protegidos permanece indisponível. Consulte [Compatibilidade e malhas](MAPAS_E_ITENS.md#compatibilidade-e-malhas) para os nomes aceitos.

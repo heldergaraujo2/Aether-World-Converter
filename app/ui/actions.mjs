@@ -78,8 +78,13 @@ function syncOutput(){
   $('resume').hidden=!opening||!scene||!!pendingMap;
   notice.hidden=!opening&&!partial;
   const missing=report?.source?.unresolvedPlacements??0;
+  const v12=models.filter(m=>m.version===12).reduce((n,m)=>n+m.count,0);
+  const invalid=report?.source?.invalidPlacements?.length??0;
+  const details=(v12?'BMD 12 sem .awc.bmd ou .awc.glb • '+v12+'. ':'')+
+    (invalid?'Posições inválidas ignoradas • '+invalid+'. ':'')+
+    (report?.source?.rigBudget?.rest?'Em repouso • '+report.source.rigBudget.rest+'. ':'');
   notice.textContent=opening?'A cena exibida é a anterior. Abertura pendente • '+opening:
-    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Exportação parcial disponível. Confira as pendências.':'';
+    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+details+'Exportação parcial disponível. Confira as pendências.':'';
 }
 function holdOutput(name){opening=name;syncOutput();}
 function stopLink(){
@@ -133,7 +138,7 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    read.allowPartial=true;read.water=!!$('water').checked;
+    read.allowPartial=true;read.matte=$('matte').value||'auto';read.water=!!$('water').checked;
     try{
       if(files.size===1&&!main.includes('/')&&/\.bmd$/i.test(main)){
         const header=await read(main);

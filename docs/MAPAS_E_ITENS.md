@@ -1,4 +1,49 @@
-# AWC 1.2.0 para mapas e itens
+# AWC 1.3.0 para mapas e itens
+
+## Compatibilidade e malhas
+
+Selecione **Data / Pasta** e autorize a pasta Data completa de um único projeto. Abra o MAP com o nome exato e confira o título da cena. O piso precisa das camadas e alturas em WorldN. Cada objeto requer também um registro de posição legível e uma malha em ObjectN. Alterar o formato da textura só muda a superfície de uma malha existente.
+
+### Associações autorizadas
+
+Trabalhe numa cópia isolada de recursos próprios ou licenciados. Os sufixos abaixo identificam arquivos independentes fornecidos por quem possui o modelo ou o mapa. Renomear um original incompatível conserva o mesmo conteúdo e não o torna legível.
+
+| Seleção | Recurso aberto associado na mesma pasta | Resultado |
+|---|---|---|
+| Object34/Object01.bmd versão 12 | Object01.awc.bmd v10 ou Object01.awc.glb autocontido | Uma associação para todas as posições daquele tipo |
+| Item/Vela.bmd versão 12 | Vela.awc.bmd v10 ou Vela.awc.glb autocontido | Modelo individual com as ações do arquivo aberto |
+| World34/EncTerrain34.map | EncTerrain34.awc.map e EncTerrain34.awc.obj em perfil aberto v0 | Camadas e poses do par fornecido, com validação dos índices de mundo disponíveis |
+
+O original v10 tem prioridade. Para v12, o companheiro v10 precede o GLB. Tipos sem arquivo original também aceitam um companheiro com o nome esperado pelo mapa. Para EncTerrain, um par com sufixo .awc tem prioridade quando fornecido. A falta de uma das metades impede o uso de um par misto. Sem o par, o leitor exige o perfil aberto no próprio arquivo escolhido e o OBJ com o mesmo nome-base. Terrain.map e EncTerrainN.map são seleções independentes. O aplicativo não possui leitor nativo para os corpos protegidos. A associação não recupera conteúdo ausente, nem precisa de chaves ou de binários do cliente.
+
+Confira o estado em manifest.json e as associações em source.replacements. Um recurso associado bem-sucedido deixa o estado substituted quando as demais dependências estão resolvidas. Em caso de pendências confira missing, openCompanions e positions em pendencias.json. A seleção de um arquivo avulso no navegador não concede acesso a arquivos vizinhos. Use a pasta completa e recarregue depois de acrescentar recursos.
+
+### Posições e memória
+
+O modo parcial isola NaN, infinito, valores XYZ ou rotações acima de 10⁹ em módulo, escala com módulo fora do intervalo aberto de 0,000001 a 1.000 e tipo a partir de 10.000. O original fica intacto. invalidPlacements traz índice a partir de zero, ID a partir de um, tipo, campos e valores. Valores não finitos ficam nulos. A posição inválida é omitida sem deslocar os IDs seguintes. O modo estrito recusa a tabela com transformações inválidas. Erro estrutural de tamanho ou mundo continua bloqueante nos dois modos.
+
+O teto permanece em 100.000 nós. Na previsão de excesso, a conversão BMD em mapas preserva as juntas vinculadas a vértices e todos os seus ancestrais. Juntas de acessórios fora dessas cadeias podem ser removidas. Confira prunedJoints. Se faltar espaço mesmo assim, o modo parcial distribui os esqueletos por tipo e usa a pose de repouso nas ocorrências excedentes. Cada uma conserva o ID, a malha e a transformação. Confira rigBudget, as pendências de tipo rigBudget e restPose nos nós. Para exigir todos os movimentos use o modo estrito. Itens avulsos mantêm o esqueleto.
+
+### Piso, altura e recortes
+
+O piso usa filtro de área para reduzir texturas compatíveis, composição das camadas e interpolação bilinear de TerrainLight. Descontinuidades já gravadas nas camadas de origem podem continuar visíveis. A grade do visor é independente da imagem exportada. Compare as vistas com o botão **Grade** desligado.
+
+A altura usa índices de 8 bits ou luminância em RGB555, BGR24 e BGRA32, na ordem de armazenamento. A variante uniforme com 66.620 bytes só é aceita com a assinatura, dimensões, deslocamento, tamanho declarado e repetição integral esperados. Um RGB incompleto com amostras divergentes é rejeitado. A altura constante e a luminância são interpretações a conferir no projeto de origem.
+
+Em **Fundo preto em objetos**, teste **Detectar bordas pretas** e recarregue. Se uma superfície escura legítima ficar recortada, escolha **Manter original**. **Remover preto (todos)** é um ajuste global para imagens opacas e pode apagar detalhes. A regra por imagem tem prioridade. A textura precisa do nome real e da extensão. O exemplo abaixo pode ser integrado ao perfil Terrain.awc.json, preservando zones e effects.
+
+~~~json
+{
+  "format": "awc-world/1",
+  "textureAlpha": {
+    "Folha.ozj": "black",
+    "Ferro.png": "keep",
+    "Brilho.jpg": "auto"
+  }
+}
+~~~
+
+O alfa já presente tem prioridade. TGA true-color 24/32 e cinza 8/16 aceitam dados crus e RLE. OZT usa TGA após quatro bytes. A estimativa automática exige bordas quase todas pretas e uma área clara interna. Os recortes são incorporados em PNG no GLB. Efeitos aditivos e shaders próprios ainda exigem revisão no destino.
 
 ## Abrir sem instalar o Node
 
@@ -20,14 +65,14 @@ A janela **Selecionar pasta para upload** mostra diretórios. Pode aparecer “N
 - **Por arquivo**. Em **Abrir**, escolha um MAP aberto. Se o cabeçalho for aceito, clique em **Selecionar Data** e indique a pasta que contém World1 e Object1. O programa confere o nome, o mundo e os bytes do MAP antes de continuar. Para selecionar somente World1 neste passo, confirme depois o diretório de modelos.
 - **Se aparecer Falha**. Confira o nome e o motivo no painel Diagnóstico. Uma entrada de formato desconhecido continua incompatível mesmo com as duas pastas. A cena anterior permanece até a nova carga. Confira o título da cena antes de exportar.
 
-## Outros mundos e itens na versão 1.2.0
+## Outros mundos e itens na versão 1.3.0
 
 Na dúvida, selecione **Data / Pasta** e confirme **Data**. Assim o programa vê WorldN, ObjectN e Item do mesmo projeto. Escolha **World2/Terrain.map** e clique em **Carregar**. Confira o caminho que aparece sobre a cena, a quantidade de objetos e o diagnóstico. Se existir **World2/Terrain2.map**, esse arquivo usa **Terrain2.obj**. Os resultados podem ser diferentes mesmo quando as duas superfícies são idênticas.
 
 - O MAP compacto não informa o mundo. A pasta determina o par. Se um MAP aberto ou OBJ contiver um índice explícito, ele deve concordar com a pasta. Com **Abrir** e um MAP avulso, escolha Data quando solicitado. Em caso de duplicatas idênticas selecione só a WorldN correta e complete com ObjectN.
-- Um BMD v10 avulso pode ser reencontrado pelo nome e pelos bytes. Escolha a pasta do item quando solicitado. BMD v12 continua fora do perfil. Para um objeto de mapa que compartilha imagens, o programa dá preferência à pasta ObjectN e procura em Item da mesma Data apenas se não encontrar a referência local. O diagnóstico lista as imagens compartilhadas. Confira o material.
+- Um BMD v10 avulso pode ser reencontrado pelo nome e pelos bytes. Escolha a pasta do item quando solicitado. Para v12, selecione a pasta completa com o recurso aberto associado. Para um objeto de mapa que compartilha imagens, o programa dá preferência à pasta ObjectN e procura em Item da mesma Data apenas se não encontrar a referência local. O diagnóstico lista as imagens compartilhadas. Confira o material.
 - Se a abertura falhar, a cena anterior continua identificada. **Voltar à cena exibida** libera novamente sua saída. Confira o título antes de exportar. Uma seleção ainda pendente impede exportar a cena errada.
-- **Prévia parcial** indica que foi possível ler a estrutura da cena com pendências. A versão 1.2.0 permite salvar o projeto de trabalho com essas informações e exportar mediante confirmação.
+- **Prévia parcial** indica que foi possível ler a estrutura da cena com pendências. A versão 1.3.0 permite salvar o projeto de trabalho com essas informações e exportar mediante confirmação.
 - Em cenas grandes use **Piso 1K** para a primeira inspeção. O limite abrange até 100.000 nós, incluindo ossos e auxiliares. A fluidez depende da GPU e da memória.
 
 ## Pacote parcial e substituições
@@ -38,7 +83,7 @@ Na dúvida, selecione **Data / Pasta** e confirme **Data**. Assim o programa vê
 4. Mesmo com pendências, selecione **Pacote Unreal** e clique em **Exportar parcial**. Confirme o aviso. **GLB + glTF (ZIP)** inclui também scene.gltf e scene.bin. **Somente GLB** omite os relatórios externos.
 5. Extraia o ZIP parcial. `scene.glb` contém a cena disponível, `manifest.json` lista instâncias e animações, `report.json` detalha validações e `pendencias.json` registra os tipos, recursos, posições sem malha e trocas. Os nomes dos estados são `partial` com pendências, `substituted` com trocas sem pendências restantes e `complete` sem essas ocorrências no perfil suportado. Nenhum estado atesta fidelidade ou reprodução na Unreal.
 
-Um BMD v12 avulso não abre diretamente. Dentro de mapas ele é identificado pela assinatura e versão e fica disponível para substituição. Essa operação usa as ações do modelo fornecido. Não há recuperação das ações de um original indisponível. Os limites de tamanho, erros de leitura, caminhos ambíguos, modelos sem pasta de origem e estruturas de mapa incompatíveis ainda podem interromper a abertura.
+Um BMD v12 sem recurso aberto associado não abre diretamente. Dentro de mapas ele é identificado pela assinatura e versão e fica disponível para substituição. Essa operação usa as ações do modelo fornecido. Não há recuperação das ações de um original indisponível. Os limites de tamanho, erros de leitura, caminhos ambíguos, modelos sem pasta de origem e estruturas de mapa incompatíveis ainda podem interromper a abertura.
 
 ## Efeitos e regiões de terreno
 
@@ -60,7 +105,7 @@ A grade usa índices de coluna e linha do MAP de 0 a 255. Até 64 retângulos se
 
 Com Node.js 22 ou superior no PATH, abra `AbrirMapaOuItem.cmd`. Ele usa a janela de arquivos do Windows PowerShell e procura as dependências adjacentes. Selecione um MAP ou BMD próprio. A ferramenta exporta a cena inicial, grava os diagnósticos e abre `preview.html` no navegador padrão. Cada execução usa uma pasta nova em `%USERPROFILE%\AetherWorldConverter\Exportacoes`. Se editar a prévia, exporte de novo para incorporar as alterações. O seletor nativo requer avaliação no Windows.
 
-**Limite do exemplo do print**. `World1/EncTerrain1.map` do acervo não tem o cabeçalho do perfil suportado. A seleção falha explicitamente. AWC não abre outro arquivo em seu lugar. Os arquivos `Terrain.map` e `Terrain.obj` sem prefixo são entradas distintas. A compatibilidade visual desse acervo não foi testada. Uma cena completa da versão do print continua pendente. Não há importação de conteúdo protegido ou reconstrução do nível comercial.
+**Limite do exemplo do print**. `World1/EncTerrain1.map` do acervo não tem o cabeçalho do perfil suportado. A seleção sem o par aberto associado falha explicitamente. AWC não abre outro arquivo em seu lugar. Os arquivos `Terrain.map` e `Terrain.obj` sem prefixo são entradas distintas. A compatibilidade visual desse acervo não foi testada. Uma cena completa da versão do print continua pendente. Não há importação de conteúdo protegido ou reconstrução do nível comercial.
 
 ## Arquivos que o leitor espera
 
@@ -68,11 +113,11 @@ Com Node.js 22 ou superior no PATH, abra `AbrirMapaOuItem.cmd`. Ele usa a janela
 |---|---|---|
 | `Data/WorldN/Nome.map` | 3 blocos de 65.536 bytes após versão 0 isolada ou versão 0 seguida de N−1. | Duas camadas e intensidade, 255 indica camada superior ausente. |
 | `Data/WorldN/Nome.obj` | Mesmo nome-base. Versão 0 isolada ou seguida de N−1, quantidade de registros e 30 bytes por instância. | Tipo, XYZ, ângulos em graus e escala. Tabela binária, distinguida do Wavefront textual. |
-| `TerrainHeight.ozb` ou `.bmp` | BMP indexado de 8 bits, sem compressão, 256². Campo de altura em ordem de armazenamento. | Malha de 256 m por lado, passo vertical assumido de 1,5 cm, borda repetida. Sem Landscape. |
-| Pisos e iluminação | `TileGrass01`, `TileGround01` e outras famílias de `tileName` no código. `TerrainLight` é opcional. | Cor composta com a luz em 1K, 2K ou 4K. A conversão reduz resolução por célula e perde a separação das camadas na malha. |
+| `TerrainHeight.ozb` ou `.bmp` | BMP 8, 16, 24 ou 32 bits, sem compressão, 256². Campo de altura em ordem de armazenamento. | Malha de 256 m por lado, passo vertical assumido de 1,5 cm, borda repetida. Sem Landscape. |
+| Pisos e iluminação | `TileGrass01`, `TileGround01` e outras famílias de `tileName` no código. `TerrainLight` é opcional. | Cor composta com luz bilinear em 1K, 2K ou 4K. A conversão reduz resolução por célula e perde a separação das camadas na malha. |
 | `Data/ObjectN` | `Object01.bmd` corresponde ao tipo 0 e assim por diante. World1 também consulta a tabela de nomes de `objectFiles`. | Reutiliza malha, materiais e texturas. Rig próprio por instância animada. Um tipo sem modelo gera marcadores em modo parcial e bloqueia o modo estrito. |
 | `Item/*.bmd` ou BMD individual | Perfil aberto v10, pequenas estruturas binárias, índices de vértices, normais, UV, faces triangulares ou quadrangulares, ossos, posições e rotações por ação. | Instância independente. Pose de repouso da primeira ação. Um osso por vértice. Nomes de ossos originais nos metadados. |
-| Textura junto ao BMD | JPG procura OZJ, JPG e PNG. TGA procura OZT, TGA e PNG. Resolução sem diferenciar caixa, ambiguidades bloqueadas. | OZJ com JPEG a partir do byte 24, OZT com TGA a partir do byte 4. Cores sRGB. Transparência inferida pelos pixels. |
+| Textura junto ao BMD | JPG prioriza OZJ e TGA prioriza OZT. Quando faltam, procura extensões alternativas de mesmo nome. Resolução sem diferenciar caixa, ambiguidades bloqueadas. | OZJ com JPEG a partir do byte 24, OZT com TGA a partir do byte 4. Cores sRGB. Transparência inferida pelos pixels. |
 
 O eixo vertical passa de Z para Y e o sistema converte centímetros para metros por `(x,z,-y) × 0,01`. Nomes de arquivos são resolvidos dentro do escopo autorizado. A abertura estrita exige dependências compatíveis. No modo parcial o MAP, a tabela de objetos e a altura ainda precisam ser válidos. A lista de pares gerada por scan é só inventário.
 

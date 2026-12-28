@@ -1,3 +1,4 @@
+import {textureCoverage} from './compat.mjs';
 import {MAX_NODES} from './scene.mjs';
 import {need,view,pixels,encodePNG,cleanPath} from './codec.mjs';
 
@@ -35,6 +36,7 @@ export function parseBmd(bytes){
   const r=new Reader(bytes);
   need(r.u8()===66&&r.u8()===77&&r.u8()===68,'Assinatura BMD ausente');
   const version=r.u8();
+  need(version!==12,'BMD 12 • forneça a versão aberta de mesmo nome com final .awc.bmd (v10) ou substitua por GLB.');
   need(version===10,'BMD '+version+' fora do perfil. Use um modelo v10 aberto ou exporte o item para GLB em uma ferramenta compatível.');
   r.name(); // Never propagate a path from the author's machine.
   const nm=r.count(512),nb=r.count(512),na=r.count(512),parts=[],actions=[],bones=[];
@@ -122,7 +124,8 @@ export async function bmdMaterial(ctx,folder,file){
   const base=cleanPath(file.replaceAll('\\','/').split('/').at(-1));
   need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(base),'Referência de textura inválida • '+base);
   const stem=base.replace(/\.[^.]+$/,'');
-  const options=/\.tga$/i.test(base)?[stem+'.ozt',base,stem+'.png']:/\.jpe?g$/i.test(base)?[stem+'.ozj',base,stem+'.png']:[base];
+  const preferred=/\.tga$/i.test(base)?[stem+'.ozt',base,stem+'.png']:/\.jpe?g$/i.test(base)?[stem+'.ozj',base,stem+'.png']:[base];
+  const options=[...new Set([...preferred,...['.png','.ozt','.tga','.ozj','.jpg','.jpeg'].map(ext=>stem+ext)])];
   const key='missing:'+folder+base.toLowerCase();
   if(materials.has(key))return materials.get(key);
   // Only map objects can fall back to Item inside the very same selected Data.
@@ -146,7 +149,10 @@ export async function bmdMaterial(ctx,folder,file){
     materials.set(key,mat);
     return mat;
   }
-  const tga=img.mime==='image/tga';
+  const rule=ctx.textureAlpha?.get(tex.name.split('/').at(-1).toLowerCase())??ctx.matte;
+  const keyed=textureCoverage(img,rule);
+  if(keyed)ctx.warnings.push('Fundo preto convertido em transparência • '+tex.name+' • '+(rule==='black'?'perfil':'estimativa'));
+  const tga=img.mime==='image/tga'||keyed;
   const index=b.image(stem,tga?await encodePNG(img.w,img.h,img.data):img.bytes,tga?'image/png':img.mime);
   let mode='OPAQUE';
   if(img.minAlpha<255){
@@ -154,8 +160,25 @@ export async function bmdMaterial(ctx,folder,file){
     for(let i=3;i<img.data.length;i+=4)if(img.data[i]>8&&img.data[i]<247){mode='BLEND';break;}
   }
   const material=b.g.materials.push({name:stem,alphaMode:mode,...(mode==='MASK'?{alphaCutoff:.5}:{}),doubleSided:mode!=='OPAQUE',
-    pbrMetallicRoughness:{baseColorTexture:{index},metallicFactor:0,roughnessFactor:.85},extras:{source:base}})-1;
+    pbrMetallicRoughness:{baseColorTexture:{index},metallicFactor:0,roughnessFactor:.85},extras:{source:base,...(keyed?{blackKey:rule==='black'?'profile':'estimated'}:{})}})-1;
   materials.set(tex.name,material);return material;
+}
+
+// Keep all deforming joints and their complete parent chains. Compact only
+// map instances under pressure. Individual items retain every attachment.
+function pruneRig(model){
+  const used=new Set(),{bones,parts}=model;
+  for(const part of parts)for(const v of part.positions){
+    for(let i=v.joint;i>=0&&!used.has(i);i=bones[i].parent)used.add(i);
+  }
+  if(!used.size||used.size===bones.length)return 0;
+  const ids=[...used].sort((a,b)=>a-b),remap=new Map(ids.map((old,i)=>[old,i]));
+  for(const part of parts)for(const v of part.positions)if(v.joint>=0)v.joint=remap.get(v.joint);
+  model.bones=ids.map(i=>({...bones[i],parent:remap.get(bones[i].parent)??-1}));
+  model.jointLocal=ids.map(i=>model.jointLocal[i]);
+  model.originalBind=model.bind;
+  model.bind=ids.map(i=>model.bind[i]);
+  return bones.length-ids.length;
 }
 
 // Classify only failures before the scene builder has been modified.
@@ -173,6 +196,7 @@ export async function prepareModel(ctx,name,bytes,keepSkeleton=false){
       need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(leaf),'Referência de textura inválida • '+leaf);
     }
   }catch(e){throw new ModelInputError(e.message);}
+  const pruned=ctx.compact&&!keepSkeleton&&parsed.bones.length?pruneRig(parsed):0;
   const {parts,bones,actions,bind,jointLocal}=parsed;
   const animated=actions.some(a=>a.frames>1)||actions.length>1;
   const rigidRoot=parts.some(p=>p.positions.some(v=>v.joint<0));
@@ -192,7 +216,7 @@ export async function prepareModel(ctx,name,bytes,keepSkeleton=false){
       const v=part.positions[vi],n=part.normals[ni],joint=bind[v.joint],pos=meters(v.p);
       geo.p.push(...(joint?plus(joint.t,turn(joint.r,pos)):pos));
       if(n){
-        const bone=bind[n.joint],dir=bone?turn(bone.r,xyz(n.p)):xyz(n.p);
+        const bone=(parsed.originalBind??bind)[n.joint],dir=bone?turn(bone.r,xyz(n.p)):xyz(n.p);
         const mag=Math.hypot(...dir);geo.n.push(...(mag>1e-9?dir.map(c=>c/mag):[0,1,0]));
       }
       if(part.uv.length)geo.uv.push(...part.uv[ti]);
@@ -225,8 +249,20 @@ export async function prepareModel(ctx,name,bytes,keepSkeleton=false){
   }
   const summary={model:label,mesh,sections:parts.length,bones:bones.length,rigged,actions:actions.map(a=>a.frames),animated};
   if(actions.some(a=>a.motion))summary.lockedTranslations=actions.map(a=>a.motion);
+  if(pruned)summary.prunedJoints=pruned;
   ctx.models.push(summary);
-  return {label,mesh,summary,instantiate(id,trs,extra={}){
+  let restMesh;
+  function rest(id,trs,extra){
+    if(restMesh===undefined){
+      const flat=primitives.map(p=>{
+        const {JOINTS_0,WEIGHTS_0,...attributes}=p.attributes;
+        return {...p,attributes};
+      });
+      restMesh=b.g.meshes.push({name:label+'_rest',primitives:flat,extras:{restOf:mesh}})-1;
+    }
+    return b.node(id,{name:label+'_'+id,mesh:restMesh,...trs},null,{...extra,bmd:label,restPose:true});
+  }
+  return {label,mesh,summary,rest,instantiate(id,trs,extra={}){
     const meta={...extra,bmd:label};
     if(!rigged)return b.node(id,{name:label+'_'+id,mesh,...trs},null,meta);
     need(b.g.nodes.length+bones.length+2<=MAX_NODES,'Mapa excede o orçamento de nós com os esqueletos');

@@ -63,7 +63,7 @@ async function readSource(input,step,allowPartial,water){
     async function list(dir){
       const absolute=dir?await confined(root,dir):root;
       for(const f of await fs.readdir(absolute,{withFileTypes:true})){
-        if(f.isFile()&&!f.isSymbolicLink()&&/\.(bmd|ozj|ozt|ozb|bmp|png|jpg|jpeg|tga|map|obj|awc\.json)$/i.test(f.name))read.names.push((dir?dir+'/':'')+f.name);
+        if(f.isFile()&&!f.isSymbolicLink()&&/\.(bmd|ozj|ozt|ozb|bmp|png|jpg|jpeg|tga|map|obj|awc\.glb|awc\.json)$/i.test(f.name))read.names.push((dir?dir+'/':'')+f.name);
       }
     }
     if(map){

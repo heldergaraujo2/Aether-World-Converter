@@ -14,6 +14,7 @@ export function pendingReport(g){
   }
   return {format:'aether-pending/1',incomplete:!!source.incomplete,world:source.world,entry:source.entry,
     units:'m',basis:'RH_Y_UP',placements:source.placements,missing:source.missing??[],positions,
+    ...(source.invalidPlacements?{invalidPlacements:source.invalidPlacements}:{}),
     replacements:source.replacements??[]};
 }
 export async function exportPackage(scene,step,split=false,allowPartial=false){

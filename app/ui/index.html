@@ -67,7 +67,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.2.1</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.3.0</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
 <input hidden type="file" id="extraFolder" webkitdirectory multiple>
 <button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Selecione Data ou escolha WorldN e depois ObjectN. A janela só mostra pastas.">Data / Pasta</button>
@@ -86,7 +86,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <h3 id="issueCount">Pendências</h3>
 <select id="fixType" aria-label="Modelo a substituir"></select>
 <button id="fixModel">Substituir modelo…</button>
-<small id="fixHint">Selecione um GLB próprio ou um BMD v10 com as texturas. Aplica a todas as ocorrências do tipo.</small>
+<small id="fixHint">Aplica a todas as ocorrências do tipo. Para associar em lote, coloque Nome.awc.bmd (v10) ou Nome.awc.glb junto ao modelo e recarregue Data.</small>
 <input id="fixFiles" hidden type="file" multiple>
 <button id="issues">Baixar relatório</button>
 <button id="partialGLB" hidden>Baixar GLB parcial…</button>
@@ -94,6 +94,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
 <div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
 <label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
+<label>Fundo preto em objetos<select id="matte" style="width:100%" title="Recarregue para aplicar. Preserva imagens com alfa."><option value="auto">Detectar bordas pretas</option><option value="keep">Manter original</option><option value="black">Remover preto (todos)</option></select></label>
 <label style="display:flex;margin:6px 0"><input id="water" type="checkbox"> Animar água (estimativa)</label><button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
 <div class="head"><h2>Hierarquia</h2><span id="count" class="mono"></span></div>
 <input id="filter" type="search" placeholder="Filtrar objetos" aria-label="Filtrar objetos">

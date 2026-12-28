@@ -1,0 +1,368 @@
+{
+  "session": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "aether-world-converter",
+      "version": "1.3.0"
+    }
+  },
+  "tools": [
+    "awc_status",
+    "awc_scan",
+    "awc_validate",
+    "awc_animations",
+    "awc_export",
+    "awc_preview",
+    "awc_verify",
+    "awc_import_unreal"
+  ],
+  "status": {
+    "version": "1.3.0",
+    "platform": "linux",
+    "node": "v24.24.0",
+    "formats": [
+      "map-open-v0",
+      "bmd10",
+      "glb",
+      "gltf",
+      "obj-wavefront",
+      "aether-scene.json",
+      "height.json",
+      "png",
+      "jpeg",
+      "tga"
+    ],
+    "worldObject": "open-v0",
+    "compatibility": {
+      "bmd12": "open-companion",
+      "encTerrain": "open-v0-or-companion-pair",
+      "nativeProtected": false,
+      "ozbBits": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "invalidPlacements": "partial-only",
+      "rigBudget": 100000
+    },
+    "partialExport": true,
+    "replacements": [
+      "glb",
+      "gltf",
+      "bmd10",
+      "obj"
+    ],
+    "unrealConfigured": false,
+    "dataConfigured": true,
+    "unreal": "NOT RUN"
+  },
+  "stage": "DONE",
+  "glb": "PASS",
+  "unreal": "NOT RUN",
+  "PIE": "NOT RUN",
+  "windowsLaunch": "NOT RUN",
+  "pilot": {
+    "status": "complete",
+    "sha256": "c613ac52abec90cec44c84bef584a99249ebad9ce19792b2853b351f7a44ce98",
+    "gltf": false,
+    "nodes": 120,
+    "skins": 1,
+    "instances": 112,
+    "meshes": 16,
+    "materials": 10,
+    "textures": 3,
+    "clips": 4
+  },
+  "examples": {
+    "item": {
+      "status": "complete",
+      "sha256": "62154af532f34b634002c4f75863347421a73cc2b2d221c9a66644f2394e7a2b",
+      "gltf": true,
+      "nodes": 4,
+      "skins": 1,
+      "instances": 1,
+      "meshes": 1,
+      "materials": 1,
+      "textures": 1,
+      "clips": 2
+    },
+    "wings": {
+      "status": "complete",
+      "sha256": "d0b9020e352af6f4ed4b2723bef8cc461bef4ac6f48ae200f734c7e30d2e1838",
+      "gltf": true,
+      "nodes": 7,
+      "skins": 1,
+      "instances": 1,
+      "meshes": 1,
+      "materials": 2,
+      "textures": 2,
+      "clips": 3
+    },
+    "map": {
+      "status": "complete",
+      "sha256": "fbe135f45735f00b7b63de505b77be280a6fae8bcfae64aa4031e6ca4eb06509",
+      "gltf": true,
+      "nodes": 10,
+      "skins": 2,
+      "instances": 4,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world2": {
+      "status": "complete",
+      "sha256": "9fd0194074efb36d3ad9fd2dae5fcd7ea10a4424ddeb8c14e2be154367fb681e",
+      "gltf": true,
+      "nodes": 11,
+      "skins": 2,
+      "instances": 5,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world3": {
+      "status": "complete",
+      "sha256": "5406a6126bcbee372ee47050cc0b65f7f0a1617a4597f816251fea8a3bf28d4d",
+      "gltf": true,
+      "nodes": 12,
+      "skins": 2,
+      "instances": 6,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world4": {
+      "status": "complete",
+      "sha256": "88b70b98e013565129a34f6f8a5ea7afae2e7a394a79f49b91f38dfbd12d0bc6",
+      "gltf": true,
+      "nodes": 13,
+      "skins": 2,
+      "instances": 7,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world5": {
+      "status": "complete",
+      "sha256": "983f731b41ad899451133dafe0b9f239d74747875fbc497b3f7bdb6449df2eaf",
+      "gltf": true,
+      "nodes": 14,
+      "skins": 2,
+      "instances": 8,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "partial": {
+      "status": "partial",
+      "sha256": "3704bac81ee80c6e5d23ac18222dbaeb61540d4038bba972d9a85c4e9e37d5ab",
+      "gltf": false,
+      "nodes": 12,
+      "skins": 2,
+      "instances": 4,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "repaired": {
+      "status": "substituted",
+      "sha256": "4c6a256a8111eaacd844d9297de6feb9c8d21570d6d6c737addbfdddbb60c4ce",
+      "gltf": false,
+      "nodes": 20,
+      "skins": 4,
+      "instances": 6,
+      "meshes": 5,
+      "materials": 5,
+      "textures": 5,
+      "clips": 6
+    }
+  },
+  "package": {
+    "tarSha256": "fa4c3f3db0ea3339e986f5dc57c7876a5a4f59aedd6fc0497f2886f55c993e14",
+    "checksumsVerified": 60,
+    "equalBuilds": 2
+  },
+  "tests": {
+    "final-nodes": [
+      "ℹ tests 56",
+      "ℹ suites 0",
+      "ℹ pass 56",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 29403.109598"
+    ],
+    "final-pkg": [
+      "ℹ tests 8",
+      "ℹ suites 0",
+      "ℹ pass 8",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 8193.842385"
+    ],
+    "unrealPythonOnly": 13,
+    "stress": [
+      "mapped3 9 8 053eedafcdc295516a25d37e2c7cb32ad5e3a5f28740864846eabd08184186d3",
+      "export partial 119242180 6f2b05dce7c788ca78e8376d28c37de1c588c922327fcac7c6aed3bd08cdb145 862424",
+      "PASS partial 100000 25006 24998 [ 24998, 24998 ]"
+    ]
+  },
+  "browser": {
+    "engine": "PASS • Chromium 158.0.8127.0 WebGL2 via SwiftShader",
+    "cases": [
+      {
+        "name": "World1/Terrain.map",
+        "filename": "World1/Terrain.map",
+        "status": "✓ Pronto",
+        "stats": "4 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "10",
+        "log": [
+          "Cena validada",
+          "Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente.",
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas."
+        ]
+      },
+      {
+        "name": "World2/Terrain.map",
+        "filename": "World2/Terrain.map",
+        "status": "✓ Pronto",
+        "stats": "5 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "11",
+        "log": [
+          "Cena validada",
+          "Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente.",
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas."
+        ]
+      },
+      {
+        "name": "World2/Terrain2.map",
+        "filename": "World2/Terrain2.map",
+        "status": "✓ Pronto",
+        "stats": "6 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "15",
+        "log": [
+          "Cena validada",
+          "Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente.",
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas."
+        ]
+      },
+      {
+        "package": "Aether-Unreal.zip",
+        "bytes": 3924512
+      },
+      {
+        "name": "World3/Terrain.map",
+        "filename": "World3/Terrain.map",
+        "status": "✓ Pronto",
+        "stats": "6 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "12",
+        "log": [
+          "Cena validada",
+          "Texturas resolvidas na pasta Item do mesmo projeto • tecido.OZT",
+          "Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente."
+        ]
+      },
+      {
+        "name": "World4/Terrain.map",
+        "filename": "World4/Terrain.map",
+        "status": "✓ Pronto",
+        "stats": "7 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "13",
+        "log": [
+          "Cena validada",
+          "Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente.",
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas."
+        ]
+      },
+      {
+        "name": "World5/Terrain.map",
+        "filename": "World5/Terrain.map",
+        "status": "Prévia parcial",
+        "stats": "3 instâncias  ·  2 malhas  ·  2 materiais",
+        "count": "14",
+        "log": [
+          "Cena incompleta",
+          "Prévia parcial • 1 pendência(s). Modelos indisponíveis ficam sem malha. Texturas ausentes aparecem em magenta.",
+          "Falta Data/Object5/Object31.bmd • tipo 30 • 5 ocorrência(s)"
+        ]
+      },
+      {
+        "name": "World11/Terrain.map",
+        "filename": "World11/Terrain.map",
+        "status": "Prévia parcial",
+        "stats": "4 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "7",
+        "log": [
+          "Cena incompleta",
+          "Prévia parcial • 1 pendência(s). Modelos indisponíveis ficam sem malha. Texturas ausentes aparecem em magenta.",
+          "Data/World11/Terrain.obj • Transformação inválida no objeto 0 • obj_00001 • y"
+        ]
+      },
+      {
+        "name": "World34/EncTerrain34.map",
+        "filename": "World34/EncTerrain34.map",
+        "status": "✓ Pronto",
+        "stats": "9 instâncias  ·  3 malhas  ·  3 materiais",
+        "count": "15",
+        "log": [
+          "Cena validada",
+          "EncTerrain • par aberto Data/World34/EncTerrain34.awc.map e Data/World34/EncTerrain34.awc.obj",
+          "Modelo aberto associado • Data/Object34/Object01.awc.bmd • 2 ocorrência(s)"
+        ]
+      },
+      {
+        "name": "Item/AsasDeGeada.bmd",
+        "filename": "Item/AsasDeGeada.bmd",
+        "status": "✓ Pronto",
+        "stats": "1 instâncias  ·  1 malhas  ·  2 materiais",
+        "count": "7",
+        "log": [
+          "Cena validada",
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.",
+          "Transparência inferida pelos pixels. Verifique o material no destino."
+        ]
+      },
+      {
+        "name": "Item/Incompativel.bmd",
+        "filename": "Item/AsasDeGeada.bmd",
+        "status": "Falha",
+        "stats": "1 instâncias  ·  1 malhas  ·  2 materiais",
+        "count": "7",
+        "log": [
+          "Item/Incompativel.bmd • BMD 12 • forneça a versão aberta de mesmo nome com final .awc.bmd (v10) ou substitua por GLB.",
+          "Cena em exibição • Item/AsasDeGeada.bmd"
+        ]
+      }
+    ]
+  },
+  "blender": [
+    "AWC_CHECK 4.3.2 120 3 ['Brisa_Pennant', 'Flutuação_AWC_prism__58', 'Ondulação_AWC_reed_18__97', 'Pulsar_nodetree_Âmbar']",
+    "AWC_FLAG delta_12_m 0.9151757300063627 delta_48_m 0.0",
+    "AWC-BLENDER item meshes 1 rigs 1 actions across rigs 2",
+    "AWC-BLENDER wings meshes 1 rigs 1 actions across rigs 3",
+    "AWC-BLENDER map meshes 4 rigs 2 actions across rigs 4",
+    "AWC-BLENDER world2 meshes 5 rigs 2 actions across rigs 4",
+    "AWC-BLENDER world3 meshes 6 rigs 2 actions across rigs 4",
+    "AWC-BLENDER world4 meshes 7 rigs 2 actions across rigs 4",
+    "AWC-BLENDER world5 meshes 8 rigs 2 actions across rigs 4",
+    "AWC-BLENDER partial meshes 4 rigs 2 actions across rigs 4",
+    "AWC-BLENDER repaired meshes 6 rigs 4 actions across rigs 8",
+    "PASS glb 9 meshes 4 actions",
+    "PASS gltf 9 meshes 4 actions"
+  ]
+}

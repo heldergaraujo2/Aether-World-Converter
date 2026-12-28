@@ -1,5 +1,9 @@
 # Estado do Aether World Converter
 
+## AWC 1.3.0 · 28/12/2026
+
+O operador validou o ciclo de importação e reabertura da 1.2.1 no Unreal 5.9. A nova candidata admite recursos abertos associados em lote, isola transformações inválidas, revisa a leitura de altura, o piso, a transparência e os esqueletos. A leitura dos originais protegidos continua dependente de suporte oficial. Ver [checkpoint](CHECKPOINTS/2026-12-28-AWC-1.3.md) e [resultados](EVIDENCIAS/mcp-1.3.0.json). Repetir no Windows com outro AWCLab e registrar PIE à parte.
+
 ## AWC 02 · 28/12/2026
 
 A correção 1.2.1 trata vínculos ambíguos de atores e colisões de rótulo. Ver [relatório recebido e evidências](CHECKPOINTS/2026-12-28-AWC-02.md). O próximo passo é o ensaio `--unreal-full` da [missão local](../MISSAO_AGENTE_MCP.md) em AWCLab novo. Aguardar a matriz e eventuais recibos de falha antes de afirmar que os mapas e itens estão validados na Unreal. Manter a branch de desenvolvimento, as configurações existentes e a produção isolada.

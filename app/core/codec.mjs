@@ -129,11 +129,18 @@ async function decodePNG(a){
 function decodeTGA(a){
   const d=view(a),w=d.getUint16(12,true),h=d.getUint16(14,true),n=a[16]/8,start=18+a[0];
   pixelLimit(w,h);
-  need(!a[1]&&a[2]===2&&[3,4].includes(n)&&!(a[17]&192)&&start+w*h*n<=a.length,'TGA deve ser true-color 24/32 sem RLE');
+  const grey=a[2]===3||a[2]===11,rle=a[2]===10||a[2]===11;
+  need(!a[1]&&[2,3,10,11].includes(a[2])&&(grey?[1,2]:[3,4]).includes(n)&&!(a[17]&192),'Perfil TGA desconhecido');
   const data=new Uint8Array(w*h*4);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=start+(y*w+x)*n,j=((a[17]&32?y:h-y-1)*w+(a[17]&16?w-x-1:x))*4;
-    data[j]=a[i+2];data[j+1]=a[i+1];data[j+2]=a[i];data[j+3]=n===4?a[i+3]:255;
+  for(let at=start,k=0;k<w*h;){
+    need(at<a.length,'TGA truncado');
+    const packet=rle?a[at++]:0,count=(packet&127)+1,repeat=packet&128;
+    need(k+count<=w*h&&at+n*(repeat?1:count)<=a.length,'Pacote TGA truncado ou excessivo');
+    for(let z=0;z<count;z++,k++){
+      const i=at+(repeat?0:z*n),x=k%w,y=Math.floor(k/w),j=((a[17]&32?y:h-y-1)*w+(a[17]&16?w-x-1:x))*4;
+      data[j]=grey?a[i]:a[i+2];data[j+1]=grey?a[i]:a[i+1];data[j+2]=a[i];data[j+3]=n%2?255:a[i+n-1];
+    }
+    at+=n*(repeat?1:count);
   }
   return {w,h,data,channels:n,mime:'image/tga'};
 }

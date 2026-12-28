@@ -67,7 +67,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.2.1</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.3.0</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
 <input hidden type="file" id="extraFolder" webkitdirectory multiple>
 <button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Selecione Data ou escolha WorldN e depois ObjectN. A janela só mostra pastas.">Data / Pasta</button>
@@ -86,7 +86,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <h3 id="issueCount">Pendências</h3>
 <select id="fixType" aria-label="Modelo a substituir"></select>
 <button id="fixModel">Substituir modelo…</button>
-<small id="fixHint">Selecione um GLB próprio ou um BMD v10 com as texturas. Aplica a todas as ocorrências do tipo.</small>
+<small id="fixHint">Aplica a todas as ocorrências do tipo. Para associar em lote, coloque Nome.awc.bmd (v10) ou Nome.awc.glb junto ao modelo e recarregue Data.</small>
 <input id="fixFiles" hidden type="file" multiple>
 <button id="issues">Baixar relatório</button>
 <button id="partialGLB" hidden>Baixar GLB parcial…</button>
@@ -94,6 +94,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
 <div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
 <label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
+<label>Fundo preto em objetos<select id="matte" style="width:100%" title="Recarregue para aplicar. Preserva imagens com alfa."><option value="auto">Detectar bordas pretas</option><option value="keep">Manter original</option><option value="black">Remover preto (todos)</option></select></label>
 <label style="display:flex;margin:6px 0"><input id="water" type="checkbox"> Animar água (estimativa)</label><button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
 <div class="head"><h2>Hierarquia</h2><span id="count" class="mono"></span></div>
 <input id="filter" type="search" placeholder="Filtrar objetos" aria-label="Filtrar objetos">
@@ -8884,11 +8885,18 @@ async function decodePNG(a){
 function decodeTGA(a){
   const d=view(a),w=d.getUint16(12,true),h=d.getUint16(14,true),n=a[16]/8,start=18+a[0];
   pixelLimit(w,h);
-  need(!a[1]&&a[2]===2&&[3,4].includes(n)&&!(a[17]&192)&&start+w*h*n<=a.length,'TGA deve ser true-color 24/32 sem RLE');
+  const grey=a[2]===3||a[2]===11,rle=a[2]===10||a[2]===11;
+  need(!a[1]&&[2,3,10,11].includes(a[2])&&(grey?[1,2]:[3,4]).includes(n)&&!(a[17]&192),'Perfil TGA desconhecido');
   const data=new Uint8Array(w*h*4);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=start+(y*w+x)*n,j=((a[17]&32?y:h-y-1)*w+(a[17]&16?w-x-1:x))*4;
-    data[j]=a[i+2];data[j+1]=a[i+1];data[j+2]=a[i];data[j+3]=n===4?a[i+3]:255;
+  for(let at=start,k=0;k<w*h;){
+    need(at<a.length,'TGA truncado');
+    const packet=rle?a[at++]:0,count=(packet&127)+1,repeat=packet&128;
+    need(k+count<=w*h&&at+n*(repeat?1:count)<=a.length,'Pacote TGA truncado ou excessivo');
+    for(let z=0;z<count;z++,k++){
+      const i=at+(repeat?0:z*n),x=k%w,y=Math.floor(k/w),j=((a[17]&32?y:h-y-1)*w+(a[17]&16?w-x-1:x))*4;
+      data[j]=grey?a[i]:a[i+2];data[j+1]=grey?a[i]:a[i+1];data[j+2]=a[i];data[j+3]=n%2?255:a[i+n-1];
+    }
+    at+=n*(repeat?1:count);
   }
   return {w,h,data,channels:n,mime:'image/tga'};
 }
@@ -9187,8 +9195,8 @@ async function validate(scene,step=async()=>{}){
     });
   });
   const checked=new Set();
-  for(const n of g.nodes)if(n.skin!==undefined&&!checked.has(n.mesh+'/'+n.skin)){
-    checked.add(n.mesh+'/'+n.skin);
+  for(const n of g.nodes)if(n.skin!==undefined&&!checked.has(n.mesh+'/'+g.skins[n.skin].joints.length)){
+    checked.add(n.mesh+'/'+g.skins[n.skin].joints.length);
     for(const p of g.meshes[n.mesh].primitives){
       const a=data[p.attributes.JOINTS_0],w=data[p.attributes.WEIGHTS_0];
       need(a?.type==='VEC4'&&[5121,5123].includes(a.componentType)&&w?.type==='VEC4'&&w.componentType===5126&&!('WEIGHTS_1' in p.attributes),'Skin requer 4 pesos float e índices de ossos por vértice');
@@ -9249,6 +9257,83 @@ async function validate(scene,step=async()=>{}){
 
 
 
+// In this format rows in file order correspond to rows of the OBJ grid.
+// Index values in 8-bit files are heights, not palette references.
+function heightRaster(a){
+  const off=a[4]===66&&a[5]===77?4:0,v=view(a);
+  need(a.length>=off+54&&a[off]===66&&a[off+1]===77,'OZB sem cabeçalho BMP');
+  const d=v.getUint32(off+14,true),w=v.getInt32(off+18,true),h=v.getInt32(off+22,true);
+  const bits=v.getUint16(off+28,true),start=off+v.getUint32(off+10,true);
+  need(d>=40&&start>=off+14+d&&w===256&&Math.abs(h)===256&&v.getUint16(off+26,true)===1&&
+    [8,16,24,32].includes(bits)&&v.getUint32(off+30,true)===0,'OZB requer BMP RGB 256×256 de 8, 16, 24 ou 32 bits sem compressão');
+  const n=bits/8,values=new Uint8Array(65536);
+  if(start+n*65536>a.length){
+    // The compact uniform variant has a full RGB size in its header, yet
+    // stores a single repeated value. Never extrapolate nonuniform samples.
+    need(off===4&&a[0]===66&&a[1]===77&&a.length===66620&&d===40&&start===58&&
+      h===256&&bits===24&&v.getUint32(off+2,true)===196664&&a.subarray(start).every(c=>c===a[start]),'OZB truncado');
+    return {values:values.fill(a[start]),encoding:'constant-rgb24',bits};
+  }
+  if(bits===8)return {values:a.slice(start,start+65536),encoding:'index8',bits};
+  for(let i=0,p=start;i<65536;i++,p+=n){
+    const x=n===2?v.getUint16(p,true):0;
+    const r=n===2?((x>>10)&31)*255/31:a[p+2],g=n===2?((x>>5)&31)*255/31:a[p+1],b=n===2?(x&31)*255/31:a[p];
+    values[i]=Math.round((77*r+150*g+29*b)/256);
+  }
+  return {values,encoding:bits===16?'rgb555-luma':'rgb-luma',bits};
+}
+
+// Optional open companions are confined to the exact input directory.
+// A protected input is never parsed as an open body or passed to executable code.
+const version12=a=>a?.[0]===66&&a[1]===77&&a[2]===68&&a[3]===12;
+async function modelSource(ctx,src,candidates){
+  if(src&&!version12(src.bytes))return src;
+  const paths=src?[src.name]:candidates;
+  const open=await ctx.lookup(paths.map(p=>p.slice(0,-4)+'.awc.bmd'),true);
+  if(!open){
+    const glb=await ctx.lookup(paths.map(p=>p.slice(0,-4)+'.awc.glb'),true);
+    if(!glb)return src;
+    return {...glb,glb:true,original:src?.name??paths[0],version:src?12:null};
+  }
+  return {...open,original:src?.name??paths[0],version:src?12:null};
+}
+async function layerSource(ctx,name,bytes){
+  if(!/^EncTerrain\d*$/i.test(ctx.stem))return {name,bytes};
+  const stem=name.slice(0,-4)+'.awc';
+  const map=await ctx.lookup([stem+'.map'],true),table=await ctx.lookup([stem+'.obj'],true);
+  if(!map&&!table)return {name,bytes};
+  need(map&&table,'Forneça o par aberto completo '+stem+'.map e .obj. Nenhum outro mapa foi carregado.');
+  return {...map,table};
+}
+
+// Reconstruct coverage only for likely black-backed effect cards. An explicit
+// per-image rule can also opt in or preserve any dark, opaque material.
+function textureCoverage(img,rule='auto'){
+  const {data,w,h,minAlpha}=img;
+  if(rule==='keep'||minAlpha!==255)return false;
+  const l=i=>Math.max(data[i],data[i+1],data[i+2]);
+  if(rule==='auto'){
+    if(Math.min(w,h)<8)return false;
+    let border=0,black=0,bright=0;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+      const c=l(i);
+      if(c<=12){black++;if(!x||!y||x===w-1||y===h-1)border++;}
+      if(c>=90)bright++;
+    }
+    if(border<.94*(2*w+2*h-4)||black<.48*w*h||bright<.01*w*h)return false;
+  }
+  for(let i=0;i<data.length;i+=4)data[i+3]=Math.min(255,Math.max(0,(l(i)-12)*8));
+  img.minAlpha=0;
+  return true;
+}
+
+function issueLabel(m){
+  if(m.kind==='placement'||m.kind==='rigBudget')return m.path+' • '+m.reason;
+  return (m.reason?'Incompatível ':'Falta ')+m.path+(m.count?' • tipo '+m.type+' • '+m.count+' ocorrência(s)':'')+(m.reason?' • '+m.reason:'');
+}
+const partialLabel=n=>'Prévia parcial • '+n+' pendência(s). Modelos indisponíveis ficam sem malha. Texturas ausentes aparecem em magenta.';
+
+
 // Little-endian, fixed-record v10. Storage unit is one centimetre in this profile.
 const mul=(a,b)=>[
   a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],
@@ -9283,6 +9368,7 @@ function parseBmd(bytes){
   const r=new Reader(bytes);
   need(r.u8()===66&&r.u8()===77&&r.u8()===68,'Assinatura BMD ausente');
   const version=r.u8();
+  need(version!==12,'BMD 12 • forneça a versão aberta de mesmo nome com final .awc.bmd (v10) ou substitua por GLB.');
   need(version===10,'BMD '+version+' fora do perfil. Use um modelo v10 aberto ou exporte o item para GLB em uma ferramenta compatível.');
   r.name(); // Never propagate a path from the author's machine.
   const nm=r.count(512),nb=r.count(512),na=r.count(512),parts=[],actions=[],bones=[];
@@ -9370,7 +9456,8 @@ async function bmdMaterial(ctx,folder,file){
   const base=cleanPath(file.replaceAll('\\','/').split('/').at(-1));
   need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(base),'Referência de textura inválida • '+base);
   const stem=base.replace(/\.[^.]+$/,'');
-  const options=/\.tga$/i.test(base)?[stem+'.ozt',base,stem+'.png']:/\.jpe?g$/i.test(base)?[stem+'.ozj',base,stem+'.png']:[base];
+  const preferred=/\.tga$/i.test(base)?[stem+'.ozt',base,stem+'.png']:/\.jpe?g$/i.test(base)?[stem+'.ozj',base,stem+'.png']:[base];
+  const options=[...new Set([...preferred,...['.png','.ozt','.tga','.ozj','.jpg','.jpeg'].map(ext=>stem+ext)])];
   const key='missing:'+folder+base.toLowerCase();
   if(materials.has(key))return materials.get(key);
   // Only map objects can fall back to Item inside the very same selected Data.
@@ -9394,7 +9481,10 @@ async function bmdMaterial(ctx,folder,file){
     materials.set(key,mat);
     return mat;
   }
-  const tga=img.mime==='image/tga';
+  const rule=ctx.textureAlpha?.get(tex.name.split('/').at(-1).toLowerCase())??ctx.matte;
+  const keyed=textureCoverage(img,rule);
+  if(keyed)ctx.warnings.push('Fundo preto convertido em transparência • '+tex.name+' • '+(rule==='black'?'perfil':'estimativa'));
+  const tga=img.mime==='image/tga'||keyed;
   const index=b.image(stem,tga?await encodePNG(img.w,img.h,img.data):img.bytes,tga?'image/png':img.mime);
   let mode='OPAQUE';
   if(img.minAlpha<255){
@@ -9402,8 +9492,25 @@ async function bmdMaterial(ctx,folder,file){
     for(let i=3;i<img.data.length;i+=4)if(img.data[i]>8&&img.data[i]<247){mode='BLEND';break;}
   }
   const material=b.g.materials.push({name:stem,alphaMode:mode,...(mode==='MASK'?{alphaCutoff:.5}:{}),doubleSided:mode!=='OPAQUE',
-    pbrMetallicRoughness:{baseColorTexture:{index},metallicFactor:0,roughnessFactor:.85},extras:{source:base}})-1;
+    pbrMetallicRoughness:{baseColorTexture:{index},metallicFactor:0,roughnessFactor:.85},extras:{source:base,...(keyed?{blackKey:rule==='black'?'profile':'estimated'}:{})}})-1;
   materials.set(tex.name,material);return material;
+}
+
+// Keep all deforming joints and their complete parent chains. Compact only
+// map instances under pressure. Individual items retain every attachment.
+function pruneRig(model){
+  const used=new Set(),{bones,parts}=model;
+  for(const part of parts)for(const v of part.positions){
+    for(let i=v.joint;i>=0&&!used.has(i);i=bones[i].parent)used.add(i);
+  }
+  if(!used.size||used.size===bones.length)return 0;
+  const ids=[...used].sort((a,b)=>a-b),remap=new Map(ids.map((old,i)=>[old,i]));
+  for(const part of parts)for(const v of part.positions)if(v.joint>=0)v.joint=remap.get(v.joint);
+  model.bones=ids.map(i=>({...bones[i],parent:remap.get(bones[i].parent)??-1}));
+  model.jointLocal=ids.map(i=>model.jointLocal[i]);
+  model.originalBind=model.bind;
+  model.bind=ids.map(i=>model.bind[i]);
+  return bones.length-ids.length;
 }
 
 // Classify only failures before the scene builder has been modified.
@@ -9421,6 +9528,7 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
       need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(leaf),'Referência de textura inválida • '+leaf);
     }
   }catch(e){throw new ModelInputError(e.message);}
+  const pruned=ctx.compact&&!keepSkeleton&&parsed.bones.length?pruneRig(parsed):0;
   const {parts,bones,actions,bind,jointLocal}=parsed;
   const animated=actions.some(a=>a.frames>1)||actions.length>1;
   const rigidRoot=parts.some(p=>p.positions.some(v=>v.joint<0));
@@ -9440,7 +9548,7 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
       const v=part.positions[vi],n=part.normals[ni],joint=bind[v.joint],pos=meters(v.p);
       geo.p.push(...(joint?plus(joint.t,turn(joint.r,pos)):pos));
       if(n){
-        const bone=bind[n.joint],dir=bone?turn(bone.r,xyz(n.p)):xyz(n.p);
+        const bone=(parsed.originalBind??bind)[n.joint],dir=bone?turn(bone.r,xyz(n.p)):xyz(n.p);
         const mag=Math.hypot(...dir);geo.n.push(...(mag>1e-9?dir.map(c=>c/mag):[0,1,0]));
       }
       if(part.uv.length)geo.uv.push(...part.uv[ti]);
@@ -9473,8 +9581,20 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
   }
   const summary={model:label,mesh,sections:parts.length,bones:bones.length,rigged,actions:actions.map(a=>a.frames),animated};
   if(actions.some(a=>a.motion))summary.lockedTranslations=actions.map(a=>a.motion);
+  if(pruned)summary.prunedJoints=pruned;
   ctx.models.push(summary);
-  return {label,mesh,summary,instantiate(id,trs,extra={}){
+  let restMesh;
+  function rest(id,trs,extra){
+    if(restMesh===undefined){
+      const flat=primitives.map(p=>{
+        const {JOINTS_0,WEIGHTS_0,...attributes}=p.attributes;
+        return {...p,attributes};
+      });
+      restMesh=b.g.meshes.push({name:label+'_rest',primitives:flat,extras:{restOf:mesh}})-1;
+    }
+    return b.node(id,{name:label+'_'+id,mesh:restMesh,...trs},null,{...extra,bmd:label,restPose:true});
+  }
+  return {label,mesh,summary,rest,instantiate(id,trs,extra={}){
     const meta={...extra,bmd:label};
     if(!rigged)return b.node(id,{name:label+'_'+id,mesh,...trs},null,meta);
     need(b.g.nodes.length+bones.length+2<=MAX_NODES,'Mapa excede o orçamento de nós com os esqueletos');
@@ -9508,6 +9628,14 @@ async function worldProfile(ctx,folder){
   if(file){
     need(file.bytes.length<=65536,'Perfil de terreno acima de 64 KiB');
     doc=JSON.parse(txt(file.bytes));need(doc?.format==='awc-world/1','Perfil de terreno desconhecido');
+  }
+  const alpha=doc.textureAlpha??{};
+  need(alpha&&typeof alpha==='object'&&!Array.isArray(alpha)&&Object.keys(alpha).length<=512,'Regras de transparência inválidas');
+  ctx.textureAlpha=new Map();
+  for(const [name,value] of Object.entries(alpha)){
+    const key=name.toLowerCase();
+    need(!ctx.textureAlpha.has(key)&&['auto','keep','black'].includes(value),'Regra de transparência inválida • '+name);
+    ctx.textureAlpha.set(key,value);
   }
   const zones=doc.zones??[],effects=doc.effects??[];
   need(Array.isArray(zones)&&zones.length<=64&&Array.isArray(effects)&&effects.length<=8,'Perfil de terreno fora dos limites');
@@ -9650,7 +9778,8 @@ function tileName(i){
   if(i>=14&&i<=29)return 'TileExtra'+pad(i-13);
   throw Error('ID de piso não mapeado • '+i);
 }
-function entries(bytes,mapByte){
+const placementId=i=>'obj_'+String(i+1).padStart(5,'0');
+function entries(bytes,mapByte,partial=false){
   const d=view(bytes),version=bytes[0];
   const offset=bytes.length%30===3?3:4;
   need(bytes.length>=offset&&version===0&&bytes.length===offset+30*d.getUint16(offset-2,true),'Tabela de objetos incompatível com o mapa');
@@ -9660,7 +9789,16 @@ function entries(bytes,mapByte){
     const type=d.getUint16(p,true);
     const values=Array.from({length:7},(_,k)=>d.getFloat32(p+2+k*4,true));
     const scale=values[6];
-    need(values.every(Number.isFinite)&&Math.abs(scale)>1e-6&&Math.abs(scale)<1000&&type<10000,'Transformação inválida no objeto '+list.length);
+    const fields=['x','y','z','rx','ry','rz','scale'].filter((_,k)=>!Number.isFinite(values[k])||
+      (k===6?(Math.abs(scale)<=1e-6||Math.abs(scale)>=1000):Math.abs(values[k])>1e9));
+    if(type>=10000)fields.push('type');
+    if(fields.length){
+      const index=list.length,id=placementId(index);
+      const reason='Transformação inválida no objeto '+index+' • '+id+' • '+fields.join(', ');
+      need(partial,reason);
+      list.push({invalid:{id,index,type,fields,values:values.map(v=>Number.isFinite(v)?v:null),reason}});
+      continue;
+    }
     list.push({type,translation:meters(values.slice(0,3)),rotation:bmdRotation(values.slice(3,6),true),scale:[scale,scale,scale]});
   }
   return list;
@@ -9671,20 +9809,46 @@ function openLayers(a){
   // Compact profile: version only. The optional second byte identifies the world.
   return {world:start===2?a[1]:null,base:a.subarray(start,start+65536),over:a.subarray(start+65536,start+131072),blend:a.subarray(start+131072)};
 }
-function heights(a){
-  const off=a[4]===66&&a[5]===77?4:0,v=view(a);
-  need(a.length>off+54&&a[off]===66&&a[off+1]===77&&v.getInt32(off+18,true)===256&&Math.abs(v.getInt32(off+22,true))===256&&v.getUint16(off+28,true)===8&&v.getUint32(off+30,true)===0,'OZB requer BMP 256×256 de 8 bits');
-  const s=off+v.getUint32(off+10,true);
-  need(s>=off+54&&s+65536<=a.length,'OZB truncado');
-  return a.slice(s,s+65536);
+function heights(a){return heightRaster(a).values;}
+
+// Interpolate light samples in the same coordinate frame as the height grid.
+// Clamp the last edge instead of wrapping it to the opposite side of the map.
+function lightAxis(size,res){
+  const base=new Uint32Array(res),next=new Uint32Array(res),frac=new Float32Array(res);
+  for(let i=0;i<res;i++){
+    const p=Math.min(size-1,(i+.5)*size/res);
+    base[i]=Math.floor(p);next[i]=Math.min(size-1,base[i]+1);frac[i]=p-base[i];
+  }
+  return {base,next,frac};
+}
+// One output texel covers 4, 8 or 16 original samples along each axis.
+// Average the footprint once per repeated tile. Keep originals for water UVs.
+function floorFilter(img,quality){
+  const n=64/quality;
+  if(img.w%n||img.h%n)return {...img,step:n};
+  const w=img.w/n,h=img.h/n,data=new Uint8Array(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let r=0,g=0,b=0;
+    for(let j=0;j<n;j++){
+      let p=4*((y*n+j)*img.w+x*n);
+      for(let k=0;k<n;k++,p+=4){r+=img.data[p];g+=img.data[p+1];b+=img.data[p+2];}
+    }
+    const p=4*(y*w+x);
+    data[p]=Math.round(r/(n*n));data[p+1]=Math.round(g/(n*n));data[p+2]=Math.round(b/(n*n));data[p+3]=255;
+  }
+  return {w,h,data,step:1};
 }
 function sample(img,x,y){
+  if(img.step>1){x=Math.floor((x+.5)*img.step);y=Math.floor((y+.5)*img.step);}
   return 4*((y%img.h)*img.w+(x%img.w));
 }
 async function terrain(ctx,folder,map){
   const {b,lookup,step,quality}=ctx;
   const profile=await worldProfile(ctx,folder);
-  const elev=heights((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
+  const raster=heightRaster((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
+  const elev=raster.values;
+  if(raster.encoding==='constant-rgb24')ctx.warnings.push('OZB uniforme abreviado • altura constante '+elev[0]+'. Confira a elevação no destino.');
+  if(raster.bits!==8&&raster.encoding!=='constant-rgb24')ctx.warnings.push('Altura estimada pela luminância RGB • '+raster.bits+' bits.');
   const light=await lookup([folder+'TerrainLight.ozj',folder+'TerrainLight.jpg',folder+'TerrainLight.png'],true);
   let lighting=null;
   if(light){
@@ -9720,22 +9884,25 @@ async function terrain(ctx,folder,map){
       tiles.set(k,{placeholder:true,w:1,h:1,data:Uint8Array.of(255,0,210,255)});
     }
   }
+  const floor=new Map([...tiles].map(([k,img])=>[k,floorFilter(img,quality)]));
   const res=quality*256,rgba=new Uint8Array(res*res*4);
+  const lx=lighting&&lightAxis(lighting.w,res),ly=lighting&&lightAxis(lighting.h,res);
   for(let row=0;row<res;row++){
+    const l0=lighting?ly.base[row]*lighting.w:0,l1=lighting?ly.next[row]*lighting.w:0,v=lighting?ly.frac[row]:0;
     if(row%(quality*32)===0)await step('Compondo o piso',10+Math.floor(30*row/res));
     const y=Math.floor(row/quality),fy=(row%quality+.5)/quality;
-    const sy=Math.floor((row+.5)*64/quality);
     for(let col=0;col<res;col++){
       const x=Math.floor(col/quality),fx=(col%quality+.5)/quality;
       const i=y*256+x,k=i+(x===255?0:1),down=y===255?0:256,alpha=map.blend;
-      const m=tiles.get(map.base[i]),n=tiles.get(map.over[i]);
+      const m=floor.get(map.base[i]),n=floor.get(map.over[i]);
       const f=n?((alpha[i]*(1-fx)+alpha[k]*fx)*(1-fy)+(alpha[i+down]*(1-fx)+alpha[k+down]*fx)*fy)/255:0;
-      const sx=Math.floor((col+.5)*64/quality);
-      const p=m?sample(m,sx,sy):0,q=n?sample(n,sx,sy):0,t=(row*res+col)*4;
-      const li=lighting?sample(lighting,Math.floor(col*lighting.w/res),Math.floor(row*lighting.h/res)):0;
+      const p=m?sample(m,col,row):0,q=n?sample(n,col,row):0,t=(row*res+col)*4;
+      const ld=lighting?.data,left=ld?lx.base[col]:0,right=ld?lx.next[col]:0,u=ld?lx.frac[col]:0;
       for(let c=0;c<3;c++){
-        const v=(m?m.data[p+c]*(1-f):0)+(n?n.data[q+c]*f:0);
-        rgba[t+c]=Math.round(v*(lighting?lighting.data[li+c]/255:1));
+        const color=(m?m.data[p+c]*(1-f):0)+(n?n.data[q+c]*f:0);
+        const lightValue=ld?((ld[4*(l0+left)+c]*(1-u)+ld[4*(l0+right)+c]*u)*(1-v)+
+          (ld[4*(l1+left)+c]*(1-u)+ld[4*(l1+right)+c]*u)*v)/255:1;
+        rgba[t+c]=Math.round(color*lightValue);
       }
       rgba[t+3]=255;
     }
@@ -9745,15 +9912,42 @@ async function terrain(ctx,folder,map){
   const geom=plane(256,256,256,256,(x,z)=>.015*elev[Math.min(255,256-z)*256+Math.min(x,255)]);
   for(let i=1;i<geom.uv.length;i+=2)geom.uv[i]=1-geom.uv[i];
   const meta={type:'mesh',grid:[256,256],layers:2,tiles:needed.size,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
+  if(raster.bits!==8)meta.heightEncoding=raster.encoding;
   surfaceMeshes(b,geom,material,meta,profile);
   await surfaceMotion(ctx,map,tiles,geom,meta,profile);
   return meta;
 }
 
-function issueLabel(m){
-  return (m.reason?'Incompatível ':'Falta ')+m.path+(m.count?' • tipo '+m.type+' • '+m.count+' ocorrência(s)':'')+(m.reason?' • '+m.reason:'');
+// Count one base node per valid placement. Each live skeleton consumes
+// its own transform and joints. Reserve an instance of each animated type
+// before distributing any remaining capacity in deterministic rounds.
+function rigPlan(ctx,definitions,counts,meta){
+  const animated=[...definitions].filter(([,model])=>model.summary.rigged);
+  const cost=type=>definitions.get(type).summary.bones+1;
+  const fixed=ctx.reserve+ctx.b.g.nodes.length+[...counts.values()].reduce((a,b)=>a+b,0);
+  const projected=animated.reduce((n,[type])=>n+counts.get(type)*cost(type),fixed);
+  need(fixed<=MAX_NODES,'Posições excedem o limite de nós da cena');
+  const saved=animated.reduce((n,[type,m])=>n+counts.get(type)*(m.summary.prunedJoints??0),0);
+  if(saved)ctx.warnings.push('Esqueletos otimizados • '+saved+' nós sem influência visual removidos.');
+  if(saved||projected>MAX_NODES)meta.rigBudget={limit:MAX_NODES,projected:projected+saved,pruned:saved,rest:0};
+  if(projected<=MAX_NODES)return;
+  need(ctx.partial,'Mapa excede o orçamento de nós com os esqueletos. Use o modo parcial para preservar todas as malhas em pose de repouso onde necessário.');
+  let room=MAX_NODES-fixed;
+  for(const [,model]of animated)model.remaining=0;
+  let changed=true;
+  while(changed){
+    changed=false;
+    for(const [type,model]of animated)if(model.remaining<counts.get(type)&&room>=cost(type)){
+      model.remaining++;room-=cost(type);changed=true;
+    }
+  }
+  for(const [type,model]of animated){
+    const rest=counts.get(type)-model.remaining;
+    if(!rest)continue;
+    meta.rigBudget.rest+=rest;
+    ctx.markMissing(model.label,'rigBudget',{type,count:rest,reason:rest+' ocorrência(s) em repouso por limite de nós. Malhas e posições preservadas.'});
+  }
 }
-const partialLabel=n=>'Prévia parcial • '+n+' pendência(s). Modelos indisponíveis ficam sem malha. Texturas ausentes aparecem em magenta.';
 
 // Exactly one selected input. No replacement of a rejected file by its neighbour.
 async function legacy(name,bytes,read){
@@ -9782,52 +9976,119 @@ async function legacy(name,bytes,read){
     missingResources.push({path,kind,...detail});
     warnings.push(issueLabel(missingResources.at(-1)));
   };
-  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing,warnings,stem:file.slice(0,-4),water:read.water===true};
+  const ctx={b,matte:read.matte??'auto',models,materials,step,quality,fps,lookup,partial,markMissing,warnings,stem:file.slice(0,-4),water:read.water===true};
+  const companions=new Map();
+  ctx.reserve=0;
+  const companionGLB=asset=>loadGLTF(asset.name,asset.bytes,async()=>{throw Error('O GLB associado deve ser autocontido.');});
   const meta={entry:file,format:'bmd10',models,fpsAssumed:fps};
   if(/\.bmd$/i.test(file)){
-    const model=await prepareModel(ctx,name,bytes,true);
+    const asset=await modelSource(ctx,{name,bytes});
+    if(asset.glb){
+      const scene=await companionGLB(asset),info=await validate(scene,step);
+      need(info.instances&&!info.source?.incomplete&&info.source?.format!=='world0','O GLB associado deve conter um modelo completo.');
+      const resource=asset.name.split('/').at(-1);
+      scene.g.extras={...scene.g.extras,awcImport:{format:'glb',entry:file,replacements:[{resource,entry:file,version:12,count:1}]},
+        warnings:['BMD 12 • recurso aberto '+resource,...info.warnings]};
+      return scene;
+    }
+    const model=await prepareModel(ctx,name,asset.bytes,true);
+    if(asset.original){
+      meta.replacements=[{resource:asset.name.split('/').at(-1),entry:file,version:12,count:1}];
+      warnings.push('BMD 12 • recurso aberto '+asset.name);
+    }
     model.instantiate('item',{});
     if(!model.summary.animated)warnings.push('Somente pose de repouso. Não há movimento embutido neste arquivo.');
     if(!model.summary.bones)warnings.push('Sem esqueleto próprio. Animações externas do personagem não foram fornecidas.');
   }else{
-    const layers=openLayers(bytes);
+    const input=await layerSource(ctx,name,bytes);
+    let layers;
+    try{layers=openLayers(input.bytes);}
+    catch(e){
+      if(!/^EncTerrain\d*$/i.test(ctx.stem))throw e;
+      throw Error(e.message+' Forneça o par aberto autorizado '+ctx.stem+'.awc.map e '+ctx.stem+'.awc.obj na pasta World e selecione Data.');
+    }
+    if(input.table){
+      meta.replacements=[{entry:file,resource:input.name.split('/').at(-1),table:input.table.name.split('/').at(-1)}];
+      warnings.push('EncTerrain • par aberto '+input.name+' e '+input.table.name);
+    }
     const match=/^((?:.*\/)?)(World\s*(\d+))\/$/i.exec(folder);
     if(!match)throw new MapFolderRequest('Data',layers.world===null?null:layers.world+1);
     need(Number.isSafeInteger(Number(match[3]))&&Number(match[3])>0,'O índice da pasta World deve ser positivo.');
     const number=Number(match[3]),siblings=match[1]+'Object'+number+'/';
     if(layers.world!==null)need(layers.world===number-1,'O MAP indica World'+(layers.world+1)+', mas a pasta é World'+number);
     const objectName=folder+file.slice(0,-4)+'.obj';
-    const table=await lookup([objectName]);
-    const placements=entries(table.bytes,number-1);
+    const table=input.table??await lookup([objectName]);
+    const placements=entries(table.bytes,number-1,partial);
+    const valid=placements.filter(p=>!p.invalid);
+    if(valid.length!==placements.length){
+      meta.invalidPlacements=placements.filter(p=>p.invalid).map(p=>p.invalid);
+      meta.unresolvedPlacements=meta.invalidPlacements.length;
+      for(const {id,index,type,fields,reason}of meta.invalidPlacements)
+        markMissing(table.name,'placement',{id,index,type,fields,reason,count:1});
+    }
     meta.headers={map:layers.world===null?1:2,obj:table.bytes.length%30};
     meta.table=table.name.split('/').at(-1);
-    const types=[...new Set(placements.map(p=>p.type))].sort((a,b)=>a-b);
-    if(types.length&&![...index.keys()].some(k=>k.startsWith(siblings.toLowerCase())&&k.endsWith('.bmd'))){
+    const types=[...new Set(valid.map(p=>p.type))].sort((a,b)=>a-b);
+    if(types.length&&![...index.keys()].some(k=>k.startsWith(siblings.toLowerCase())&&(k.endsWith('.bmd')||k.endsWith('.awc.glb')))){
       throw new MapFolderRequest('Object'+number,number,match[1]);
     }
     ctx.shared=match[1]+'Item/';
     ctx.sharedUsed=new Set();
     const definitions=new Map(),counts=new Map();
-    for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
+    for(const {type}of valid)counts.set(type,(counts.get(type)??0)+1);
     const unresolved=(type,path,info={})=>{
       markMissing(path,'model',{type,count:counts.get(type),...info});
       meta.unresolvedPlacements=(meta.unresolvedPlacements??0)+counts.get(type);
     };
     for(const type of types){
-      const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
-      if(found)definitions.set(type,found);
+      const candidates=objectFiles(number,type).map(n=>siblings+n);
+      const found=await modelSource(ctx,await lookup(candidates,true),candidates);
+      if(found?.glb){
+        await step('Verificando GLB associado • '+type,7);
+        try{
+          const asset=await companionGLB(found),info=await checkSubstitute(asset);
+          companions.set(type,{asset,found,info});
+        }catch(e){
+          if(!partial)throw Error(found.name+' • '+e.message);
+          unresolved(type,found.name,{code:'invalid',reason:e.message});
+        }
+      }else if(found)definitions.set(type,found);
       else unresolved(type,siblings+objectFiles(number,type)[0],{code:'missing',alternatives:objectFiles(number,type)});
     }
     need(partial||!meta.unresolvedPlacements,warnings.slice(0,20).join('\n'));
     await step('Lendo a altura e as camadas',8);
     meta.format='world0';meta.world=number;meta.placements=placements.length;
     meta.terrain=await terrain(ctx,folder,layers);
+    // Reserve the actual terrain (including zones and water) before
+    // admitting a complete GLB hierarchy for all occurrences of a type.
+    for(const [type,{asset,found}]of companions){
+      const nodes=asset.g.nodes.length*counts.get(type);
+      if(b.g.nodes.length+valid.length+ctx.reserve+nodes>MAX_NODES){
+        const reason='GLB associado excede o limite de nós.';
+        need(partial,found.name+' • '+reason);
+        companions.delete(type);
+        unresolved(type,found.name,{code:'budget',reason});
+      }else{
+        ctx.reserve+=nodes;
+        unresolved(type,found.original,{version:found.version,code:found.version?'unsupported':'missing'});
+      }
+    }
+    let estimate=b.g.nodes.length+valid.length+ctx.reserve;
+    for(const [type,{bytes}]of definitions)if(bytes.length>=42&&bytes[3]===10){
+      const joints=view(bytes).getUint16(38,true);
+      if(joints<=512)estimate+=(joints+2)*counts.get(type);
+    }
+    ctx.compact=estimate>MAX_NODES;
     let progress=0;
     for(const [type,entry]of definitions){
       if(progress%4===0)await step('Modelo '+(progress+1)+' / '+types.length,42+Math.floor(40*progress/types.length));
       progress++;
       try{
-        const model=await prepareModel(ctx,entry.name,entry.bytes);
+        const model=await prepareModel(ctx,entry.original??entry.name,entry.bytes);
+        if(entry.original){
+          (meta.replacements??=[]).push({type,entry:entry.original,version:entry.version,resource:entry.name,count:counts.get(type)});
+          warnings.push('Modelo aberto associado • '+entry.name+' • '+counts.get(type)+' ocorrência(s)');
+        }
         model.summary.type=type;definitions.set(type,model);
       }catch(e){
         if(!partial||!(e instanceof ModelInputError))throw Error(entry.name+' • '+e.message);
@@ -9835,14 +10096,23 @@ async function legacy(name,bytes,read){
         const version=bytes.length>=4&&bytes[0]===66&&bytes[1]===77&&bytes[2]===68?bytes[3]:null;
         const code=version!==null&&version!==10?'unsupported':'invalid';
         definitions.delete(type);
-        unresolved(type,entry.name,{code,version,reason:e.message});
+        unresolved(type,entry.name,{code,version,reason:e.message,...(version===12?{
+          openCompanions:['.awc.bmd','.awc.glb'].map(suffix=>entry.name.slice(0,-4)+suffix)}:{})});
       }
     }
+    rigPlan(ctx,definitions,counts,meta);
     for(const [i,p] of placements.entries()){
+      if(p.invalid)continue;
       const {type,...trs}=p;
       if(i%256===0)await step('Instâncias '+(i+1)+' / '+placements.length,83);
-      const id='obj_'+String(i+1).padStart(5,'0'),model=definitions.get(type);
-      if(model)model.instantiate(id,trs,{objectType:type});
+      const id=placementId(i),model=definitions.get(type);
+      if(model){
+        if(model.remaining===0)model.rest(id,trs,{objectType:type});
+        else{
+          model.instantiate(id,trs,{objectType:type});
+          if(model.remaining!==undefined)model.remaining--;
+        }
+      }
       else b.node(id,{name:'Pendente '+type+' '+id,...trs},null,{objectType:type,missingModel:true});
     }
     for(const issue of missingResources)if(issue.kind==='texture'){
@@ -9864,29 +10134,42 @@ async function legacy(name,bytes,read){
   if(models.some(m=>m.lockedTranslations))warnings.push('Translação bloqueada preservada no manifesto, sem aplicação de root motion.');
   warnings.push('Transparência inferida pelos pixels. Verifique o material no destino.');
   b.g.extras={awcImport:meta,warnings};
-  return b.finish();
+  for(const [type,{asset,found,info}]of companions)
+    await replaceModel(b,type,asset,found.name.split('/').at(-1),step,{info});
+  const result=b.finish();
+  if(companions.size)await validate(result,step);
+  return result;
 }
 
 
 
-// Append shared glTF data once. The replacement's hierarchy, skins and animation
-// targets are private to each anchor, so different placements can keep their TRS.
-async function replaceModel(scene,type,asset,name,step){
-  const before=scene.g.extras?.awcImport;
-  const issue=before?.missing?.find(x=>x.kind==='model'&&x.type===type);
-  need(issue&&Number.isSafeInteger(type),'O tipo escolhido não tem modelo pendente • '+type);
+async function checkSubstitute(asset,step){
   const info=await validate(asset,step);
   need(info.instances>0&&!info.source?.incomplete&&info.source?.format!=='world0','Escolha um modelo completo, não um mapa ou prévia parcial.');
   const src=asset.g;
   const supported=['KHR_lights_punctual','KHR_materials_unlit','KHR_materials_emissive_strength','KHR_texture_transform','KHR_animation_pointer'];
   need([...(src.extensionsRequired??[]),...(src.extensionsUsed??[])].every(e=>supported.includes(e)),'Extensão não suportada no substituto');
   need(!src.nodes.some(n=>n.camera!==undefined),'Remova as câmeras do modelo de substituição.');
+  return info;
+}
+
+// Append shared glTF data once. The replacement's hierarchy, skins and animation
+// targets are private to each anchor, so different placements can keep their TRS.
+async function replaceModel(scene,type,asset,name,step,batch=null){
+  const before=scene.g.extras?.awcImport;
+  const issue=before?.missing?.find(x=>x.kind==='model'&&x.type===type);
+  need(issue&&Number.isSafeInteger(type),'O tipo escolhido não tem modelo pendente • '+type);
+  const info=batch?.info??await checkSubstitute(asset,step);
+  const src=asset.g;
   const match=n=>awc(n).missingModel===true&&awc(n).objectType===type;
   const count=scene.g.nodes.filter(match).length;
   need(count===issue.count&&count>0,'Os marcadores mudaram. Desfaça a exclusão ou reabra o mapa.');
   need(scene.g.nodes.length+src.nodes.length*count<=MAX_NODES,'Substituição excede o limite de nós.');
-  const g=structuredClone(scene.g),meta=g.extras.awcImport,b=new Builder(g);
-  b.bytes(scene.bin);
+  // A new map may contain many companions. Append to its private builder
+  // before publication. Manual edits always clone the user's current scene.
+  const oldIssues=new Set(before.missing.map(issueLabel));
+  const g=batch?scene.g:structuredClone(scene.g),meta=g.extras.awcImport,b=batch?scene:new Builder(g);
+  if(!batch)b.bytes(scene.bin);
   const start=b.bytes(asset.bin);
   const offsets={};
   for(const key of ['bufferViews','accessors','images','textures','samplers','materials','meshes']){
@@ -9974,13 +10257,13 @@ async function replaceModel(scene,type,asset,name,step){
   }
   const remaining=meta.missing.filter(x=>x.kind!=='model'||x.type!==type);
   meta.missing=remaining;meta.incomplete=remaining.length>0;
-  meta.unresolvedPlacements=remaining.filter(x=>x.kind==='model').reduce((n,x)=>n+x.count,0);
+  meta.unresolvedPlacements=remaining.filter(x=>x.kind==='model'||x.kind==='placement').reduce((n,x)=>n+x.count,0);
   (meta.replacements??=[]).push({type,count,resource:name,original:issue,instancesPerPlacement:info.instances,clips:clips.map(c=>c.name)});
-  const oldIssues=new Set(before.missing.map(issueLabel));
   g.extras.warnings=g.extras.warnings.filter(w=>!w.startsWith('Prévia parcial •')&&!oldIssues.has(w));
-  g.extras.warnings.unshift('Substituição manual • tipo '+type+' • '+name+' • '+count+' ocorrência(s). Confira escala, origem e animações.');
+  g.extras.warnings.unshift((batch?'GLB associado':'Substituição manual')+' • tipo '+type+' • '+name+' • '+count+' ocorrência(s). Confira escala, origem e animações.');
   if(remaining.length)g.extras.warnings.unshift(partialLabel(remaining.length),...remaining.map(issueLabel));
   g.extras.warnings=[...new Set([...g.extras.warnings,...info.warnings])];
+  if(batch)return;
   const result=b.finish();
   await validate(result,step);
   return result;
@@ -10088,6 +10371,7 @@ function pendingReport(g){
   }
   return {format:'aether-pending/1',incomplete:!!source.incomplete,world:source.world,entry:source.entry,
     units:'m',basis:'RH_Y_UP',placements:source.placements,missing:source.missing??[],positions,
+    ...(source.invalidPlacements?{invalidPlacements:source.invalidPlacements}:{}),
     replacements:source.replacements??[]};
 }
 async function exportPackage(scene,step,split=false,allowPartial=false){
@@ -10575,10 +10859,10 @@ async function completeMapSelection(pending,files){
     const parts=path.split('/');
     need(parts.length>=2&&parts[0].toLowerCase()===folder.toLowerCase(),
       'Pasta incorreta. Escolha '+folder+' do mesmo projeto de World'+request.world+'.');
-    if(parts.length!==2||!/\.(bmd|ozj|ozt|jpg|jpeg|png|tga)$/i.test(parts[1]))continue;
+    if(parts.length!==2||!/\.(bmd|awc\.glb|ozj|ozt|jpg|jpeg|png|tga)$/i.test(parts[1]))continue;
     const target=cleanPath(request.prefix+folder+'/'+parts[1]);
     need(!combined.has(target),'Dependência duplicada • '+target+'. Selecione Data novamente.');
-    if(/\.bmd$/i.test(target))bmd++;
+    if(/\.(bmd|awc\.glb)$/i.test(target))bmd++;
     combined.set(target,f);
   }
   need(bmd>0,'Nenhum modelo BMD em '+folder+'. Escolha a pasta que contém os modelos.');
@@ -10663,8 +10947,13 @@ function syncOutput(){
   $('resume').hidden=!opening||!scene||!!pendingMap;
   notice.hidden=!opening&&!partial;
   const missing=report?.source?.unresolvedPlacements??0;
+  const v12=models.filter(m=>m.version===12).reduce((n,m)=>n+m.count,0);
+  const invalid=report?.source?.invalidPlacements?.length??0;
+  const details=(v12?'BMD 12 sem .awc.bmd ou .awc.glb • '+v12+'. ':'')+
+    (invalid?'Posições inválidas ignoradas • '+invalid+'. ':'')+
+    (report?.source?.rigBudget?.rest?'Em repouso • '+report.source.rigBudget.rest+'. ':'');
   notice.textContent=opening?'A cena exibida é a anterior. Abertura pendente • '+opening:
-    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Exportação parcial disponível. Confira as pendências.':'';
+    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+details+'Exportação parcial disponível. Confira as pendências.':'';
 }
 function holdOutput(name){opening=name;syncOutput();}
 function stopLink(){
@@ -10718,7 +11007,7 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    read.allowPartial=true;read.water=!!$('water').checked;
+    read.allowPartial=true;read.matte=$('matte').value||'auto';read.water=!!$('water').checked;
     try{
       if(files.size===1&&!main.includes('/')&&/\.bmd$/i.test(main)){
         const header=await read(main);

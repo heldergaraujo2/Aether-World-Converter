@@ -111,8 +111,8 @@ export async function validate(scene,step=async()=>{}){
     });
   });
   const checked=new Set();
-  for(const n of g.nodes)if(n.skin!==undefined&&!checked.has(n.mesh+'/'+n.skin)){
-    checked.add(n.mesh+'/'+n.skin);
+  for(const n of g.nodes)if(n.skin!==undefined&&!checked.has(n.mesh+'/'+g.skins[n.skin].joints.length)){
+    checked.add(n.mesh+'/'+g.skins[n.skin].joints.length);
     for(const p of g.meshes[n.mesh].primitives){
       const a=data[p.attributes.JOINTS_0],w=data[p.attributes.WEIGHTS_0];
       need(a?.type==='VEC4'&&[5121,5123].includes(a.componentType)&&w?.type==='VEC4'&&w.componentType===5126&&!('WEIGHTS_1' in p.attributes),'Skin requer 4 pesos float e índices de ossos por vértice');
