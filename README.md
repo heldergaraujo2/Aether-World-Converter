@@ -16,6 +16,10 @@ A versão 1.3.0 associa modelos abertos em lote. Para um Object01.bmd v12, selec
 
 O editor agora isola posições inválidas, suaviza o piso e permite ajustar o tratamento do fundo preto. Aceita variantes adicionais de altura e reduz o número de juntas sem influência quando prevê excesso de nós. O estado parcial identifica objetos em repouso e recursos pendentes.
 
+## Criar um mapa 3D original
+
+Consulte o [manual de criação de mapas para o AWC e a Unreal](docs/MANUAL_CRIACAO_MAPAS_AWC.md). Ele inclui um comando para iniciar outro chat, direção de arte, um exemplo executável no Blender e testes de animação, exportação, colisão e caminhada.
+
 ## Começar
 
 Baixe o [pacote Windows x64 da branch](https://github.com/heldergaraujo2/Aether-World-Converter/raw/refs/heads/awc/mission-01/dist/AetherWorldConverter-Win64.tar.gz) e confira [SHA-256](https://github.com/heldergaraujo2/Aether-World-Converter/blob/awc/mission-01/dist/AetherWorldConverter-Win64.tar.gz.sha256). Extraia tudo. Não é necessário baixar o cliente legado. Para atualizar uma instalação existente, siga a [missão local](MISSAO_AGENTE_MCP.md) e teste em uma pasta nova.
