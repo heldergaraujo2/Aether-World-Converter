@@ -1,0 +1,152 @@
+{
+  "session": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "aether-world-converter",
+      "version": "1.2.1"
+    }
+  },
+  "tools": [
+    "awc_status",
+    "awc_scan",
+    "awc_validate",
+    "awc_animations",
+    "awc_export",
+    "awc_preview",
+    "awc_verify",
+    "awc_import_unreal"
+  ],
+  "stage": "DONE",
+  "glb": "PASS",
+  "unreal": "NOT RUN",
+  "PIE": "NOT RUN",
+  "windowsLaunch": "NOT RUN",
+  "visual": "NOT RUN",
+  "packages": {
+    "pilot": {
+      "status": "complete",
+      "sha256": "c613ac52abec90cec44c84bef584a99249ebad9ce19792b2853b351f7a44ce98",
+      "gltf": false,
+      "nodes": 120,
+      "skins": 1,
+      "instances": 112,
+      "meshes": 16,
+      "materials": 10,
+      "textures": 3,
+      "clips": 4
+    },
+    "item": {
+      "status": "complete",
+      "sha256": "62154af532f34b634002c4f75863347421a73cc2b2d221c9a66644f2394e7a2b",
+      "gltf": true,
+      "nodes": 4,
+      "skins": 1,
+      "instances": 1,
+      "meshes": 1,
+      "materials": 1,
+      "textures": 1,
+      "clips": 2
+    },
+    "wings": {
+      "status": "complete",
+      "sha256": "d0b9020e352af6f4ed4b2723bef8cc461bef4ac6f48ae200f734c7e30d2e1838",
+      "gltf": true,
+      "nodes": 7,
+      "skins": 1,
+      "instances": 1,
+      "meshes": 1,
+      "materials": 2,
+      "textures": 2,
+      "clips": 3
+    },
+    "map": {
+      "status": "complete",
+      "sha256": "2b6dfba4d216b251091d71752a2d8aa8730db9353223d2f8add2f4a7bfe9cfa5",
+      "gltf": true,
+      "nodes": 10,
+      "skins": 2,
+      "instances": 4,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world2": {
+      "status": "complete",
+      "sha256": "d712601c0bd74569b85c053907059d8ecaa2d396cf093834731a01cfae5dedc9",
+      "gltf": true,
+      "nodes": 11,
+      "skins": 2,
+      "instances": 5,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world3": {
+      "status": "complete",
+      "sha256": "dcbffdb646f29588702152bc791c4a75f8fb895989215f346fa0a487c6b5b6ba",
+      "gltf": true,
+      "nodes": 12,
+      "skins": 2,
+      "instances": 6,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world4": {
+      "status": "complete",
+      "sha256": "0d5fbda0bb1761f417feccd35660aa570edcdd27f6ba14661e44cd9a4eee6c5e",
+      "gltf": true,
+      "nodes": 13,
+      "skins": 2,
+      "instances": 7,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "world5": {
+      "status": "complete",
+      "sha256": "4c0ee46194907a6b06eaaf06b41080cb1b7339b966af090d8e6a7d9c946fbf9a",
+      "gltf": true,
+      "nodes": 14,
+      "skins": 2,
+      "instances": 8,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "partial": {
+      "status": "partial",
+      "sha256": "5e1ec911d79c98b8c985dda51ce75e0f7a8dce527c5b6555da607abc4b084fdc",
+      "gltf": false,
+      "nodes": 12,
+      "skins": 2,
+      "instances": 4,
+      "meshes": 3,
+      "materials": 3,
+      "textures": 3,
+      "clips": 2
+    },
+    "repaired": {
+      "status": "substituted",
+      "sha256": "2c59ff076f6aa5a3e3a432d51d8bc2f5c53fd03062cd33ceb9d66e4a0a895147",
+      "gltf": false,
+      "nodes": 20,
+      "skins": 4,
+      "instances": 6,
+      "meshes": 5,
+      "materials": 5,
+      "textures": 5,
+      "clips": 6
+    }
+  }
+}

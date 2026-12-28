@@ -1,0 +1,38 @@
+✔ piloto • IDs, texturas, malhas e materiais (1.59441ms)
+✔ GLB conserva clipes, tempos, juntas, atributos, UV e transformações locais (20.145082ms)
+✔ GLB truncado, OBJ binário e formato não registrado falham (2.488732ms)
+✔ glTF externo, buffer compartilhado e projeto com tabela de instâncias (24.198733ms)
+✔ OBJ Wavefront • duas seções, MTL, índices negativos e textura TGA (3.836299ms)
+✔ heightmap com escala métrica e PNG corrompido (2.452096ms)
+✔ JPEG autoral • decodificação completa e truncamento (7.507027ms)
+✔ duplicar, editar, persistir, excluir e proteger junta animada (26.354267ms)
+✔ rejeita ID repetido (1.292895ms)
+✔ rejeita ciclo (0.795833ms)
+✔ rejeita escala zero (0.874222ms)
+✔ rejeita valor não finito (0.599537ms)
+✔ rejeita referência quebrada (2.476193ms)
+✔ rejeita ação desconhecida (2.779362ms)
+✔ rejeita skin incompleta (2.667823ms)
+✔ rejeita extensão obrigatória ausente (1.016076ms)
+✔ rejeita índice fora da malha (2.578067ms)
+✔ bloqueio de paths, links e referências externas (4.230415ms)
+✔ inventário • World1, Object 01, World6, Object12 e ZIP separado (5.151617ms)
+✔ exportação atômica, acentos, cancelamento, destino existente, alteração de bytes (98.302758ms)
+✔ sem motor configurado a integração não simula sucesso (0.391692ms)
+✔ Item • textura TGA encapsulada, dois ossos, dois clipes e reabertura independente da origem (81.926349ms)
+✔ Pose fixa • mantém o esqueleto no BMD avulso e respeita ausência de ação (36.393262ms)
+✔ Terreno autoral • camadas, altura, luz, dois tipos e poses de três instâncias (403.858462ms)
+✔ World2 • índice de mundo, prefixo numérico e resolução de Object2 em outra caixa (303.101204ms)
+✔ Recusa arquivo desconhecido sem trocar para vizinho, dependência ausente e item truncado (26.999361ms)
+✔ Asas de Geada • pacote original reproduzível, 2 seções, 5 ossos e 3 ações (87.625338ms)
+✔ MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento (1094.275762ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+✔ bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (renderer simulado) (1464.999313ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1593.013857

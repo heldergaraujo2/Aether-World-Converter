@@ -1,0 +1,204 @@
+{
+  "item": {
+    "directory": "item",
+    "files": [
+      "scene.glb",
+      "scene.gltf",
+      "scene.bin",
+      "manifest.json",
+      "report.json"
+    ],
+    "bytes": 20318,
+    "elapsedMs": 25,
+    "peakRSSKiB": 43720,
+    "sha256": "62154af532f34b634002c4f75863347421a73cc2b2d221c9a66644f2394e7a2b",
+    "unreal": "NOT RUN",
+    "nodes": 4,
+    "meshes": 1,
+    "instances": 1,
+    "skins": 1,
+    "materials": 1,
+    "textures": 1,
+    "terrain": null,
+    "clips": [
+      {
+        "name": "Vela_Action_1",
+        "seconds": 0.125,
+        "tracks": 1
+      },
+      {
+        "name": "Vela_Action_2",
+        "seconds": 0.1666666716337204,
+        "tracks": 1
+      }
+    ],
+    "formatsMatched": true,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    },
+    "reopened": true
+  },
+  "map": {
+    "directory": "map",
+    "files": [
+      "scene.glb",
+      "scene.gltf",
+      "scene.bin",
+      "manifest.json",
+      "report.json"
+    ],
+    "bytes": 7478240,
+    "elapsedMs": 380,
+    "peakRSSKiB": 107128,
+    "sha256": "c5a7063fe3b256ff558da74f95dd4d41636140e20bc2f4907c8d2c2352b8e7b4",
+    "unreal": "NOT RUN",
+    "nodes": 10,
+    "meshes": 3,
+    "instances": 4,
+    "skins": 2,
+    "materials": 3,
+    "textures": 3,
+    "terrain": {
+      "type": "mesh",
+      "grid": [
+        256,
+        256
+      ],
+      "layers": 2,
+      "tiles": 2,
+      "lightmap": true,
+      "bakedPixels": 1024,
+      "texelsPerTile": 4
+    },
+    "clips": [
+      {
+        "name": "Tree01_Action_1",
+        "seconds": 0.125,
+        "tracks": 2
+      },
+      {
+        "name": "Tree01_Action_2",
+        "seconds": 0.1666666716337204,
+        "tracks": 2
+      }
+    ],
+    "formatsMatched": true,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    },
+    "reopened": true
+  },
+  "wings": {
+    "directory": "wings",
+    "files": [
+      "scene.glb",
+      "scene.gltf",
+      "scene.bin",
+      "manifest.json",
+      "report.json"
+    ],
+    "bytes": 355284,
+    "elapsedMs": 52,
+    "peakRSSKiB": 59716,
+    "sha256": "d0b9020e352af6f4ed4b2723bef8cc461bef4ac6f48ae200f734c7e30d2e1838",
+    "unreal": "NOT RUN",
+    "nodes": 7,
+    "meshes": 1,
+    "instances": 1,
+    "skins": 1,
+    "materials": 2,
+    "textures": 2,
+    "terrain": null,
+    "clips": [
+      {
+        "name": "AsasDeGeada_Action_1",
+        "seconds": 2,
+        "tracks": 4
+      },
+      {
+        "name": "AsasDeGeada_Action_2",
+        "seconds": 1,
+        "tracks": 4
+      },
+      {
+        "name": "AsasDeGeada_Action_3",
+        "seconds": 1.5,
+        "tracks": 4
+      }
+    ],
+    "formatsMatched": true,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    },
+    "reopened": true
+  },
+  "scale": {
+    "directory": "scale",
+    "files": [
+      "scene.glb",
+      "manifest.json",
+      "report.json",
+      "preview.html"
+    ],
+    "bytes": 16550079,
+    "elapsedMs": 2447,
+    "peakRSSKiB": 366168,
+    "sha256": "7f34c12e04526a9b9cd30d729c58de153d051e6df50a7b5d7ecacaef5f24aaa4",
+    "unreal": "NOT RUN",
+    "nodes": 3364,
+    "meshes": 3,
+    "instances": 3001,
+    "skins": 121,
+    "materials": 3,
+    "textures": 3,
+    "terrain": {
+      "type": "mesh",
+      "grid": [
+        256,
+        256
+      ],
+      "layers": 2,
+      "tiles": 2,
+      "lightmap": true,
+      "bakedPixels": 4096,
+      "texelsPerTile": 16
+    },
+    "clips": [
+      {
+        "name": "Tree01_Action_1",
+        "seconds": 0.125,
+        "tracks": 121
+      },
+      {
+        "name": "Tree01_Action_2",
+        "seconds": 0.1666666716337204,
+        "tracks": 121
+      }
+    ],
+    "formatsMatched": false,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    },
+    "reopened": true
+  }
+}

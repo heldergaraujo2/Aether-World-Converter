@@ -1,0 +1,1653 @@
+{
+  "id": "pilot-1798412790540",
+  "stage": "DONE",
+  "unreal": "NOT RUN",
+  "PIE": "NOT RUN",
+  "visual": "NOT RUN",
+  "windowsLaunch": "NOT RUN",
+  "session": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "aether-world-converter",
+      "version": "1.1.0"
+    }
+  },
+  "tools": [
+    "awc_status",
+    "awc_scan",
+    "awc_validate",
+    "awc_animations",
+    "awc_export",
+    "awc_preview",
+    "awc_verify",
+    "awc_import_unreal"
+  ],
+  "status": {
+    "version": "1.1.0",
+    "platform": "linux",
+    "node": "v24.24.0",
+    "formats": [
+      "map-open-v0",
+      "bmd10",
+      "glb",
+      "gltf",
+      "obj-wavefront",
+      "aether-scene.json",
+      "height.json",
+      "png",
+      "jpeg",
+      "tga"
+    ],
+    "worldObject": "open-v0",
+    "unrealConfigured": false,
+    "dataConfigured": true,
+    "unreal": "NOT RUN"
+  },
+  "pairs": {
+    "mode": "inventory-only",
+    "pairs": 1,
+    "maps": [
+      {
+        "id": 1,
+        "world": {
+          "name": "World1",
+          "count": 6,
+          "bytes": 264036,
+          "extensions": {
+            ".map": 1,
+            ".obj": 1,
+            ".ozb": 1,
+            ".ozj": 2,
+            ".ozt": 1
+          }
+        },
+        "object": {
+          "name": "Object1",
+          "count": 4,
+          "bytes": 1534,
+          "extensions": {
+            ".ozj": 1,
+            ".bmd": 2,
+            ".ozt": 1
+          }
+        },
+        "status": "par"
+      }
+    ],
+    "archives": []
+  },
+  "before": {
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "skins": 1,
+    "warnings": [
+      "Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • /materials/5/emissiveFactor"
+    ],
+    "playbackInUE": "NOT RUN",
+    "scope": "Apenas canais declarados na fonte"
+  },
+  "source": {
+    "nodes": 120,
+    "instances": 112,
+    "uniqueMeshes": 16,
+    "materials": [
+      {
+        "name": "Basalto",
+        "mode": "OPAQUE",
+        "channels": {
+          "base": {
+            "image": 0,
+            "space": "sRGB",
+            "uv": 0
+          },
+          "normal": {
+            "image": 1,
+            "space": "linear",
+            "uv": 0
+          }
+        },
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.9,
+          0.89,
+          0.84,
+          1
+        ]
+      },
+      {
+        "name": "Musgo",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.12,
+          0.3,
+          0.23,
+          1
+        ]
+      },
+      {
+        "name": "Ardósia",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.09,
+          0.14,
+          0.19,
+          1
+        ]
+      },
+      {
+        "name": "Calcário",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.73,
+          0.64,
+          0.48,
+          1
+        ]
+      },
+      {
+        "name": "Cobre",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.68,
+          0.26,
+          0.06,
+          1
+        ]
+      },
+      {
+        "name": "Âmbar",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          1,
+          0.32,
+          0.015
+        ],
+        "color": [
+          1,
+          0.4,
+          0.045,
+          1
+        ]
+      },
+      {
+        "name": "Água",
+        "mode": "BLEND",
+        "channels": {},
+        "doubleSided": true,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.02,
+          0.48,
+          0.55,
+          0.72
+        ]
+      },
+      {
+        "name": "Junco",
+        "mode": "MASK",
+        "channels": {
+          "base": {
+            "image": 2,
+            "space": "sRGB",
+            "uv": 0
+          }
+        },
+        "doubleSided": true,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "Bandeira",
+        "mode": "OPAQUE",
+        "channels": {},
+        "doubleSided": true,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.97,
+          0.12,
+          0.025,
+          1
+        ]
+      },
+      {
+        "name": "Cristal",
+        "mode": "BLEND",
+        "channels": {},
+        "doubleSided": false,
+        "emissive": [
+          0.01,
+          0.26,
+          0.24
+        ],
+        "color": [
+          0.05,
+          0.95,
+          0.84,
+          0.66
+        ]
+      }
+    ],
+    "textures": [
+      {
+        "w": 64,
+        "h": 64,
+        "channels": 4,
+        "mime": "image/png",
+        "minAlpha": 255,
+        "maxAlpha": 255,
+        "name": "Basalt",
+        "pixels": 4096,
+        "rgbaSHA256": "371e3c6f9cd3e5429754413108c2c22e08745ad6f0b9e538b54a50602c552c85",
+        "uses": [
+          {
+            "material": 0,
+            "sem": "base",
+            "space": "sRGB"
+          }
+        ]
+      },
+      {
+        "w": 64,
+        "h": 64,
+        "channels": 4,
+        "mime": "image/png",
+        "minAlpha": 255,
+        "maxAlpha": 255,
+        "name": "Fine grain",
+        "pixels": 4096,
+        "rgbaSHA256": "6d5af60ea6ad0e8b5c26ae213f49edf91515133c1e40424e567652b0e4ff4a8f",
+        "uses": [
+          {
+            "material": 0,
+            "sem": "normal",
+            "space": "linear"
+          }
+        ]
+      },
+      {
+        "w": 64,
+        "h": 64,
+        "channels": 4,
+        "mime": "image/png",
+        "minAlpha": 0,
+        "maxAlpha": 255,
+        "name": "Reeds",
+        "pixels": 4096,
+        "rgbaSHA256": "90c62f5b45d0208faf7b25e2b5091ed06e024cc63b9c284a2ad8af5e8412e636",
+        "uses": [
+          {
+            "material": 7,
+            "sem": "base",
+            "space": "sRGB"
+          }
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "skins": 1,
+    "lights": [
+      {
+        "type": "point",
+        "color": [
+          1,
+          0.65,
+          0.28
+        ],
+        "intensity": 32,
+        "range": 6,
+        "name": "Lantern"
+      }
+    ],
+    "warnings": [
+      "Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • /materials/5/emissiveFactor"
+    ],
+    "unreal": "NOT RUN"
+  },
+  "package": {
+    "directory": "pilot-1798412790540",
+    "files": [
+      "scene.glb",
+      "manifest.json",
+      "report.json",
+      "preview.html"
+    ],
+    "bytes": 1365533,
+    "elapsedMs": 59,
+    "peakRSSKiB": 75272,
+    "sha256": "c613ac52abec90cec44c84bef584a99249ebad9ce19792b2853b351f7a44ce98",
+    "unreal": "NOT RUN"
+  },
+  "check": {
+    "sha256": "c613ac52abec90cec44c84bef584a99249ebad9ce19792b2853b351f7a44ce98",
+    "gltf": false,
+    "skins": 1,
+    "nodes": 120,
+    "meshes": 16,
+    "instances": 112,
+    "materials": 10,
+    "textures": 3,
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "unreal": "NOT RUN"
+  },
+  "after": {
+    "clips": [
+      {
+        "name": "Brisa",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "tip",
+            "path": "rotation",
+            "kind": "skeletal",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Flutuação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "prism",
+            "path": "translation",
+            "kind": "transform",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Ondulação",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "reed_18",
+            "path": "weights",
+            "kind": "morph",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      },
+      {
+        "name": "Pulsar",
+        "duration": 2,
+        "fps": 24,
+        "loop": true,
+        "tracks": [
+          {
+            "id": "material_5",
+            "path": "pointer",
+            "pointer": "/materials/5/emissiveFactor",
+            "kind": "material",
+            "keys": 49,
+            "start": 0,
+            "end": 2,
+            "uniformHz": 24,
+            "interpolation": "LINEAR"
+          }
+        ]
+      }
+    ],
+    "skins": 1,
+    "warnings": [
+      "Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • /materials/5/emissiveFactor"
+    ],
+    "playbackInUE": "NOT RUN",
+    "scope": "Apenas canais declarados na fonte"
+  },
+  "glb": "PASS",
+  "examples": {
+    "item": {
+      "input": "pilot-1798412790540-Data/Item/Vela.bmd",
+      "folder": "pilot-1798412790540-item",
+      "source": {
+        "source": {
+          "entry": "Vela.bmd",
+          "format": "bmd10",
+          "models": [
+            {
+              "model": "Vela",
+              "mesh": 0,
+              "sections": 1,
+              "bones": 2,
+              "rigged": true,
+              "actions": [
+                4,
+                5
+              ],
+              "animated": true
+            }
+          ],
+          "fpsAssumed": 24
+        },
+        "nodes": 4,
+        "instances": 1,
+        "uniqueMeshes": 1,
+        "materials": [
+          {
+            "name": "Tecido",
+            "mode": "BLEND",
+            "channels": {
+              "base": {
+                "image": 0,
+                "space": "sRGB",
+                "uv": 0
+              }
+            },
+            "doubleSided": true,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "w": 2,
+            "h": 2,
+            "channels": 4,
+            "mime": "image/png",
+            "minAlpha": 96,
+            "maxAlpha": 255,
+            "name": "Tecido",
+            "pixels": 4,
+            "rgbaSHA256": "3d2d4185a71299bddf0411c0ca8e35d984b7c0e058e2ed9cf2daf7aa71a24fae",
+            "uses": [
+              {
+                "material": 0,
+                "sem": "base",
+                "space": "sRGB"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "name": "Vela_Action_1",
+            "duration": 0.125,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 4,
+                "start": 0,
+                "end": 0.125,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "Vela_Action_2",
+            "duration": 0.1666666716337204,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 5,
+                "start": 0,
+                "end": 0.1666666716337204,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          }
+        ],
+        "skins": 1,
+        "lights": [],
+        "warnings": [
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.",
+          "Transparência inferida pelos pixels. Verifique o material no destino."
+        ],
+        "unreal": "NOT RUN"
+      },
+      "output": {
+        "directory": "pilot-1798412790540-item",
+        "files": [
+          "scene.glb",
+          "scene.gltf",
+          "scene.bin",
+          "manifest.json",
+          "report.json"
+        ],
+        "bytes": 20318,
+        "elapsedMs": 4,
+        "peakRSSKiB": 79240,
+        "sha256": "62154af532f34b634002c4f75863347421a73cc2b2d221c9a66644f2394e7a2b",
+        "unreal": "NOT RUN"
+      },
+      "check": {
+        "sha256": "62154af532f34b634002c4f75863347421a73cc2b2d221c9a66644f2394e7a2b",
+        "gltf": true,
+        "skins": 1,
+        "nodes": 4,
+        "meshes": 1,
+        "instances": 1,
+        "materials": 1,
+        "textures": 1,
+        "clips": [
+          {
+            "name": "Vela_Action_1",
+            "duration": 0.125,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 4,
+                "start": 0,
+                "end": 0.125,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "Vela_Action_2",
+            "duration": 0.1666666716337204,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 5,
+                "start": 0,
+                "end": 0.1666666716337204,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          }
+        ],
+        "unreal": "NOT RUN"
+      },
+      "result": "PASS"
+    },
+    "wings": {
+      "input": "pilot-1798412790540-Data/Item/AsasDeGeada.bmd",
+      "folder": "pilot-1798412790540-wings",
+      "source": {
+        "source": {
+          "entry": "AsasDeGeada.bmd",
+          "format": "bmd10",
+          "models": [
+            {
+              "model": "AsasDeGeada",
+              "mesh": 0,
+              "sections": 2,
+              "bones": 5,
+              "rigged": true,
+              "actions": [
+                49,
+                25,
+                37
+              ],
+              "animated": true
+            }
+          ],
+          "fpsAssumed": 24
+        },
+        "nodes": 7,
+        "instances": 1,
+        "uniqueMeshes": 1,
+        "materials": [
+          {
+            "name": "Aco",
+            "mode": "OPAQUE",
+            "channels": {
+              "base": {
+                "image": 0,
+                "space": "sRGB",
+                "uv": 0
+              }
+            },
+            "doubleSided": false,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "Gelo",
+            "mode": "OPAQUE",
+            "channels": {
+              "base": {
+                "image": 1,
+                "space": "sRGB",
+                "uv": 0
+              }
+            },
+            "doubleSided": false,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "w": 128,
+            "h": 128,
+            "channels": 4,
+            "mime": "image/png",
+            "minAlpha": 255,
+            "maxAlpha": 255,
+            "name": "Aco",
+            "pixels": 16384,
+            "rgbaSHA256": "ca388e3c143f21941a2f42b3e22ac16ecf86fe8ebc159e42e89c43edd9f25415",
+            "uses": [
+              {
+                "material": 0,
+                "sem": "base",
+                "space": "sRGB"
+              }
+            ]
+          },
+          {
+            "w": 128,
+            "h": 128,
+            "channels": 4,
+            "mime": "image/png",
+            "minAlpha": 255,
+            "maxAlpha": 255,
+            "name": "Gelo",
+            "pixels": 16384,
+            "rgbaSHA256": "b371f8297b391e46fff201112ae50482b566627fbb8f1d75e4037bfd040d6a4e",
+            "uses": [
+              {
+                "material": 1,
+                "sem": "base",
+                "space": "sRGB"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "name": "AsasDeGeada_Action_1",
+            "duration": 2,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j2",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j3",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j4",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "AsasDeGeada_Action_2",
+            "duration": 1,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j2",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j3",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j4",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "AsasDeGeada_Action_3",
+            "duration": 1.5,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j2",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j3",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j4",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          }
+        ],
+        "skins": 1,
+        "lights": [],
+        "warnings": [
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.",
+          "Transparência inferida pelos pixels. Verifique o material no destino."
+        ],
+        "unreal": "NOT RUN"
+      },
+      "output": {
+        "directory": "pilot-1798412790540-wings",
+        "files": [
+          "scene.glb",
+          "scene.gltf",
+          "scene.bin",
+          "manifest.json",
+          "report.json"
+        ],
+        "bytes": 355284,
+        "elapsedMs": 25,
+        "peakRSSKiB": 85740,
+        "sha256": "d0b9020e352af6f4ed4b2723bef8cc461bef4ac6f48ae200f734c7e30d2e1838",
+        "unreal": "NOT RUN"
+      },
+      "check": {
+        "sha256": "d0b9020e352af6f4ed4b2723bef8cc461bef4ac6f48ae200f734c7e30d2e1838",
+        "gltf": true,
+        "skins": 1,
+        "nodes": 7,
+        "meshes": 1,
+        "instances": 1,
+        "materials": 2,
+        "textures": 2,
+        "clips": [
+          {
+            "name": "AsasDeGeada_Action_1",
+            "duration": 2,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j2",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j3",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j4",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 49,
+                "start": 0,
+                "end": 2,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "AsasDeGeada_Action_2",
+            "duration": 1,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j2",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j3",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j4",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 25,
+                "start": 0,
+                "end": 1,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "AsasDeGeada_Action_3",
+            "duration": 1.5,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "item_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j2",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j3",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "item_j4",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 37,
+                "start": 0,
+                "end": 1.5,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          }
+        ],
+        "unreal": "NOT RUN"
+      },
+      "result": "PASS"
+    },
+    "map": {
+      "input": "pilot-1798412790540-Data/World1/Terrain.map",
+      "folder": "pilot-1798412790540-map",
+      "source": {
+        "source": {
+          "entry": "Terrain.map",
+          "format": "world0",
+          "models": [
+            {
+              "model": "Tree01",
+              "mesh": 1,
+              "sections": 1,
+              "bones": 2,
+              "rigged": true,
+              "actions": [
+                4,
+                5
+              ],
+              "animated": true,
+              "type": 0
+            },
+            {
+              "model": "Stone01",
+              "mesh": 2,
+              "sections": 1,
+              "bones": 2,
+              "rigged": false,
+              "actions": [
+                1
+              ],
+              "animated": false,
+              "type": 30
+            }
+          ],
+          "fpsAssumed": 24,
+          "world": 1,
+          "placements": 3,
+          "terrain": {
+            "type": "mesh",
+            "grid": [
+              256,
+              256
+            ],
+            "layers": 2,
+            "tiles": 2,
+            "lightmap": true,
+            "bakedPixels": 4096,
+            "texelsPerTile": 16
+          }
+        },
+        "nodes": 10,
+        "instances": 4,
+        "uniqueMeshes": 3,
+        "materials": [
+          {
+            "name": "Terrain",
+            "mode": "OPAQUE",
+            "channels": {
+              "base": {
+                "image": 0,
+                "space": "sRGB",
+                "uv": 0
+              }
+            },
+            "doubleSided": false,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "Tecido",
+            "mode": "BLEND",
+            "channels": {
+              "base": {
+                "image": 1,
+                "space": "sRGB",
+                "uv": 0
+              }
+            },
+            "doubleSided": true,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "Pedra",
+            "mode": "OPAQUE",
+            "channels": {
+              "base": {
+                "image": 2,
+                "space": "sRGB",
+                "uv": 0
+              }
+            },
+            "doubleSided": false,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "w": 4096,
+            "h": 4096,
+            "channels": 4,
+            "mime": "image/png",
+            "minAlpha": 255,
+            "maxAlpha": 255,
+            "name": "Surface",
+            "pixels": 16777216,
+            "rgbaSHA256": "6152b1a9413a482a29d4ee50ba11109403be4bd6e745fa3ebcd588fa864b92f5",
+            "uses": [
+              {
+                "material": 0,
+                "sem": "base",
+                "space": "sRGB"
+              }
+            ]
+          },
+          {
+            "w": 2,
+            "h": 2,
+            "channels": 4,
+            "mime": "image/png",
+            "minAlpha": 96,
+            "maxAlpha": 255,
+            "name": "Tecido",
+            "pixels": 4,
+            "rgbaSHA256": "3d2d4185a71299bddf0411c0ca8e35d984b7c0e058e2ed9cf2daf7aa71a24fae",
+            "uses": [
+              {
+                "material": 1,
+                "sem": "base",
+                "space": "sRGB"
+              }
+            ]
+          },
+          {
+            "w": 16,
+            "h": 16,
+            "channels": 3,
+            "mime": "image/jpeg",
+            "minAlpha": 255,
+            "maxAlpha": 255,
+            "name": "Pedra",
+            "pixels": 256,
+            "rgbaSHA256": "91e54060b0dbe9559cefff8edc1e4aff08b6a990d5b22290b209d5738fa0eee5",
+            "uses": [
+              {
+                "material": 2,
+                "sem": "base",
+                "space": "sRGB"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "name": "Tree01_Action_1",
+            "duration": 0.125,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "obj_00001_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 4,
+                "start": 0,
+                "end": 0.125,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "obj_00002_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 4,
+                "start": 0,
+                "end": 0.125,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "Tree01_Action_2",
+            "duration": 0.1666666716337204,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "obj_00001_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 5,
+                "start": 0,
+                "end": 0.1666666716337204,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "obj_00002_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 5,
+                "start": 0,
+                "end": 0.1666666716337204,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          }
+        ],
+        "skins": 2,
+        "lights": [],
+        "warnings": [
+          "Terreno em malha com duas camadas compostas. ATT, água dinâmica, efeitos e regras do cliente não foram traduzidos.",
+          "Clipes BMD a 24 Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.",
+          "Transparência inferida pelos pixels. Verifique o material no destino."
+        ],
+        "unreal": "NOT RUN"
+      },
+      "output": {
+        "directory": "pilot-1798412790540-map",
+        "files": [
+          "scene.glb",
+          "scene.gltf",
+          "scene.bin",
+          "manifest.json",
+          "report.json"
+        ],
+        "bytes": 9692196,
+        "elapsedMs": 2022,
+        "peakRSSKiB": 432568,
+        "sha256": "61c55f79a87e9430e761b7dc0dbb87f806e79ae6dd3e3e2f1a3c961728e9a7f2",
+        "unreal": "NOT RUN"
+      },
+      "check": {
+        "sha256": "61c55f79a87e9430e761b7dc0dbb87f806e79ae6dd3e3e2f1a3c961728e9a7f2",
+        "gltf": true,
+        "skins": 2,
+        "nodes": 10,
+        "meshes": 3,
+        "instances": 4,
+        "materials": 3,
+        "textures": 3,
+        "clips": [
+          {
+            "name": "Tree01_Action_1",
+            "duration": 0.125,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "obj_00001_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 4,
+                "start": 0,
+                "end": 0.125,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "obj_00002_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 4,
+                "start": 0,
+                "end": 0.125,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          },
+          {
+            "name": "Tree01_Action_2",
+            "duration": 0.1666666716337204,
+            "fps": 24,
+            "loop": true,
+            "tracks": [
+              {
+                "id": "obj_00001_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 5,
+                "start": 0,
+                "end": 0.1666666716337204,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              },
+              {
+                "id": "obj_00002_j1",
+                "path": "rotation",
+                "kind": "skeletal",
+                "keys": 5,
+                "start": 0,
+                "end": 0.1666666716337204,
+                "uniformHz": 24,
+                "interpolation": "LINEAR"
+              }
+            ]
+          }
+        ],
+        "unreal": "NOT RUN"
+      },
+      "result": "PASS"
+    }
+  }
+}

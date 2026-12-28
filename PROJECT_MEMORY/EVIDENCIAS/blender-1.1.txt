@@ -1,0 +1,18 @@
+AWC item 4.3.2 meshes 2 textures 1 rigs 1 actions ['Vela_Action_1_AWC_item_rig__0', 'Vela_Action_2_AWC_item_rig__0']
+AWC_ANIM AWC_item__3 Vela_Action_1_AWC_item_rig__0 start [0.0, 0.0, 0.0] moved_m 0.3429 return_error_m 0.0
+AWC_ANIM AWC_item__3 Vela_Action_2_AWC_item_rig__0 start [0.0, 0.0, 0.0] moved_m 0.09983 return_error_m 0.0
+AWC_ANIMATION_PASS
+AWC map 4.3.2 meshes 6 textures 3 rigs 2 actions ['Tree01_Action_1_AWC_obj_00001_rig__1', 'Tree01_Action_1_AWC_obj_00002_rig__5', 'Tree01_Action_2_AWC_obj_00001_rig__1', 'Tree01_Action_2_AWC_obj_00002_rig__5']
+AWC_ANIM AWC_obj_00001__4 Tree01_Action_1_AWC_obj_00001_rig__1 start [126.0, 128.0, 0.25] moved_m 0.34289 return_error_m 0.0
+AWC_ANIM AWC_obj_00001__4 Tree01_Action_2_AWC_obj_00001_rig__1 start [126.0, 128.0, 0.25] moved_m 0.09983 return_error_m 0.0
+AWC_ANIM AWC_obj_00002__8 Tree01_Action_1_AWC_obj_00002_rig__5 start [127.5, 128.0, 0.25] moved_m 0.51435 return_error_m 0.0
+AWC_ANIM AWC_obj_00002__8 Tree01_Action_2_AWC_obj_00002_rig__5 start [127.5, 128.0, 0.25] moved_m 0.14976 return_error_m 0.0
+AWC_ANIMATION_PASS
+AWC_WING scene.glb bones 5 images 2 actions 3
+AWC_WING AsasDeGeada_Action_1_AWC_item_rig__0 frames 49 motion_m 0.31801 loop_error_m 0.0
+AWC_WING AsasDeGeada_Action_2_AWC_item_rig__0 frames 25 motion_m 1.19713 loop_error_m 0.0
+AWC_WING AsasDeGeada_Action_3_AWC_item_rig__0 frames 37 motion_m 0.96468 loop_error_m 0.0
+AWC_WING scene.gltf bones 5 images 2 actions 3
+AWC_WING AsasDeGeada_Action_1_AWC_item_rig__0 frames 49 motion_m 0.31801 loop_error_m 0.0
+AWC_WING AsasDeGeada_Action_2_AWC_item_rig__0 frames 25 motion_m 1.19713 loop_error_m 0.0
+AWC_WING AsasDeGeada_Action_3_AWC_item_rig__0 frames 37 motion_m 0.96468 loop_error_m 0.0

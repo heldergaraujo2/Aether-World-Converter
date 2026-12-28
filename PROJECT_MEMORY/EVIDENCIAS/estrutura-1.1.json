@@ -1,0 +1,56 @@
+{
+  "base": "919bed99e465ea8281ef32908dce7d8f560376c7",
+  "scope": "Inventário e relações estruturais. Nenhum mapa ou item do cliente convertido.",
+  "Item": {
+    "bmd": 275,
+    "ozj": 328,
+    "ozt": 50,
+    "smd": 1
+  },
+  "Object1": {
+    "bmd": 115,
+    "ozt": 32,
+    "ozj": 73
+  },
+  "World1": {
+    "att": 2,
+    "map": 2,
+    "obj": 2,
+    "ozb": 1,
+    "ozj": 10,
+    "ozt": 5
+  },
+  "bmdProfile": {
+    "profiles": 115,
+    "matchingRecordLength": 115,
+    "multipleFrame": 24,
+    "textureReferences": 105,
+    "matchingTextureNames": 105
+  },
+  "files": [
+    {
+      "name": "EncTerrain1.map",
+      "size": 196610
+    },
+    {
+      "name": "EncTerrain1.obj",
+      "size": 86104
+    },
+    {
+      "name": "Terrain.map",
+      "size": 196609
+    },
+    {
+      "name": "Terrain.obj",
+      "size": 85053
+    }
+  ],
+  "openPlacementMetadata": {
+    "records": 2835,
+    "distinctTypeIds": 109,
+    "matchingNames": 109,
+    "profile": "Terrain.obj (sem prefixo)"
+  },
+  "clientSceneTest": "NOT RUN",
+  "EncTerrain1Map": "UNSUPPORTED"
+}

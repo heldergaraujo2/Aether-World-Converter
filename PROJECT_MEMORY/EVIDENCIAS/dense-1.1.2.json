@@ -1,0 +1,24 @@
+{
+  "directory": "Export",
+  "files": [
+    "scene.glb",
+    "manifest.json",
+    "report.json"
+  ],
+  "bytes": 78073978,
+  "elapsedMs": 4241,
+  "peakRSSKiB": 609836,
+  "sha256": "a2208dacaf6c10651c2a3623043db0e1ebaf317424c0155d016b480b2a00b5f3",
+  "unreal": "NOT RUN",
+  "gltf": false,
+  "skins": 6692,
+  "nodes": 76320,
+  "meshes": 3,
+  "instances": 9400,
+  "materials": 3,
+  "textures": 3,
+  "channels": [
+    6692,
+    6692
+  ]
+}

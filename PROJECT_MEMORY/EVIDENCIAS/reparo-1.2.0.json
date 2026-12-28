@@ -1,0 +1,46 @@
+{
+  "stress": {
+    "sha256": "27335b24159f455a041792a7e7b2a03730f25aad45bcfa06ede35a9ff902bd23",
+    "status": "partial",
+    "incomplete": true,
+    "instances": 9399,
+    "skins": 6692,
+    "nodes": 76320,
+    "meshes": 3,
+    "textures": 3,
+    "materials": 3,
+    "unreal": "NOT RUN",
+    "clips": [
+      {
+        "name": "Object01_Action_1",
+        "tracks": 6692
+      },
+      {
+        "name": "Object01_Action_2",
+        "tracks": 6692
+      }
+    ]
+  },
+  "repaired": {
+    "sha256": "5ba9f69fc0b73397826cd8c168df0259b3118477a2c76301632c58f85ba94215",
+    "status": "substituted",
+    "incomplete": false,
+    "instances": 9400,
+    "skins": 6693,
+    "nodes": 76324,
+    "meshes": 4,
+    "textures": 4,
+    "materials": 4,
+    "unreal": "NOT RUN",
+    "clips": [
+      {
+        "name": "Object01_Action_1",
+        "tracks": 6692
+      },
+      {
+        "name": "Object01_Action_2",
+        "tracks": 6692
+      }
+    ]
+  }
+}

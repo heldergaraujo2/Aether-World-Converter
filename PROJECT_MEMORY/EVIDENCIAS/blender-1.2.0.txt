@@ -1,0 +1,10 @@
+AWC-BLENDER item meshes 1 rigs 1 actions across rigs 2
+AWC-BLENDER wings meshes 1 rigs 1 actions across rigs 3
+AWC-BLENDER map meshes 4 rigs 2 actions across rigs 4
+AWC-BLENDER world2 meshes 5 rigs 2 actions across rigs 4
+AWC-BLENDER world3 meshes 6 rigs 2 actions across rigs 4
+AWC-BLENDER world4 meshes 7 rigs 2 actions across rigs 4
+AWC-BLENDER world5 meshes 8 rigs 2 actions across rigs 4
+AWC-BLENDER partial meshes 4 rigs 2 actions across rigs 4
+AWC-BLENDER repaired meshes 6 rigs 4 actions across rigs 8
+Blender 4.3.2

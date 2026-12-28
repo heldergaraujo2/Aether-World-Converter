@@ -1,0 +1,27 @@
+/** Standalone, reproducible load test, original assets only. */
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import {numbered} from './world-fixture.mjs';
+import {readScene,outputDir,verifyPackage} from '../app/cli/io.mjs';
+import {exportPackage} from '../app/core/export.mjs';
+import {digest,zipFiles} from '../app/core/codec.mjs';
+const root=path.resolve(process.argv[2]);
+await fs.mkdir(root);
+const {table,map}=await numbered(root,4,9399,true);
+const b=await fs.readFile(table);
+b.writeUInt16LE(43,3+7000*30);
+await fs.writeFile(table,b);
+const source=await readScene(map,undefined,{allowPartial:true});
+assert.equal(source.g.extras.awcImport.unresolvedPlacements,1);
+const files=await exportPackage(source,undefined,false,true);
+const dir=path.join(root,'partial');
+await outputDir(dir,files);
+const zip=zipFiles(files);
+await fs.writeFile(path.join(root,'Aether-Unreal-PARCIAL.zip'),zip,{flag:'wx'});
+const {clips,...report}=await verifyPackage(dir);
+assert.equal(report.status,'partial');assert.equal(report.incomplete,true);
+assert.equal(report.instances,9399);assert.equal(report.nodes,76320);assert.equal(report.skins,6692);
+assert.equal(report.missing[0].type,43);
+assert.deepEqual(clips.map(c=>c.tracks.length),[6692,6692]);
+console.log(JSON.stringify({...report,zipBytes:zip.length,zipSHA256:await digest(zip),channels:clips.map(c=>c.tracks.length)},null,2));

@@ -1,0 +1,2 @@
+AWC_CHECK 4.3.2 120 3 ['Brisa_Pennant', 'Flutuação_AWC_prism__58', 'Ondulação_AWC_reed_18__97', 'Pulsar_nodetree_Âmbar']
+AWC_FLAG delta_12_m 0.9151757300063627 delta_48_m 0.0

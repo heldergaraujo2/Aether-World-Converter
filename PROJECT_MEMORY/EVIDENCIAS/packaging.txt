@@ -1,0 +1,16 @@
+Unreal bridge Python syntax OK. Engine NOT RUN.
+Editor ZIP writer: 3/3 entries identical to CLI output, CRC OK
+Portable package: 30/30 entries identical, SHA-256 sums OK. No legacy client or editor.
+Repeatable build OK AetherWorldConverter-Win64.zip 11723ed67b3d39906c6f885b9c763c6ab5490a14ad73c31b132752e9b8b5f7bc
+Repeatable build OK AetherWorldConverter-Win64.tar.gz 81c5365527fc16d18d712a4eea3a027d3be337a05a8941c6271d1595e2a55c1f
+Portable launcher SHA-256 8d9307f8e30ee9302550e3208cd7375a4ed469deb78ec21d665dc8c3db27807b
+Desktop launch NOT RUN. WebGL rendering NOT RUN.
+file format pei-x86-64
+Subsystem		00000002	(Windows GUI)
+	DLL Name: kernel32.dll
+	00014088  <none>  0000  ExitProcess
+	00014090  <none>  0001  GetModuleFileNameW
+	DLL Name: shell32.dll
+	000140a0  <none>  0000  ShellExecuteW
+	DLL Name: user32.dll
+	000140b0  <none>  0000  MessageBoxW
