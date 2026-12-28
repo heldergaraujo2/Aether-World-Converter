@@ -1,5 +1,11 @@
 # Histórico
 
+## 1.2.0 · 27/12/2026
+
+- Exportação confirmada do Pacote Unreal parcial, com posições e recursos indisponíveis em pendencias.json. Salvar, reabrir e verificar cenas parciais.
+- Falhas de leitura de modelos isoladas por tipo nos mapas. BMD v12 detectado, sem decodificação. Substituição manual de modelos por tipo com animações, desfazer e refazer.
+- CLI, MCP e AWCLab com autorização explícita para pacotes parciais. Zonas autorais de terreno, fluxo de textura e pulso de emissão opcionais.
+
 ## 1.1.2 · 27/12/2026
 
 - Corrigida a associação de MAP e OBJ compactos com WorldN e ObjectN. Os índices explícitos continuam validados.

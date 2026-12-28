@@ -1,6 +1,7 @@
 import {need,view,cleanPath,encodePNG} from './codec.mjs';
+import {worldProfile,surfaceMeshes,surfaceMotion} from './environment.mjs';
 import {Builder,plane} from './scene.mjs';
-import {prepareModel,meters,bmdRotation,decodeLegacyImage} from './bmd.mjs';
+import {ModelInputError,prepareModel,meters,bmdRotation,decodeLegacyImage} from './bmd.mjs';
 
 // A valid map can be selected without its folders in a sandboxed browser.
 // Keep these recoverable requests distinct from malformed or unsupported input.
@@ -74,9 +75,17 @@ function sample(img,x,y){
 }
 async function terrain(ctx,folder,map){
   const {b,lookup,step,quality}=ctx;
+  const profile=await worldProfile(ctx,folder);
   const elev=heights((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
   const light=await lookup([folder+'TerrainLight.ozj',folder+'TerrainLight.jpg',folder+'TerrainLight.png'],true);
-  const lighting=light?await decodeLegacyImage(light.bytes,light.name):null;
+  let lighting=null;
+  if(light){
+    try{lighting=await decodeLegacyImage(light.bytes,light.name);}
+    catch(e){
+      if(!ctx.partial)throw e;
+      ctx.markMissing(light.name,'lightmap',{reason:e.message});
+    }
+  }
   const needed=new Set(),tiles=new Map();
   need(!map.base.includes(255),'Camada base com tile ausente');
   // Skip a layer only when all four blend corners make its contribution zero.
@@ -90,12 +99,17 @@ async function terrain(ctx,folder,map){
     if(sum>0)needed.add(over);
   }
   for(const k of needed){
-    const stem=tileName(k);
-    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext),ctx.partial);
-    if(src)tiles.set(k,await decodeLegacyImage(src.bytes,src.name));
-    else{
-      ctx.markMissing(folder+stem,'tile',{tile:k});
-      tiles.set(k,{w:1,h:1,data:Uint8Array.of(255,0,210,255)});
+    const stem=k<=29?tileName(k):null;
+    if(!stem)need(ctx.partial,'ID de piso não mapeado • '+k);
+    const src=stem?await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext),ctx.partial):null;
+    let problem=stem?null:'ID de piso não mapeado';
+    if(src){
+      try{tiles.set(k,await decodeLegacyImage(src.bytes,src.name));}
+      catch(e){if(!ctx.partial)throw e;problem=e.message;}
+    }
+    if(!tiles.has(k)){
+      ctx.markMissing(src?.name??folder+(stem??'piso '+k),'tile',{tile:k,...(problem?{reason:problem}:{})});
+      tiles.set(k,{placeholder:true,w:1,h:1,data:Uint8Array.of(255,0,210,255)});
     }
   }
   const res=quality*256,rgba=new Uint8Array(res*res*4);
@@ -123,9 +137,15 @@ async function terrain(ctx,folder,map){
   const geom=plane(256,256,256,256,(x,z)=>.015*elev[Math.min(255,256-z)*256+Math.min(x,255)]);
   for(let i=1;i<geom.uv.length;i+=2)geom.uv[i]=1-geom.uv[i];
   const meta={type:'mesh',grid:[256,256],layers:2,tiles:needed.size,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
-  b.node('terrain',{name:'Terreno',mesh:b.mesh('Terrain',geom,material),translation:[128,0,-128]},null,{terrain:meta,collision:'complex'});
+  surfaceMeshes(b,geom,material,meta,profile);
+  await surfaceMotion(ctx,map,tiles,geom,meta,profile);
   return meta;
 }
+
+export function issueLabel(m){
+  return (m.reason?'Incompatível ':'Falta ')+m.path+(m.count?' • tipo '+m.type+' • '+m.count+' ocorrência(s)':'')+(m.reason?' • '+m.reason:'');
+}
+export const partialLabel=n=>'Prévia parcial • '+n+' pendência(s). Modelos indisponíveis ficam sem malha. Texturas ausentes aparecem em magenta.';
 
 // Exactly one selected input. No replacement of a rejected file by its neighbour.
 export async function legacy(name,bytes,read){
@@ -152,9 +172,9 @@ export async function legacy(name,bytes,read){
   const partial=read.allowPartial===true;
   const markMissing=(path,kind,detail={})=>{
     missingResources.push({path,kind,...detail});
-    warnings.push('Falta '+path+(detail.count?' • tipo '+detail.type+' • '+detail.count+' ocorrência(s)':''));
+    warnings.push(issueLabel(missingResources.at(-1)));
   };
-  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing};
+  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing,warnings,stem:file.slice(0,-4),water:read.water===true};
   const meta={entry:file,format:'bmd10',models,fpsAssumed:fps};
   if(/\.bmd$/i.test(file)){
     const model=await prepareModel(ctx,name,bytes,true);
@@ -179,18 +199,18 @@ export async function legacy(name,bytes,read){
     }
     ctx.shared=match[1]+'Item/';
     ctx.sharedUsed=new Set();
-    const definitions=new Map(),missing=[];
+    const definitions=new Map(),counts=new Map();
+    for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
+    const unresolved=(type,path,info={})=>{
+      markMissing(path,'model',{type,count:counts.get(type),...info});
+      meta.unresolvedPlacements=(meta.unresolvedPlacements??0)+counts.get(type);
+    };
     for(const type of types){
       const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
-      if(!found)missing.push(type);else definitions.set(type,found);
+      if(found)definitions.set(type,found);
+      else unresolved(type,siblings+objectFiles(number,type)[0],{code:'missing',alternatives:objectFiles(number,type)});
     }
-    if(missing.length){
-      const counts=new Map();
-      for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
-      for(const type of missing)markMissing(siblings+objectFiles(number,type)[0],'model',{type,count:counts.get(type)});
-      need(partial,warnings.slice(0,20).join('\n'));
-      meta.unresolvedPlacements=missing.reduce((sum,type)=>sum+counts.get(type),0);
-    }
+    need(partial||!meta.unresolvedPlacements,warnings.slice(0,20).join('\n'));
     await step('Lendo a altura e as camadas',8);
     meta.format='world0';meta.world=number;meta.placements=placements.length;
     meta.terrain=await terrain(ctx,folder,layers);
@@ -201,25 +221,36 @@ export async function legacy(name,bytes,read){
       try{
         const model=await prepareModel(ctx,entry.name,entry.bytes);
         model.summary.type=type;definitions.set(type,model);
-      }catch(e){throw Error(entry.name+' • '+e.message);}
+      }catch(e){
+        if(!partial||!(e instanceof ModelInputError))throw Error(entry.name+' • '+e.message);
+        const bytes=entry.bytes;
+        const version=bytes.length>=4&&bytes[0]===66&&bytes[1]===77&&bytes[2]===68?bytes[3]:null;
+        const code=version!==null&&version!==10?'unsupported':'invalid';
+        definitions.delete(type);
+        unresolved(type,entry.name,{code,version,reason:e.message});
+      }
     }
     for(const [i,p] of placements.entries()){
       const {type,...trs}=p;
       if(i%256===0)await step('Instâncias '+(i+1)+' / '+placements.length,83);
       const id='obj_'+String(i+1).padStart(5,'0'),model=definitions.get(type);
       if(model)model.instantiate(id,trs,{objectType:type});
-      else b.node(id,{name:'Ausente '+objectFiles(number,type)[0]+' '+id,...trs},null,{objectType:type,missingModel:true});
+      else b.node(id,{name:'Pendente '+type+' '+id,...trs},null,{objectType:type,missingModel:true});
+    }
+    for(const issue of missingResources)if(issue.kind==='texture'){
+      issue.affectedTypes=[...definitions].filter(([,model])=>b.g.meshes[model.mesh].primitives.some(p=>p.material===issue.material))
+        .map(([type])=>({type,count:counts.get(type)}));
     }
     if(ctx.sharedUsed.size){
       meta.sharedItemTextures=[...ctx.sharedUsed];
       warnings.push('Texturas resolvidas na pasta Item do mesmo projeto • '+meta.sharedItemTextures.join(', '));
     }
-    warnings.push('Terreno em malha com duas camadas compostas. ATT, água dinâmica, efeitos e regras do cliente não foram traduzidos.');
+    warnings.push('Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente.');
     if(!meta.terrain.lightmap)warnings.push('Sem TerrainLight compatível, usado apenas o piso.');
   }
   if(missingResources.length){
     meta.incomplete=true;meta.missing=missingResources;
-    warnings.unshift('Prévia parcial • '+missingResources.length+' recurso(s) ausente(s). Modelos ausentes ficam sem malha. Texturas ausentes aparecem em magenta.');
+    warnings.unshift(partialLabel(missingResources.length));
   }
   if(b.g.animations?.length)warnings.push('Clipes BMD a '+fps+' Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.');
   if(models.some(m=>m.lockedTranslations))warnings.push('Translação bloqueada preservada no manifesto, sem aplicação de root motion.');

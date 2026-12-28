@@ -1,6 +1,6 @@
 # Aether World Converter
 
-Versão 1.1.2. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. A integração com a Unreal Engine 5.9 aguarda execução em laboratório. O Windows x64 ainda requer teste de abertura.
+Versão 1.2.0. Editor e conversor local de mapas e itens 3D próprios. O piloto preserva as instâncias, os materiais e quatro tipos de animação em uma cena GLB. A integração com a Unreal Engine 5.9 aguarda execução em laboratório. O Windows x64 ainda requer teste de abertura.
 
 **O que já abre**. AWC lê o perfil MAP aberto v0, busca os objetos no par WorldN e ObjectN e abre itens BMD v10 com texturas, esqueleto e ações internas. A versão do arquivo `EncTerrain1.map` do print continua incompatível. Não existe substituição automática por outro mapa. Consulte [Mapas e itens](docs/MAPAS_E_ITENS.md) para ver as condições de entrada.
 
@@ -10,7 +10,9 @@ Para testar agora, extraia o pacote, abra o EXE, clique em **Data / Pasta**, esc
 
 ## Outros mundos e itens
 
-Na versão 1.1.2 o perfil compacto de MAP e OBJ usa o número da pasta WorldN. Selecione **Data / Pasta → Data** para autorizar os modelos de ObjectN e as imagens compartilhadas em Item. Em **Mapas e itens** selecione o arquivo desejado e clique em **Carregar**. Confira o caminho sobre a cena antes de exportar. A prévia parcial indica recursos ausentes e permite obter um GLB identificado para inspeção. Consulte [Outros mundos e itens](docs/MAPAS_E_ITENS.md#outros-mundos-e-itens-na-versão-112).
+Selecione **Data / Pasta → Data**. Para cenas com dependências ausentes ou modelos incompatíveis, escolha **Pacote Unreal → Exportar parcial** e confirme. Extraia `Aether-Unreal-PARCIAL.zip` em pasta nova. Confira `pendencias.json` e o caminho da cena. Para usar um modelo próprio, escolha o tipo no painel de pendências e clique em **Substituir modelo**. O mapa original fica intacto. [Guia de mapas e itens](docs/MAPAS_E_ITENS.md#pacote-parcial-e-substituições).
+
+BMD v12 é identificado pelo cabeçalho e fica pendente em um mapa. AWC 1.2.0 não interpreta sua geometria nem suas ações. BMD v10 aberto, GLB, glTF ou OBJ próprios podem substituir as instâncias na cena. Para itens avulsos use um modelo em formato suportado.
 
 ## Começar
 
@@ -40,5 +42,5 @@ A pasta conterá scene.glb, manifest.json e report.json. O destino final é o Ed
 - Entradas para recursos próprios em GLB, glTF, Wavefront OBJ/MTL, JPEG, PNG, TGA, .height.json e .aether-scene.json. Exportação GLB de uma cena com recursos embutidos. Sem backend FBX/USD, Landscape nativo, VFX, retarget ou reconstrução de lógica externa.
 - Código próprio com licença a definir pelo proprietário. Avisos de terceiros em vendor. O pacote exclui dados do cliente e o ZIP antigo.
 
-No repositório consulte também docs/AUDITORIA.md, docs/ADR-001_PIPELINE.md, docs/RELATORIO_FINAL.md e PROJECT_MEMORY. Para reproduzir os testes na árvore de fontes execute `python packaging/bundle.py` e depois `node --test tests/core.test.mjs tests/legacy.test.mjs tests/selection.test.mjs tests/mcp.test.mjs tests/viewport.test.mjs`. Gere os arquivos portáteis em uma pasta vazia com `python packaging/package.py ../build-awc` usando Python 3.12, GNU GCC/binutils x64 com i386pep em Linux ou um terminal x64 do Visual Studio com compilador C em Windows.
+No repositório consulte também docs/AUDITORIA.md, docs/ADR-001_PIPELINE.md, docs/RELATORIO_FINAL.md e PROJECT_MEMORY. Para reproduzir os testes na árvore de fontes execute `python packaging/bundle.py` e depois `node --test tests/core.test.mjs tests/legacy.test.mjs tests/selection.test.mjs tests/mcp.test.mjs tests/viewport.test.mjs tests/multiworld.test.mjs tests/partial.test.mjs`. Gere os arquivos portáteis em uma pasta vazia com `python packaging/package.py ../build-awc` usando Python 3.12, GNU GCC/binutils x64 com i386pep em Linux ou um terminal x64 do Visual Studio com compilador C em Windows.
 

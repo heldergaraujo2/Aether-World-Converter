@@ -25,7 +25,15 @@ async function pick(){
   const name=path.basename(selected,path.extname(selected))+'-'+Date.now();
   const out=path.join(parent,name);
   console.log('Lendo',selected);
-  await convert(selected,out,undefined,true);
+  try{await convert(selected,out,undefined,true);}
+  catch(e){
+    if(!/\.map$/i.test(selected)||!/BMD|[dD]ependência ausente|^Falta /.test(e.message))throw e;
+    const dialog='Add-Type -AssemblyName System.Windows.Forms; $v=[Windows.Forms.MessageBox]::Show("Modelos ou texturas indisponiveis. Gerar pacote PARCIAL para inspecao?","Aether World Converter","YesNo","Warning","Button2"); [Console]::Write($v.ToString())';
+    const answer=await run(shell,[...ps,dialog],{windowsHide:true});
+    if(answer.stdout.trim()!=='Yes')return;
+    const result=await convert(selected,out,undefined,true,false,{allowPartial:true});
+    if(result.incomplete)console.log('PACOTE PARCIAL. Veja pendencias.json');
+  }
   const preview=path.join(out,'preview.html');
   console.log('Pacote e visualizador em',out);
   await run(shell,[...ps,'Start-Process -FilePath $env:AWC_PREVIEW'],{env:{...process.env,AWC_PREVIEW:preview},windowsHide:true});

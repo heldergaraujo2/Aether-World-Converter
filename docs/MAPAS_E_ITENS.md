@@ -1,4 +1,4 @@
-# AWC 1.1.2 para mapas e itens
+# AWC 1.2.0 para mapas e itens
 
 ## Abrir sem instalar o Node
 
@@ -20,15 +20,41 @@ A janela **Selecionar pasta para upload** mostra diretórios. Pode aparecer “N
 - **Por arquivo**. Em **Abrir**, escolha um MAP aberto. Se o cabeçalho for aceito, clique em **Selecionar Data** e indique a pasta que contém World1 e Object1. O programa confere o nome, o mundo e os bytes do MAP antes de continuar. Para selecionar somente World1 neste passo, confirme depois o diretório de modelos.
 - **Se aparecer Falha**. Confira o nome e o motivo no painel Diagnóstico. Uma entrada de formato desconhecido continua incompatível mesmo com as duas pastas. A cena anterior permanece até a nova carga. Confira o título da cena antes de exportar.
 
-## Outros mundos e itens na versão 1.1.2
+## Outros mundos e itens na versão 1.2.0
 
 Na dúvida, selecione **Data / Pasta** e confirme **Data**. Assim o programa vê WorldN, ObjectN e Item do mesmo projeto. Escolha **World2/Terrain.map** e clique em **Carregar**. Confira o caminho que aparece sobre a cena, a quantidade de objetos e o diagnóstico. Se existir **World2/Terrain2.map**, esse arquivo usa **Terrain2.obj**. Os resultados podem ser diferentes mesmo quando as duas superfícies são idênticas.
 
 - O MAP compacto não informa o mundo. A pasta determina o par. Se um MAP aberto ou OBJ contiver um índice explícito, ele deve concordar com a pasta. Com **Abrir** e um MAP avulso, escolha Data quando solicitado. Em caso de duplicatas idênticas selecione só a WorldN correta e complete com ObjectN.
 - Um BMD v10 avulso pode ser reencontrado pelo nome e pelos bytes. Escolha a pasta do item quando solicitado. BMD v12 continua fora do perfil. Para um objeto de mapa que compartilha imagens, o programa dá preferência à pasta ObjectN e procura em Item da mesma Data apenas se não encontrar a referência local. O diagnóstico lista as imagens compartilhadas. Confira o material.
-- Se a abertura falhar, a cena anterior continua identificada. **Voltar à cena exibida** libera novamente a saída daquela cena. A seleção pendente e a prévia parcial bloqueiam **Exportar** e **Salvar projeto**.
-- **Prévia parcial** indica que a leitura estrutural passou e faltam dependências. Consulte o painel Diagnóstico. Modelos ausentes têm um nó sem malha que preserva a transformação. Magenta sinaliza texturas ou pisos ausentes. Use **Baixar GLB parcial…** apenas para inspeção e confirme o aviso. O arquivo AWC-PARCIAL.glb inclui `extras.awcImport.incomplete` e `extras.awcImport.missing`. Para gerar o pacote final complete os recursos e selecione Data outra vez. CLI e MCP exigem os recursos desde a carga. Arquivos inválidos, tabelas ausentes e versões incompatíveis continuam bloqueados.
+- Se a abertura falhar, a cena anterior continua identificada. **Voltar à cena exibida** libera novamente sua saída. Confira o título antes de exportar. Uma seleção ainda pendente impede exportar a cena errada.
+- **Prévia parcial** indica que foi possível ler a estrutura da cena com pendências. A versão 1.2.0 permite salvar o projeto de trabalho com essas informações e exportar mediante confirmação.
 - Em cenas grandes use **Piso 1K** para a primeira inspeção. O limite abrange até 100.000 nós, incluindo ossos e auxiliares. A fluidez depende da GPU e da memória.
+
+## Pacote parcial e substituições
+
+1. Selecione a pasta Data com conteúdo próprio ou autorizado e carregue o MAP aberto. Confira o nome sobre a cena. Um modelo ausente ou com cabeçalho incompatível deixa um marcador na posição original. Texturas indisponíveis aparecem em magenta. Se a abertura inteira falhar, corrija a entrada estrutural indicada no diagnóstico.
+2. Para conferir os arquivos e tipos afetados use **Baixar relatório**. Em **Pendências** escolha um tipo, clique em **Substituir modelo** e selecione um único GLB autocontido. Também são aceitos glTF com BIN e imagens, BMD v10 com texturas ou OBJ Wavefront com MTL e imagens. Selecione os auxiliares na mesma janela e pasta. Prefira GLB para modelos com esqueleto e ações. A origem do modelo, os eixos e a escala em metros precisam corresponder ao objeto esperado.
+3. Confirme a aplicação em todas as posições do tipo. A hierarquia, as juntas e os canais do modelo escolhido são associados a cada posição. Malhas e materiais são compartilhados. Use desfazer/refazer para revisar. Para texturas faltantes, complete a pasta e selecione novamente os dados. Salve o projeto para reter trocas manuais.
+4. Mesmo com pendências, selecione **Pacote Unreal** e clique em **Exportar parcial**. Confirme o aviso. **GLB + glTF (ZIP)** inclui também scene.gltf e scene.bin. **Somente GLB** omite os relatórios externos.
+5. Extraia o ZIP parcial. `scene.glb` contém a cena disponível, `manifest.json` lista instâncias e animações, `report.json` detalha validações e `pendencias.json` registra os tipos, recursos, posições sem malha e trocas. Os nomes dos estados são `partial` com pendências, `substituted` com trocas sem pendências restantes e `complete` sem essas ocorrências no perfil suportado. Nenhum estado atesta fidelidade ou reprodução na Unreal.
+
+Um BMD v12 avulso não abre diretamente. Dentro de mapas ele é identificado pela assinatura e versão e fica disponível para substituição. Essa operação usa as ações do modelo fornecido. Não há recuperação das ações de um original indisponível. Os limites de tamanho, erros de leitura, caminhos ambíguos, modelos sem pasta de origem e estruturas de mapa incompatíveis ainda podem interromper a abertura.
+
+## Efeitos e regiões de terreno
+
+**Animar água (estimativa)** antes de carregar o mapa aplica uma superfície adicional sobre as células de piso 5 que participam da composição. A animação move as coordenadas UV da textura existente em um ciclo de oito segundos. Essa opção vem desligada. A superfície de fundo mantém a composição estática. Não são simuladas ondas físicas, partículas ou regras originais de scripts.
+
+Opcionalmente, junto a `Terrain.map` coloque `Terrain.awc.json` com o perfil autoral abaixo. Para `Terrain2.map` o nome é `Terrain2.awc.json`.
+
+```json
+{
+  "format": "awc-world/1",
+  "zones": [{"x": 40, "y": 30, "width": 8, "height": 4, "navigation": "block", "collision": "complex"}],
+  "effects": [{"tile": 5, "cycles": [1, 0], "seconds": 8, "opacity": 0.45, "glow": 0.1}]
+}
+```
+
+A grade usa índices de coluna e linha do MAP de 0 a 255. Até 64 retângulos sem sobreposição separam malhas do terreno e gravam os metadados de navegação (`inherit`, `block` ou `ignore`) e colisão (`inherit`, `none`, `simple` ou `complex`). Ainda é preciso aplicar as políticas no destino. Até oito efeitos definidos por tile controlam repetição horizontal e vertical inteira, duração, opacidade e pulso de emissão. Cada perfil explícito tem prioridade sobre a estimativa no mesmo tile. AWC cria canais de material no GLB. Confira o suporte no destino e use o manifesto para reconstruir as curvas quando necessário. A leitura automática de ATT e da lógica de cliente continua pendente.
 
 ## Seletor direto do Windows
 
@@ -44,11 +70,11 @@ Com Node.js 22 ou superior no PATH, abra `AbrirMapaOuItem.cmd`. Ele usa a janela
 | `Data/WorldN/Nome.obj` | Mesmo nome-base. Versão 0 isolada ou seguida de N−1, quantidade de registros e 30 bytes por instância. | Tipo, XYZ, ângulos em graus e escala. Tabela binária, distinguida do Wavefront textual. |
 | `TerrainHeight.ozb` ou `.bmp` | BMP indexado de 8 bits, sem compressão, 256². Campo de altura em ordem de armazenamento. | Malha de 256 m por lado, passo vertical assumido de 1,5 cm, borda repetida. Sem Landscape. |
 | Pisos e iluminação | `TileGrass01`, `TileGround01` e outras famílias de `tileName` no código. `TerrainLight` é opcional. | Cor composta com a luz em 1K, 2K ou 4K. A conversão reduz resolução por célula e perde a separação das camadas na malha. |
-| `Data/ObjectN` | `Object01.bmd` corresponde ao tipo 0 e assim por diante. World1 também consulta a tabela de nomes de `objectFiles`. | Reutiliza malha, materiais e texturas. Rig próprio por instância animada. Um tipo sem modelo bloqueia a conversão. |
+| `Data/ObjectN` | `Object01.bmd` corresponde ao tipo 0 e assim por diante. World1 também consulta a tabela de nomes de `objectFiles`. | Reutiliza malha, materiais e texturas. Rig próprio por instância animada. Um tipo sem modelo gera marcadores em modo parcial e bloqueia o modo estrito. |
 | `Item/*.bmd` ou BMD individual | Perfil aberto v10, pequenas estruturas binárias, índices de vértices, normais, UV, faces triangulares ou quadrangulares, ossos, posições e rotações por ação. | Instância independente. Pose de repouso da primeira ação. Um osso por vértice. Nomes de ossos originais nos metadados. |
 | Textura junto ao BMD | JPG procura OZJ, JPG e PNG. TGA procura OZT, TGA e PNG. Resolução sem diferenciar caixa, ambiguidades bloqueadas. | OZJ com JPEG a partir do byte 24, OZT com TGA a partir do byte 4. Cores sRGB. Transparência inferida pelos pixels. |
 
-O eixo vertical passa de Z para Y e o sistema converte centímetros para metros por `(x,z,-y) × 0,01`. Nomes de arquivos são resolvidos dentro do escopo autorizado. AWC rejeita formatos desconhecidos, arquivos truncados, dependências obrigatórias ausentes e referências incompatíveis. A lista de pares gerada por scan é só inventário.
+O eixo vertical passa de Z para Y e o sistema converte centímetros para metros por `(x,z,-y) × 0,01`. Nomes de arquivos são resolvidos dentro do escopo autorizado. A abertura estrita exige dependências compatíveis. No modo parcial o MAP, a tabela de objetos e a altura ainda precisam ser válidos. A lista de pares gerada por scan é só inventário.
 
 ## Animações e fidelidade
 

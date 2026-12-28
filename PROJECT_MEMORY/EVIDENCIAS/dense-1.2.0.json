@@ -1,0 +1,31 @@
+{
+  "status": "partial",
+  "incomplete": true,
+  "missing": [
+    {
+      "path": "Object4/Object44.bmd",
+      "kind": "model",
+      "type": 43,
+      "count": 1,
+      "code": "missing",
+      "alternatives": [
+        "Object44.bmd"
+      ]
+    }
+  ],
+  "sha256": "27335b24159f455a041792a7e7b2a03730f25aad45bcfa06ede35a9ff902bd23",
+  "gltf": false,
+  "skins": 6692,
+  "nodes": 76320,
+  "meshes": 3,
+  "instances": 9399,
+  "materials": 3,
+  "textures": 3,
+  "unreal": "NOT RUN",
+  "zipBytes": 78076561,
+  "zipSHA256": "b5aa8807d491bdc33a9d0d241f9772d1ce21b611a26bd762173e3324e5326f23",
+  "channels": [
+    6692,
+    6692
+  ]
+}

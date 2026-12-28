@@ -49,6 +49,10 @@ footer{border-top:1px solid var(--line);color:var(--sub);border-bottom:none;font
 footer b{font-weight:500;color:var(--a)}.spacer{flex:1}#format{width:auto}
 progress{accent-color:var(--a);height:6px}#cancel{padding:1px 8px}
 #notice{color:#ffca94;background:#291e19ed;padding:7px 10px;border-left:3px solid #ffae68;margin-top:7px;font-size:12px;max-width:clamp(210px,34vw,470px);overflow-wrap:anywhere}
+#fixPanel{border:1px solid #926745;background:#2d231e;border-radius:7px;padding:10px;display:grid;gap:7px;min-width:0}
+#fixPanel h3{color:#ffd098;margin:0}#fixPanel select{min-width:0;width:100%}
+#fixPanel small{white-space:normal;line-height:1.3;color:#ead9ca}
+#fixPanel button{padding:6px 3px}#export.partial{background:#ffc381;border-color:#ffc381;color:#27201b}
 #resume,#partialGLB{border-color:#805734;color:#ffca94}
 #mapHelp{border:1px solid #386357;background:#172b2a;border-radius:7px;padding:11px;overflow-wrap:anywhere}
 #mapHelp h3{color:var(--a);margin-bottom:6px}#mapHelp p{font-size:12px;color:#cbdcd7;margin:0 0 9px}
@@ -63,7 +67,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1.2</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.2.0</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
 <input hidden type="file" id="extraFolder" webkitdirectory multiple>
 <button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Selecione Data ou escolha WorldN e depois ObjectN. A janela só mostra pastas.">Data / Pasta</button>
@@ -78,11 +82,19 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <button class="primary" id="chooseExtra">Selecionar pasta</button><button id="stopPair">Cancelar abertura</button>
 </section>
 <button id="resume" hidden>Voltar à cena exibida</button>
+<section id="fixPanel" hidden>
+<h3 id="issueCount">Pendências</h3>
+<select id="fixType" aria-label="Modelo a substituir"></select>
+<button id="fixModel">Substituir modelo…</button>
+<small id="fixHint">Selecione um GLB próprio ou um BMD v10 com as texturas. Aplica a todas as ocorrências do tipo.</small>
+<input id="fixFiles" hidden type="file" multiple>
+<button id="issues">Baixar relatório</button>
 <button id="partialGLB" hidden>Baixar GLB parcial…</button>
+</section>
 <div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
 <div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
 <label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
-<button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
+<label style="display:flex;margin:6px 0"><input id="water" type="checkbox"> Animar água (estimativa)</label><button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
 <div class="head"><h2>Hierarquia</h2><span id="count" class="mono"></span></div>
 <input id="filter" type="search" placeholder="Filtrar objetos" aria-label="Filtrar objetos">
 <label><input type="checkbox" id="bones"> Mostrar esqueleto</label><div id="tree"></div>
@@ -9194,9 +9206,10 @@ async function validate(scene,step=async()=>{}){
     const tracks=a.channels.map(ch=>{
       const s=a.samplers[ch.sampler],path=ch.target.path,node=ch.target.node,t=data[s?.input],v=data[s?.output];
       const pointer=ch.target.extensions?.KHR_animation_pointer?.pointer;
-      const prop=path==='pointer'&&/^\/materials\/(\d+)\/(emissiveFactor|pbrMetallicRoughness\/(baseColorFactor|metallicFactor|roughnessFactor))$/.exec(pointer);
+      const prop=path==='pointer'&&/^\/materials\/(\d+)\/(emissiveFactor|pbrMetallicRoughness\/(baseColorFactor|metallicFactor|roughnessFactor|baseColorTexture\/extensions\/KHR_texture_transform\/offset))$/.exec(pointer);
       if(path==='pointer'){
         need(prop&&node===undefined&&g.materials[+prop[1]]&&g.extensionsUsed?.includes('KHR_animation_pointer'),'Canal não suportado no clipe '+i+' • '+pointer);
+        if(prop[3]?.endsWith('/offset'))need(finite(g.materials[+prop[1]].pbrMetallicRoughness?.baseColorTexture?.extensions?.KHR_texture_transform?.offset,2),'Transformação UV ausente');
         warnings.add('Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • '+pointer);
       }else need(seen.has(node)&&!g.nodes[node].matrix&&['rotation','translation','scale','weights'].includes(path),'Alvo de animação não suportado no clipe '+i+' • '+path);
       const key=prop?pointer:node+'/'+path;
@@ -9204,7 +9217,7 @@ async function validate(scene,step=async()=>{}){
       need(t?.type==='SCALAR'&&t.componentType===5126&&v&&['LINEAR','STEP','CUBICSPLINE'].includes(s.interpolation??'LINEAR'),'Amostragem inválida');
       const morph=path==='weights'?(g.meshes[g.nodes[node].mesh]?.primitives[0]?.targets?.length??0):1;
       need(v.componentType===5126,'Canal exige valores float • '+key);
-      need(v.count===t.count*morph*(s.interpolation==='CUBICSPLINE'?3:1)&&v.type===(prop?(prop[2]==='emissiveFactor'?'VEC3':prop[3]==='baseColorFactor'?'VEC4':'SCALAR'):path==='rotation'?'VEC4':path==='weights'?'SCALAR':'VEC3'),'Canal incompatível');
+      need(v.count===t.count*morph*(s.interpolation==='CUBICSPLINE'?3:1)&&v.type===(prop?(prop[2]==='emissiveFactor'?'VEC3':prop[3]==='baseColorFactor'?'VEC4':prop[3]?.endsWith('/offset')?'VEC2':'SCALAR'):path==='rotation'?'VEC4':path==='weights'?'SCALAR':'VEC3'),'Canal incompatível');
       for(let j=0;j<t.count;j++){
         need(t.get(j)>=0&&(!j||t.get(j)>t.get(j-1)),'Tempo de animação inválido');
         if(path==='rotation'){
@@ -9365,16 +9378,22 @@ async function bmdMaterial(ctx,folder,file){
   if(ctx.shared)paths.push(...options.map(f=>ctx.shared+f));
   const tex=await lookup(paths,ctx.partial);
   if(tex&&ctx.shared&&tex.name.toLowerCase().startsWith(ctx.shared.toLowerCase()))ctx.sharedUsed.add(tex.name.split('/').at(-1));
-  if(!tex){
-    ctx.markMissing(folder+base,'texture',{alternatives:options});
+  if(tex&&materials.has(tex.name))return materials.get(tex.name);
+  let img,problem;
+  if(tex){
+    try{img=await decodeLegacyImage(tex.bytes,tex.name);}
+    catch(e){
+      if(!ctx.partial||!ctx.shared)throw Error(base+' • '+e.message);
+      problem=e.message;
+    }
+  }
+  if(!img){
+    ctx.markMissing(tex?.name??folder+base,'texture',{material:b.g.materials.length,alternatives:options,...(problem?{reason:problem}:{})});
     const mat=b.g.materials.push({name:'Ausente '+base,doubleSided:true,
       pbrMetallicRoughness:{baseColorFactor:[1,0,.7,1],metallicFactor:0,roughnessFactor:1},extras:{missingTexture:true}})-1;
     materials.set(key,mat);
     return mat;
   }
-  if(materials.has(tex.name))return materials.get(tex.name);
-  let img;
-  try{img=await decodeLegacyImage(tex.bytes,tex.name);}catch(e){throw Error(base+' • '+e.message);}
   const tga=img.mime==='image/tga';
   const index=b.image(stem,tga?await encodePNG(img.w,img.h,img.data):img.bytes,tga?'image/png':img.mime);
   let mode='OPAQUE';
@@ -9387,10 +9406,22 @@ async function bmdMaterial(ctx,folder,file){
   materials.set(tex.name,material);return material;
 }
 
+// Classify only failures before the scene builder has been modified.
+// Budgets, I/O, path ambiguity and cancellation still abort the operation.
+class ModelInputError extends Error{}
 async function prepareModel(ctx,name,bytes,keepSkeleton=false){
   const {b,fps}=ctx;
   const folder=name.slice(0,name.lastIndexOf('/')+1),label=name.slice(folder.length).replace(/\.bmd$/i,'');
-  const {parts,bones,actions,bind,jointLocal}=parseBmd(bytes);
+  let parsed;
+  try{
+    parsed=parseBmd(bytes);
+    for(const part of parsed.parts)if(part.texture){
+      need(part.uv.length,'Textura sem UV • '+label);
+      const leaf=cleanPath(part.texture.replaceAll('\\','/').split('/').at(-1));
+      need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(leaf),'Referência de textura inválida • '+leaf);
+    }
+  }catch(e){throw new ModelInputError(e.message);}
+  const {parts,bones,actions,bind,jointLocal}=parsed;
   const animated=actions.some(a=>a.frames>1)||actions.length>1;
   const rigidRoot=parts.some(p=>p.positions.some(v=>v.joint<0));
   const rigged=!!bones.length&&(animated||keepSkeleton);
@@ -9470,6 +9501,116 @@ async function prepareModel(ctx,name,bytes,keepSkeleton=false){
 
 
 
+// Optional, author-supplied data. No rules are inferred from proprietary ATT files.
+async function worldProfile(ctx,folder){
+  const file=await ctx.lookup([folder+ctx.stem+'.awc.json'],true);
+  let doc={};
+  if(file){
+    need(file.bytes.length<=65536,'Perfil de terreno acima de 64 KiB');
+    doc=JSON.parse(txt(file.bytes));need(doc?.format==='awc-world/1','Perfil de terreno desconhecido');
+  }
+  const zones=doc.zones??[],effects=doc.effects??[];
+  need(Array.isArray(zones)&&zones.length<=64&&Array.isArray(effects)&&effects.length<=8,'Perfil de terreno fora dos limites');
+  const cells=new Uint8Array(65536);
+  const rules=zones.map(({x,y,width,height,navigation='inherit',collision='complex'},i)=>{
+    need([x,y,width,height].every(Number.isInteger)&&x>=0&&y>=0&&width>0&&height>0&&x+width<=256&&y+height<=256&&
+      ['inherit','ignore','block'].includes(navigation)&&['none','simple','complex','inherit'].includes(collision),'Região de terreno inválida • '+i);
+    for(let v=y;v<y+height;v++)for(let u=x;u<x+width;u++){
+      need(!cells[v*256+u],'Regiões sobrepostas');cells[v*256+u]=i+1;
+    }
+    return {x,y,width,height,navigation,collision};
+  });
+  const unique=new Set();
+  const flows=effects.map(({tile,cycles=[1,0],seconds=8,opacity=.45,glow=0})=>{
+    need(Number.isInteger(tile)&&tile>=0&&tile<30&&!unique.has(tile)&&Array.isArray(cycles)&&cycles.length===2&&
+      cycles.every(x=>Number.isInteger(x)&&Math.abs(x)<=16)&&Number.isFinite(seconds)&&seconds>=.25&&seconds<=600&&
+      [opacity,glow].every(x=>Number.isFinite(x)&&x>=0&&x<=1),'Efeito de piso inválido');
+    unique.add(tile);return {tile,cycles,seconds,opacity,glow};
+  });
+  if(ctx.water&&!unique.has(5))flows.push({tile:5,cycles:[1,0],seconds:8,opacity:.45,glow:0,estimated:true});
+  return {cells,rules,flows};
+}
+
+function surfaceMeshes(b,geom,material,meta,profile){
+  const {cells,rules}=profile;
+  if(rules.length)meta.zones=rules;
+  const groups=Array.from({length:rules.length+1},()=>[]);
+  for(let i=0;i<65536;i++){
+    const cell=(255-(i>>8))*256+(i%256);
+    groups[cells[cell]].push(i);
+  }
+  for(const [index,list] of groups.entries()){
+    if(!list.length)continue;
+    const id=index?'region_'+index:'terrain',rule=rules[index-1];
+    const geo=rules.length?{p:[],uv:[],n:[],i:[]}:geom;
+    if(rules.length){
+      const indices=new Map();
+      for(const tile of list)for(let k=0;k<6;k++){
+        const v=geom.i[tile*6+k];
+        if(!indices.has(v)){
+          indices.set(v,indices.size);
+          geo.p.push(...geom.p.slice(3*v,3*v+3));geo.n.push(...geom.n.slice(3*v,3*v+3));
+          geo.uv.push(geom.uv[v*2],geom.uv[v*2+1]);
+        }
+        geo.i.push(indices.get(v));
+      }
+    }
+    b.node(id,{name:index?'Região '+index:'Terreno',mesh:b.mesh(index?id:'Terrain',geo,material),translation:[128,0,-128]},null,
+      {terrain:index?{zone:rule}:meta,collision:rule?.collision??'complex',navigation:rule?.navigation??'inherit'});
+  }
+}
+
+// Use the same heights, triangles and layer weights as the terrain. Keep the
+// baked base underneath so non-animating importers still show a textured floor.
+async function surfaceMotion(ctx,map,tiles,geom,meta,profile){
+  const {b}=ctx,g=b.g;
+  for(const effect of profile.flows){
+    const {tile,cycles,seconds,opacity,glow}=effect,img=tiles.get(tile);
+    if(!img||img.placeholder){ctx.warnings.push('Sem superfície para animar • piso '+tile);continue;}
+    const geo={p:[],n:[],uv:[],i:[]},col=[];
+    for(let i=0;i<65536;i++){
+      const base=map.base[i],over=map.over[i];
+      if(base!==tile&&over!==tile)continue;
+      const x=i%256,y=i>>8,z=255-y;
+      const weights=[[0,1],[1,1],[0,0],[1,0]].map(([du,dv])=>{
+        const f=over===255?0:map.blend[Math.min(255,y+dv)*256+Math.min(255,x+du)]/255;
+        return (base===tile?1-f:0)+(over===tile?f:0);
+      });
+      if(!weights.some(n=>n>0))continue;
+      const first=geo.p.length/3;
+      for(let j=0;j<4;j++){
+        const u=x+(j%2),v=z+(j>>1),n=(v*257+u)*3;
+        geo.p.push(geom.p[n],geom.p[n+1]+.008,geom.p[n+2]);
+        geo.n.push(...geom.n.slice(n,n+3));geo.uv.push(u*64/img.w,(256-v)*64/img.h);
+        col.push(1,1,1,weights[j]);
+      }
+      geo.i.push(first,first+2,first+1,first+2,first+3,first+1);
+    }
+    if(!geo.i.length)continue;
+    const name='Fluxo_'+tile,tex=b.image(name,await encodePNG(img.w,img.h,img.data));
+    const material=g.materials.push({name,doubleSided:true,alphaMode:'BLEND',emissiveFactor:[0,0,0],
+      pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.45,baseColorFactor:[1,1,1,opacity],
+        baseColorTexture:{index:tex,extensions:{KHR_texture_transform:{offset:[0,0]}}}}})-1;
+    const mesh=b.mesh(name,geo,material);
+    g.meshes[mesh].primitives[0].attributes.COLOR_0=b.accessor(col,'VEC4');
+    b.node('flow_'+tile,{name,mesh,translation:[128,0,-128]},null,{navigation:'ignore',collision:'none'});
+    const clip={name,samplers:[],channels:[],extras:{loop:true,action:0}};
+    const curve=(key,times,values,kind)=>{
+      const input=b.accessor(times,'SCALAR',5126,null,true),output=b.accessor(values,kind,5126,null);
+      const sampler=clip.samplers.push({input,output,interpolation:'LINEAR'})-1;
+      const pointer='/materials/'+material+'/'+key;
+      clip.channels.push({sampler,target:{path:'pointer',extensions:{KHR_animation_pointer:{pointer}}}});
+    };
+    curve('pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/offset',[0,seconds],[0,0,...cycles],'VEC2');
+    if(glow)curve('emissiveFactor',[0,seconds/2,seconds],[0,0,0,glow,glow,glow,0,0,0],'VEC3');
+    (g.animations??=[]).push(clip);
+    g.extensionsUsed=[...new Set([...(g.extensionsUsed??[]),'KHR_texture_transform','KHR_animation_pointer'])];
+    (meta.effects??=[]).push({...effect,material,clip:name});
+    ctx.warnings.push('Fluxo UV '+(effect.estimated?'estimado':'autoral')+' • piso '+tile+'. Confira o movimento no destino.');
+  }
+}
+
+
 // A valid map can be selected without its folders in a sandboxed browser.
 // Keep these recoverable requests distinct from malformed or unsupported input.
 class MapFolderRequest extends Error{
@@ -9542,9 +9683,17 @@ function sample(img,x,y){
 }
 async function terrain(ctx,folder,map){
   const {b,lookup,step,quality}=ctx;
+  const profile=await worldProfile(ctx,folder);
   const elev=heights((await lookup([folder+'TerrainHeight.ozb',folder+'TerrainHeight.bmp'])).bytes);
   const light=await lookup([folder+'TerrainLight.ozj',folder+'TerrainLight.jpg',folder+'TerrainLight.png'],true);
-  const lighting=light?await decodeLegacyImage(light.bytes,light.name):null;
+  let lighting=null;
+  if(light){
+    try{lighting=await decodeLegacyImage(light.bytes,light.name);}
+    catch(e){
+      if(!ctx.partial)throw e;
+      ctx.markMissing(light.name,'lightmap',{reason:e.message});
+    }
+  }
   const needed=new Set(),tiles=new Map();
   need(!map.base.includes(255),'Camada base com tile ausente');
   // Skip a layer only when all four blend corners make its contribution zero.
@@ -9558,12 +9707,17 @@ async function terrain(ctx,folder,map){
     if(sum>0)needed.add(over);
   }
   for(const k of needed){
-    const stem=tileName(k);
-    const src=await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext),ctx.partial);
-    if(src)tiles.set(k,await decodeLegacyImage(src.bytes,src.name));
-    else{
-      ctx.markMissing(folder+stem,'tile',{tile:k});
-      tiles.set(k,{w:1,h:1,data:Uint8Array.of(255,0,210,255)});
+    const stem=k<=29?tileName(k):null;
+    if(!stem)need(ctx.partial,'ID de piso não mapeado • '+k);
+    const src=stem?await lookup(['.ozj','.jpg','.png','.ozt','.tga'].map(ext=>folder+stem+ext),ctx.partial):null;
+    let problem=stem?null:'ID de piso não mapeado';
+    if(src){
+      try{tiles.set(k,await decodeLegacyImage(src.bytes,src.name));}
+      catch(e){if(!ctx.partial)throw e;problem=e.message;}
+    }
+    if(!tiles.has(k)){
+      ctx.markMissing(src?.name??folder+(stem??'piso '+k),'tile',{tile:k,...(problem?{reason:problem}:{})});
+      tiles.set(k,{placeholder:true,w:1,h:1,data:Uint8Array.of(255,0,210,255)});
     }
   }
   const res=quality*256,rgba=new Uint8Array(res*res*4);
@@ -9591,9 +9745,15 @@ async function terrain(ctx,folder,map){
   const geom=plane(256,256,256,256,(x,z)=>.015*elev[Math.min(255,256-z)*256+Math.min(x,255)]);
   for(let i=1;i<geom.uv.length;i+=2)geom.uv[i]=1-geom.uv[i];
   const meta={type:'mesh',grid:[256,256],layers:2,tiles:needed.size,lightmap:!!lighting,bakedPixels:res,texelsPerTile:quality};
-  b.node('terrain',{name:'Terreno',mesh:b.mesh('Terrain',geom,material),translation:[128,0,-128]},null,{terrain:meta,collision:'complex'});
+  surfaceMeshes(b,geom,material,meta,profile);
+  await surfaceMotion(ctx,map,tiles,geom,meta,profile);
   return meta;
 }
+
+function issueLabel(m){
+  return (m.reason?'Incompatível ':'Falta ')+m.path+(m.count?' • tipo '+m.type+' • '+m.count+' ocorrência(s)':'')+(m.reason?' • '+m.reason:'');
+}
+const partialLabel=n=>'Prévia parcial • '+n+' pendência(s). Modelos indisponíveis ficam sem malha. Texturas ausentes aparecem em magenta.';
 
 // Exactly one selected input. No replacement of a rejected file by its neighbour.
 async function legacy(name,bytes,read){
@@ -9620,9 +9780,9 @@ async function legacy(name,bytes,read){
   const partial=read.allowPartial===true;
   const markMissing=(path,kind,detail={})=>{
     missingResources.push({path,kind,...detail});
-    warnings.push('Falta '+path+(detail.count?' • tipo '+detail.type+' • '+detail.count+' ocorrência(s)':''));
+    warnings.push(issueLabel(missingResources.at(-1)));
   };
-  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing};
+  const ctx={b,models,materials,step,quality,fps,lookup,partial,markMissing,warnings,stem:file.slice(0,-4),water:read.water===true};
   const meta={entry:file,format:'bmd10',models,fpsAssumed:fps};
   if(/\.bmd$/i.test(file)){
     const model=await prepareModel(ctx,name,bytes,true);
@@ -9647,18 +9807,18 @@ async function legacy(name,bytes,read){
     }
     ctx.shared=match[1]+'Item/';
     ctx.sharedUsed=new Set();
-    const definitions=new Map(),missing=[];
+    const definitions=new Map(),counts=new Map();
+    for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
+    const unresolved=(type,path,info={})=>{
+      markMissing(path,'model',{type,count:counts.get(type),...info});
+      meta.unresolvedPlacements=(meta.unresolvedPlacements??0)+counts.get(type);
+    };
     for(const type of types){
       const found=await lookup(objectFiles(number,type).map(n=>siblings+n),true);
-      if(!found)missing.push(type);else definitions.set(type,found);
+      if(found)definitions.set(type,found);
+      else unresolved(type,siblings+objectFiles(number,type)[0],{code:'missing',alternatives:objectFiles(number,type)});
     }
-    if(missing.length){
-      const counts=new Map();
-      for(const {type}of placements)counts.set(type,(counts.get(type)??0)+1);
-      for(const type of missing)markMissing(siblings+objectFiles(number,type)[0],'model',{type,count:counts.get(type)});
-      need(partial,warnings.slice(0,20).join('\n'));
-      meta.unresolvedPlacements=missing.reduce((sum,type)=>sum+counts.get(type),0);
-    }
+    need(partial||!meta.unresolvedPlacements,warnings.slice(0,20).join('\n'));
     await step('Lendo a altura e as camadas',8);
     meta.format='world0';meta.world=number;meta.placements=placements.length;
     meta.terrain=await terrain(ctx,folder,layers);
@@ -9669,25 +9829,36 @@ async function legacy(name,bytes,read){
       try{
         const model=await prepareModel(ctx,entry.name,entry.bytes);
         model.summary.type=type;definitions.set(type,model);
-      }catch(e){throw Error(entry.name+' • '+e.message);}
+      }catch(e){
+        if(!partial||!(e instanceof ModelInputError))throw Error(entry.name+' • '+e.message);
+        const bytes=entry.bytes;
+        const version=bytes.length>=4&&bytes[0]===66&&bytes[1]===77&&bytes[2]===68?bytes[3]:null;
+        const code=version!==null&&version!==10?'unsupported':'invalid';
+        definitions.delete(type);
+        unresolved(type,entry.name,{code,version,reason:e.message});
+      }
     }
     for(const [i,p] of placements.entries()){
       const {type,...trs}=p;
       if(i%256===0)await step('Instâncias '+(i+1)+' / '+placements.length,83);
       const id='obj_'+String(i+1).padStart(5,'0'),model=definitions.get(type);
       if(model)model.instantiate(id,trs,{objectType:type});
-      else b.node(id,{name:'Ausente '+objectFiles(number,type)[0]+' '+id,...trs},null,{objectType:type,missingModel:true});
+      else b.node(id,{name:'Pendente '+type+' '+id,...trs},null,{objectType:type,missingModel:true});
+    }
+    for(const issue of missingResources)if(issue.kind==='texture'){
+      issue.affectedTypes=[...definitions].filter(([,model])=>b.g.meshes[model.mesh].primitives.some(p=>p.material===issue.material))
+        .map(([type])=>({type,count:counts.get(type)}));
     }
     if(ctx.sharedUsed.size){
       meta.sharedItemTextures=[...ctx.sharedUsed];
       warnings.push('Texturas resolvidas na pasta Item do mesmo projeto • '+meta.sharedItemTextures.join(', '));
     }
-    warnings.push('Terreno em malha com duas camadas compostas. ATT, água dinâmica, efeitos e regras do cliente não foram traduzidos.');
+    warnings.push('Terreno em malha com duas camadas compostas. ATT e efeitos específicos do cliente não são interpretados automaticamente.');
     if(!meta.terrain.lightmap)warnings.push('Sem TerrainLight compatível, usado apenas o piso.');
   }
   if(missingResources.length){
     meta.incomplete=true;meta.missing=missingResources;
-    warnings.unshift('Prévia parcial • '+missingResources.length+' recurso(s) ausente(s). Modelos ausentes ficam sem malha. Texturas ausentes aparecem em magenta.');
+    warnings.unshift(partialLabel(missingResources.length));
   }
   if(b.g.animations?.length)warnings.push('Clipes BMD a '+fps+' Hz presumidos. A velocidade e a repetição do cliente devem ser conferidas.');
   if(models.some(m=>m.lockedTranslations))warnings.push('Translação bloqueada preservada no manifesto, sem aplicação de root motion.');
@@ -9696,6 +9867,124 @@ async function legacy(name,bytes,read){
   return b.finish();
 }
 
+
+
+// Append shared glTF data once. The replacement's hierarchy, skins and animation
+// targets are private to each anchor, so different placements can keep their TRS.
+async function replaceModel(scene,type,asset,name,step){
+  const before=scene.g.extras?.awcImport;
+  const issue=before?.missing?.find(x=>x.kind==='model'&&x.type===type);
+  need(issue&&Number.isSafeInteger(type),'O tipo escolhido não tem modelo pendente • '+type);
+  const info=await validate(asset,step);
+  need(info.instances>0&&!info.source?.incomplete&&info.source?.format!=='world0','Escolha um modelo completo, não um mapa ou prévia parcial.');
+  const src=asset.g;
+  const supported=['KHR_lights_punctual','KHR_materials_unlit','KHR_materials_emissive_strength','KHR_texture_transform','KHR_animation_pointer'];
+  need([...(src.extensionsRequired??[]),...(src.extensionsUsed??[])].every(e=>supported.includes(e)),'Extensão não suportada no substituto');
+  need(!src.nodes.some(n=>n.camera!==undefined),'Remova as câmeras do modelo de substituição.');
+  const match=n=>awc(n).missingModel===true&&awc(n).objectType===type;
+  const count=scene.g.nodes.filter(match).length;
+  need(count===issue.count&&count>0,'Os marcadores mudaram. Desfaça a exclusão ou reabra o mapa.');
+  need(scene.g.nodes.length+src.nodes.length*count<=MAX_NODES,'Substituição excede o limite de nós.');
+  const g=structuredClone(scene.g),meta=g.extras.awcImport,b=new Builder(g);
+  b.bytes(scene.bin);
+  const start=b.bytes(asset.bin);
+  const offsets={};
+  for(const key of ['bufferViews','accessors','images','textures','samplers','materials','meshes']){
+    offsets[key]=g[key]?.length??0;
+    if(src[key]?.length)g[key]=(g[key]??[]).concat(structuredClone(src[key]));
+  }
+  const added=key=>(g[key]??[]).slice(offsets[key]);
+  for(const view of added('bufferViews'))view.byteOffset=(view.byteOffset??0)+start;
+  for(const a of added('accessors'))a.bufferView+=offsets.bufferViews;
+  for(const image of added('images'))image.bufferView+=offsets.bufferViews;
+  for(const t of added('textures')){
+    t.source+=offsets.images;
+    if(t.sampler!==undefined)t.sampler+=offsets.samplers;
+  }
+  for(const mat of added('materials')){
+    const p=mat.pbrMetallicRoughness??{};
+    for(const ref of [p.baseColorTexture,p.metallicRoughnessTexture,mat.normalTexture,mat.occlusionTexture,mat.emissiveTexture])
+      if(ref)ref.index+=offsets.textures;
+  }
+  for(const mesh of added('meshes'))for(const prim of mesh.primitives){
+    if(prim.indices!==undefined)prim.indices+=offsets.accessors;
+    if(prim.material!==undefined)prim.material+=offsets.materials;
+    for(const attrs of [prim.attributes,...(prim.targets??[])])for(const key of Object.keys(attrs))attrs[key]+=offsets.accessors;
+  }
+  for(const key of ['extensionsRequired','extensionsUsed'])if(src[key]?.length)g[key]=[...new Set([...(g[key]??[]),...src[key]])];
+  const lights=src.extensions?.KHR_lights_punctual?.lights??[];
+  const lightStart=g.extensions?.KHR_lights_punctual?.lights?.length??0;
+  if(lights.length){
+    g.extensions??={};
+    const ext=g.extensions.KHR_lights_punctual??={lights:[]};
+    ext.lights=ext.lights.concat(structuredClone(lights));
+  }
+  const clips=(src.animations??[]).map((clip,i)=>{
+    const copy=structuredClone(clip);
+    copy.name='Tipo'+type+'_'+(clip.name||'Ação_'+i);
+    copy.extras??={};copy.extras.action??=i;
+    if(Number.isInteger(copy.extras.sourceMesh))copy.extras.sourceMesh+=offsets.meshes;
+    for(const s of copy.samplers){s.input+=offsets.accessors;s.output+=offsets.accessors;}
+    copy.channels=[];
+    (g.animations??=[]).push(copy);
+    return copy;
+  });
+  const anchors=g.nodes.filter(match);
+  const ids=new Map(src.nodes.map((n,i)=>[awc(n).id,i]));
+  for(const [k,anchor] of anchors.entries()){
+    if(step&&k%256===0)await step('Vinculando tipo '+type,Math.floor(85*k/count));
+    const n0=g.nodes.length,s0=g.skins?.length??0,owner=awc(anchor);
+    const id=i=>'sub_'+type+'_'+k+'_'+i;
+    delete owner.missingModel;owner.replacement=name;
+    anchor.name='Tipo '+type+' • '+name+' • '+owner.id;
+    delete owner.displayName;
+    for(const [i,n] of src.nodes.entries()){
+      const child=structuredClone(n),m=awc(child);
+      m.id=id(i);m.objectType=type;
+      m.displayName??=n.name;child.name=m.id+'_'+n.name.slice(0,160);
+      if(m.transformOwner)m.transformOwner=id(ids.get(m.transformOwner));
+      if(m.owner)m.owner=owner.id;
+      if(child.children)child.children=child.children.map(j=>n0+j);
+      if(child.mesh!==undefined)child.mesh+=offsets.meshes;
+      if(child.skin!==undefined)child.skin+=s0;
+      if(child.extensions?.KHR_lights_punctual)child.extensions.KHR_lights_punctual.light+=lightStart;
+      g.nodes.push(child);
+    }
+    for(const i of rootNodes(src)){
+      // glTF applies a skinned mesh's transform through its joint hierarchy.
+      if(src.nodes[i].skin!==undefined)rootNodes(g).push(n0+i);
+      else (anchor.children??=[]).push(n0+i);
+    }
+    for(const skin of src.skins??[]){
+      const copy=structuredClone(skin);
+      copy.joints=skin.joints.map(j=>n0+j);
+      if(copy.skeleton!==undefined)copy.skeleton+=n0;
+      if(copy.inverseBindMatrices!==undefined)copy.inverseBindMatrices+=offsets.accessors;
+      (g.skins??=[]).push(copy);
+    }
+    for(const [i,clip] of clips.entries())for(const ch of src.animations[i].channels){
+      const copy=structuredClone(ch),target=copy.target;
+      if(target.path==='pointer'){
+        if(k)continue; // Shared material needs one curve, independent of instance count.
+        const ptr=target.extensions.KHR_animation_pointer;
+        ptr.pointer=ptr.pointer.replace(/^\/materials\/(\d+)/,(_,idx)=>'/materials/'+(+idx+offsets.materials));
+      }else target.node+=n0;
+      clip.channels.push(copy);
+    }
+  }
+  const remaining=meta.missing.filter(x=>x.kind!=='model'||x.type!==type);
+  meta.missing=remaining;meta.incomplete=remaining.length>0;
+  meta.unresolvedPlacements=remaining.filter(x=>x.kind==='model').reduce((n,x)=>n+x.count,0);
+  (meta.replacements??=[]).push({type,count,resource:name,original:issue,instancesPerPlacement:info.instances,clips:clips.map(c=>c.name)});
+  const oldIssues=new Set(before.missing.map(issueLabel));
+  g.extras.warnings=g.extras.warnings.filter(w=>!w.startsWith('Prévia parcial •')&&!oldIssues.has(w));
+  g.extras.warnings.unshift('Substituição manual • tipo '+type+' • '+name+' • '+count+' ocorrência(s). Confira escala, origem e animações.');
+  if(remaining.length)g.extras.warnings.unshift(partialLabel(remaining.length),...remaining.map(issueLabel));
+  g.extras.warnings=[...new Set([...g.extras.warnings,...info.warnings])];
+  const result=b.finish();
+  await validate(result,step);
+  return result;
+}
 
 
 const lines=a=>txt(a).split(/\r?\n/).map(l=>l.replace(/#.*/,'').trim().split(/\s+/));
@@ -9788,9 +10077,24 @@ async function openScene(name,read){
 
 
 const json=data=>utf(JSON.stringify(data,null,2)+'\n');
-async function exportPackage(scene,step,split=false){
+function pendingReport(g){
+  const source=g.extras?.awcImport??{};
+  const positions=[];
+  for(const node of g.nodes){
+    const m=awc(node);
+    if(!m.missingModel)continue;
+    positions.push({id:m.id,type:m.objectType,...(node.matrix?{matrix:node.matrix}:
+      {translation:node.translation??[0,0,0],rotation:node.rotation??[0,0,0,1],scale:node.scale??[1,1,1]})});
+  }
+  return {format:'aether-pending/1',incomplete:!!source.incomplete,world:source.world,entry:source.entry,
+    units:'m',basis:'RH_Y_UP',placements:source.placements,missing:source.missing??[],positions,
+    replacements:source.replacements??[]};
+}
+async function exportPackage(scene,step,split=false,allowPartial=false){
   const report=await validate(scene,step);
-  need(!report.source?.incomplete,'Prévia parcial. Complete os recursos antes de exportar o pacote.');
+  const incomplete=!!report.source?.incomplete;
+  need(!incomplete||allowPartial===true,'Prévia parcial. Confirme a exportação parcial ou complete os recursos.');
+  const status=incomplete?'partial':report.source?.replacements?.length?'substituted':'complete';
   const g=structuredClone(scene.g);
   const nodes=g.nodes.map((n,i)=>{
     const id=awc(n).id,label='AWC_'+id.replaceAll('-','_')+'__'+i;
@@ -9806,9 +10110,15 @@ async function exportPackage(scene,step,split=false){
   need(signatures(back.g)===signatures(scene.g)&&await digest(back.bin)===await digest(scene.bin),'Perda de geometria, pose ou animação no GLB');
   report.animationRoundtrip={clips:report.clips.length,channels:report.clips.reduce((n,c)=>n+c.tracks.length,0),binaryExact:true,verified:'GLB',enginePlayback:'NOT RUN'};
   const manifest={format:'aether-export',version:1,units:'m',basis:'RH_Y_UP',origin:[0,0,0],file:'scene.glb',sha256:await digest(bytes),
-    source:report.source,nodes,meshes:report.meshes,materials:report.materials,textures:report.textures,lights:report.lights,animations:report.clips};
-  const diagnostics={...report,bytes:bytes.length,limitations:['Terreno exportado como malha.','Colisão, navegação e visibilidade são metadados.','Verificar luz, transparência, sombras, materiais, clipes e PIE na Unreal.','Shaders específicos, VFX e retarget fora do perfil. Validar KHR_animation_pointer no destino.']};
+    status,incomplete,source:report.source,nodes,meshes:report.meshes,materials:report.materials,textures:report.textures,lights:report.lights,animations:report.clips};
+  const diagnostics={...report,status,incomplete,bytes:bytes.length,limitations:['Terreno exportado como malha.','Colisão, navegação e visibilidade são metadados.','Verificar luz, transparência, sombras, materiais, clipes e PIE na Unreal.','Shaders específicos, VFX e retarget fora do perfil. Validar KHR_animation_pointer no destino.']};
   const files={'scene.glb':bytes};
+  if(incomplete||report.source?.replacements?.length){
+    const issues=json(pendingReport(g));
+    manifest.dependencies={file:'pendencias.json',sha256:await digest(issues)};
+    files['pendencias.json']=issues;
+    if(incomplete)diagnostics.limitations.unshift('PACOTE PARCIAL. Consulte pendencias.json para posições sem malha e recursos indisponíveis.');
+  }
   if(split){
     // Same data and labels in both containers. No second pass through the importer.
     const doc=back.g;
@@ -9827,7 +10137,7 @@ function duplicate(g,index,id){
   const next=g.nodes.push(copy)-1;siblings.push(next);return next;
 }
 function removeNode(g,index){
-  need(g.nodes.length>1&&g.nodes[index].skin===undefined&&!awc(g.nodes[index]).helper&&!g.nodes[index].children?.length&&!g.skins?.some(s=>s.joints.includes(index)||s.skeleton===index)
+  need(g.nodes.length>1&&g.nodes[index].skin===undefined&&!awc(g.nodes[index]).missingModel&&!awc(g.nodes[index]).helper&&!g.nodes[index].children?.length&&!g.skins?.some(s=>s.joints.includes(index)||s.skeleton===index)
     &&!g.animations?.some(a=>a.channels.some(c=>c.target.node===index)),'Protegido por hierarquia, skin ou animação');
   const remap=i=>i>index?i-1:i, list=a=>a.filter(v=>v!==index).map(remap);
   g.nodes.splice(index,1);g.scenes[0].nodes=list(rootNodes(g));
@@ -10079,10 +10389,11 @@ function bindClips(){
       const mi=Number(track.pointer.split('/')[2]),property=track.pointer.split('/').at(-1);
       const anim=scene.g.animations[i],s=anim.samplers[anim.channels[j].sampler];
       const times=getData(scene,s.input),vals=getData(scene,s.output);
-      const source=scene.g.materials[mi],defaultVal=source[property]??source.pbrMetallicRoughness?.[property]??(property==='emissiveFactor'?[0,0,0]:property==='baseColorFactor'?[1,1,1,1]:1);
+      const source=scene.g.materials[mi],defaultVal=property==='offset'?source.pbrMetallicRoughness.baseColorTexture.extensions.KHR_texture_transform.offset:source[property]??source.pbrMetallicRoughness?.[property]??(property==='emissiveFactor'?[0,0,0]:property==='baseColorFactor'?[1,1,1,1]:1);
       const refs=[];
       model.scene.traverse(n=>{for(const mat of [n.material].flat())if(mat&&model.parser.associations.get(mat)?.materials===mi&&!refs.includes(mat))refs.push(mat);});
       const apply=v=>{for(const mat of refs){
+        if(property==='offset')mat.map?.offset.fromArray(v);
         if(property==='emissiveFactor')mat.emissive?.fromArray(v);
         if(property==='baseColorFactor'){mat.color.fromArray(v);mat.opacity=v[3];}
         if(property==='metallicFactor')mat.metalness=v[0];
@@ -10208,7 +10519,7 @@ function choose(i,scroll=false){
     row.append(c,document.createTextNode(mat.name),document.createElement('br'),note);$('materials').append(row);
   }
   if(!$('materials').children.length)$('materials').textContent='Sem malha neste nó';
-  $('remove').disabled=n.skin!==undefined||!!m.helper||!!n.children;
+  $('remove').disabled=n.skin!==undefined||!!m.missingModel||!!m.helper||!!n.children;
   $('clone').disabled=n.mesh===undefined||!!n.children||n.skin!==undefined;
 }
 
@@ -10317,7 +10628,7 @@ async function show(s,name,step,reset=true,index=0){
   syncOutput();
   say([!render?'Sem WebGL. Visor indisponível.':info.source?.incomplete?'Cena incompleta':'Cena validada',...info.warnings].join('\n'),!render||info.source?.incomplete);
 }
-const snapshot=()=>({g:scene.g,index:selected});
+const snapshot=()=>({g:scene.g,bin:scene.bin,index:selected});
 function edit(fn){
   if(!scene)return;
   perform(async step=>{
@@ -10330,21 +10641,30 @@ function historyMove(source,dest){
   if(!source.length)return;
   perform(async step=>{
     const old=snapshot(),target=source.at(-1);
-    await show({g:target.g,bin:scene.bin},$('filename').textContent,step,false,target.index);
+    await show({g:target.g,bin:target.bin},$('filename').textContent,step,false,target.index);
     source.pop();dest.push(old);dirty=true;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   });
 }
 let localFiles=new Map(),pendingMap,opening=null;
 function syncOutput(){
   const partial=report?.source?.incomplete,notice=$('notice');
-  $('export').disabled=!scene||!!opening||!!partial;
-  $('save').disabled=!scene||!!opening||!!partial;
+  $('export').disabled=!scene||!!opening;
+  $('export').classList.toggle('partial',!!partial&&!opening);
+  $('export').textContent=partial&&!opening?'Exportar parcial ↓':'Exportar ↓';
+  $('save').disabled=!scene||!!opening;
+  const missingList=Array.isArray(report?.source?.missing)?report.source.missing:[];
+  const models=missingList.filter(m=>m?.kind==='model'&&typeof m.path==='string');
+  $('fixPanel').hidden=!partial||!!opening;
+  $('issueCount').textContent=missingList.length+' pendência(s)';
+  for(const id of ['fixType','fixModel','fixHint'])$(id).hidden=!models.length;
+  $('fixType').replaceChildren(...models.map(m=>new Option('Tipo '+m.type+' · '+m.path.split('/').at(-1)+' × '+m.count,m.type)));
+  if(models.length)$('fixType').value=String(models[0].type);
   $('partialGLB').hidden=!partial||!!opening;
   $('resume').hidden=!opening||!scene||!!pendingMap;
   notice.hidden=!opening&&!partial;
   const missing=report?.source?.unresolvedPlacements??0;
   notice.textContent=opening?'A cena exibida é a anterior. Abertura pendente • '+opening:
-    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Confira as faltas em Diagnóstico.':'';
+    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Exportação parcial disponível. Confira as pendências.':'';
 }
 function holdOutput(name){opening=name;syncOutput();}
 function stopLink(){
@@ -10398,7 +10718,7 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    read.allowPartial=true;
+    read.allowPartial=true;read.water=!!$('water').checked;
     try{
       if(files.size===1&&!main.includes('/')&&/\.bmd$/i.test(main)){
         const header=await read(main);
@@ -10471,7 +10791,7 @@ $('clone').onclick=()=>edit(g=>duplicate(g,selected,'copy_'+crypto.randomUUID().
 $('remove').onclick=()=>edit(g=>{removeNode(g,selected);return 0;});
 for(const key of ['collision','navigation','visible'])$(key).onchange=()=>edit(g=>{awc(g.nodes[selected])[key]=key==='visible'?$(key).checked:$(key).value;});
 $('verify').onclick=()=>perform(async step=>{
-  const r=await validate(scene,step);say(['✓ '+r.nodes+' nós · '+r.textures.length+' imagens · '+r.clips.length+' clipes',...r.warnings].join('\n'));
+  const r=await validate(scene,step);say([(r.source?.incomplete?'Prévia parcial • ':'✓ ')+r.nodes+' nós · '+r.textures.length+' imagens · '+r.clips.length+' clipes',...r.warnings].join('\n'));
 });
 $('grid').onclick=()=>{grid.visible=!grid.visible;$('grid').classList.toggle('on',grid.visible);};
 $('view').onchange=()=>setView($('view').selectedIndex);$('free').onclick=()=>setFree(!free);
@@ -10481,8 +10801,43 @@ $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pausar':'
 $('scrub').oninput=()=>{if(playing)$('play').click();seek(Number($('scrub').value));};
 $('save').onclick=()=>perform(async step=>{
   await validate(scene,step);const out=workFile(scene);need(out.length<=MAX,'Projeto acima de 128 MiB');await step('Salvando',98);
-  download('mapa.aether-scene.json',out,'application/json');dirty=false;
+  download(report.source?.incomplete?'mapa-PARCIAL.aether-scene.json':'mapa.aether-scene.json',out,'application/json');dirty=false;
 });
+$('issues').onclick=()=>{
+  if(scene&&!opening)download('pendencias.json',new TextEncoder().encode(JSON.stringify(pendingReport(scene.g),null,2)),'application/json');
+};
+$('fixModel').onclick=()=>{if(!job&&!opening)$('fixFiles').click();};
+$('fixFiles').onchange=e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length||job||opening)return;
+  return perform(async step=>{
+    const type=Number($('fixType').value),picked=selectionFiles(files);
+    const models=[...picked.keys()].filter(p=>/\.(glb|gltf|bmd|obj)$/i.test(p));
+    need(models.length===1,'Escolha um único modelo GLB, glTF, BMD v10 ou OBJ, junto das suas texturas e arquivos auxiliares.');
+    const name=models[0],cache=new Map();
+    let size=0;
+    const read=async path=>{
+      const f=picked.get(path);
+      need(f,'Também selecione o arquivo '+path);
+      if(!cache.has(path)){
+        size+=f.size;need(size<=MAX,'Modelo acima de 128 MiB');
+        cache.set(path,new Uint8Array(await f.arrayBuffer()));
+      }
+      return cache.get(path);
+    };
+    read.names=picked.keys();read.step=step;read.fps=Number($('fps').value||24);
+    const asset=await openScene(name,read);
+    const count=report.source.missing.find(m=>m.kind==='model'&&m.type===type)?.count;
+    need(count,'Tipo indisponível');
+    if(!confirm('Aplicar '+name+' às '+count+' ocorrência(s) do tipo '+type+'? A cena original em disco será preservada.'))return {status:'Substituição cancelada'};
+    const old=snapshot();
+    const next=await replaceModel(scene,type,asset,name.split('/').at(-1),step);
+    await show(next,$('filename').textContent,step,false,selected);
+    past.push(old);if(past.length>4)past.shift();future=[];dirty=true;
+    $('undo').disabled=false;$('redo').disabled=true;
+    return {status:report.source.incomplete?'Prévia parcial':'Modelo vinculado'};
+  });
+};
 $('partialGLB').onclick=()=>perform(async step=>{
   need(!opening&&report?.source?.incomplete,'Esta cena não é uma prévia parcial.');
   if(!confirm('Este GLB ficará incompleto. Pode conter objetos sem malha e texturas em magenta. Baixar somente para inspeção?'))return {status:'Prévia parcial'};
@@ -10492,10 +10847,17 @@ $('partialGLB').onclick=()=>perform(async step=>{
 });
 $('export').onclick=()=>perform(async step=>{
   need(!opening,'Volte à cena exibida ou carregue o novo arquivo antes de exportar.');
-  const files=await exportPackage(scene,step,$('format').value==='both');await step('Finalizando',99);
-  if($('format').value!=='glb')download('Aether-Unreal.zip',zipFiles(files),'application/zip');
-  else download('scene.glb',files['scene.glb'],'model/gltf-binary');
-  say('Pacote gerado · '+report.clips.length+' clipes preservados no GLB. Validar na Unreal.');
+  const partial=!!report.source?.incomplete,format=$('format').value;
+  if(partial){
+    const type=format==='glb'?'GLB parcial':'pacote parcial para a Unreal';
+    const msg='Exportar '+type+' de '+$('filename').textContent+'?\n'+(report.source.missing?.length??0)+' pendência(s), '+(report.source.unresolvedPlacements??0)+' objeto(s) sem malha. Texturas indisponíveis aparecem em magenta.\nOs recursos disponíveis e suas animações serão mantidos.';
+    if(!confirm(msg))return {status:'Exportação cancelada'};
+  }
+  const files=await exportPackage(scene,step,format==='both',partial);await step('Finalizando',99);
+  if(format!=='glb')download(partial?'Aether-Unreal-PARCIAL.zip':'Aether-Unreal.zip',zipFiles(files),'application/zip');
+  else download(partial?'AWC-PARCIAL.glb':'scene.glb',files['scene.glb'],'model/gltf-binary');
+  say([(partial?'Saída PARCIAL':'Saída gerada')+' · '+report.clips.length+' clipes no GLB. Validar na Unreal.',...report.warnings].join('\n'),partial);
+  return {status:partial?'Exportação parcial concluída':'✓ Pronto'};
 });
 $('cancel').onclick=()=>job?.abort();
 window.addEventListener('keydown',e=>{

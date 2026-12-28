@@ -130,16 +130,22 @@ export async function bmdMaterial(ctx,folder,file){
   if(ctx.shared)paths.push(...options.map(f=>ctx.shared+f));
   const tex=await lookup(paths,ctx.partial);
   if(tex&&ctx.shared&&tex.name.toLowerCase().startsWith(ctx.shared.toLowerCase()))ctx.sharedUsed.add(tex.name.split('/').at(-1));
-  if(!tex){
-    ctx.markMissing(folder+base,'texture',{alternatives:options});
+  if(tex&&materials.has(tex.name))return materials.get(tex.name);
+  let img,problem;
+  if(tex){
+    try{img=await decodeLegacyImage(tex.bytes,tex.name);}
+    catch(e){
+      if(!ctx.partial||!ctx.shared)throw Error(base+' • '+e.message);
+      problem=e.message;
+    }
+  }
+  if(!img){
+    ctx.markMissing(tex?.name??folder+base,'texture',{material:b.g.materials.length,alternatives:options,...(problem?{reason:problem}:{})});
     const mat=b.g.materials.push({name:'Ausente '+base,doubleSided:true,
       pbrMetallicRoughness:{baseColorFactor:[1,0,.7,1],metallicFactor:0,roughnessFactor:1},extras:{missingTexture:true}})-1;
     materials.set(key,mat);
     return mat;
   }
-  if(materials.has(tex.name))return materials.get(tex.name);
-  let img;
-  try{img=await decodeLegacyImage(tex.bytes,tex.name);}catch(e){throw Error(base+' • '+e.message);}
   const tga=img.mime==='image/tga';
   const index=b.image(stem,tga?await encodePNG(img.w,img.h,img.data):img.bytes,tga?'image/png':img.mime);
   let mode='OPAQUE';
@@ -152,10 +158,22 @@ export async function bmdMaterial(ctx,folder,file){
   materials.set(tex.name,material);return material;
 }
 
+// Classify only failures before the scene builder has been modified.
+// Budgets, I/O, path ambiguity and cancellation still abort the operation.
+export class ModelInputError extends Error{}
 export async function prepareModel(ctx,name,bytes,keepSkeleton=false){
   const {b,fps}=ctx;
   const folder=name.slice(0,name.lastIndexOf('/')+1),label=name.slice(folder.length).replace(/\.bmd$/i,'');
-  const {parts,bones,actions,bind,jointLocal}=parseBmd(bytes);
+  let parsed;
+  try{
+    parsed=parseBmd(bytes);
+    for(const part of parsed.parts)if(part.texture){
+      need(part.uv.length,'Textura sem UV • '+label);
+      const leaf=cleanPath(part.texture.replaceAll('\\','/').split('/').at(-1));
+      need(/\.(jpe?g|tga|ozj|ozt|png)$/i.test(leaf),'Referência de textura inválida • '+leaf);
+    }
+  }catch(e){throw new ModelInputError(e.message);}
+  const {parts,bones,actions,bind,jointLocal}=parsed;
   const animated=actions.some(a=>a.frames>1)||actions.length>1;
   const rigidRoot=parts.some(p=>p.positions.some(v=>v.joint<0));
   const rigged=!!bones.length&&(animated||keepSkeleton);

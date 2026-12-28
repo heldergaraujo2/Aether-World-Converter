@@ -46,6 +46,18 @@ test('MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa s
     for(const input of ['@data/World1/../Item/Vela.bmd','@data/Outro/Vela.bmd','@data/Item/tecido.OZT']){
       assert.equal((await rpc('tools/call',{name:'awc_validate',arguments:{input}})).result.isError,true);
     }
+    const src='@data/World1/Terrain.map';
+    await fs.writeFile(path.join(root,'Exemplos/Object1/Tree01.bmd'),Uint8Array.of(66,77,68,12));
+    for(const args of [{input:src,output:'Blocked'},{input:src,output:'Blocked',allowPartial:'true'},
+        {input:src,output:'Blocked',replacements:{0:'../bad.glb'}}])
+      assert.equal((await rpc('tools/call',{name:'awc_export',arguments:args})).result.isError,true);
+    const partial=await call('awc_export',{input:src,output:'Parcial',allowPartial:true});
+    assert.ok(partial.incomplete);assert.equal(partial.missing[0].version,12);
+    assert.ok((await call('awc_verify',{folder:'Parcial'})).incomplete);
+    assert.ok((await call('awc_validate',{input:src,allowPartial:true})).source.incomplete);
+    const repaired=await call('awc_export',{input:src,output:'Reparado',replacements:{0:'Exemplos/Item/Vela.bmd'}});
+    assert.equal(repaired.incomplete,false);
+    assert.equal((await call('awc_verify',{folder:'Reparado'})).status,'substituted');
     const a=await call('awc_animations',{input:'@lab'});
     assert.equal(a.clips.length,4);
     const first=await call('awc_export',{input:'@lab',output:'Portão 1'});

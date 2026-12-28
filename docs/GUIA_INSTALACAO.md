@@ -29,3 +29,14 @@ Perfil conservador de 128 MiB de entrada binária acumulada por carga, 2.048 rec
 
 Verifique o espaço e a política Storage-Guard do PC antes de gerar pacotes, derivados e cache da Unreal. O teste de espaço na CLI é uma verificação complementar. O piloto não mediu o custo do cache da Unreal. Nenhum instalador eleva privilégios. Para remover, feche o visor e guarde seus mapas e resultados em outra pasta antes de excluir apenas a cópia extraída do conversor.
 
+## Exportação com pendências
+
+Com Node.js 22+ em uma pasta do programa, aponte para os dados próprios e para um destino inexistente. Execute cada exemplo separadamente. A opção de substituição exige um arquivo próprio e o tipo de objeto, como o tipo 43. As aspas no argumento inteiro preservam espaços.
+
+```powershell
+node .\awc.mjs export ".\Data\World4\Terrain.map" ".\PacoteParcial" --allow-partial
+node .\awc.mjs verify ".\PacoteParcial"
+node .\awc.mjs export ".\Data\World4\Terrain.map" ".\PacoteRevisto" "--replace=43=.\Meus Modelos\Placa.glb"
+```
+
+Também é possível validar com `--allow-partial`, solicitar `--water` na conversão ou passar mais de uma opção `--replace` com tipos diferentes. O seletor do Windows oferece confirmação em erros recuperáveis. A abertura no editor HTML deixa **Exportar parcial** disponível quando a cena selecionada já foi lida.

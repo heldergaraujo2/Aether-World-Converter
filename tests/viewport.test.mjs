@@ -29,7 +29,7 @@ test('bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (rende
   const cleanCode=new Script(vendor);cleanCode.runInThisContext();
   globalThis.THREE.WebGLRenderer=class{setPixelRatio(){} setSize(){} render(){}};
   get('clips').value='-1';
-  const api=runInThisContext('(()=>{'+code+'\nreturn {get current(){return {job,scene,model,report,objects,materialTracks,skeletonView}},openFiles,select:choose,seek};})()');
+  const api=runInThisContext('(()=>{'+code+'\nreturn {get current(){return {job,scene,model,report,objects,materialTracks,skeletonView}},openFiles,select:choose,seek,capture:fn=>{download=fn;}};})()');
   const ready=async()=>{
     for(let i=0;i<200&&api.current.job;i++)await new Promise(res=>setTimeout(res,10));
     assert.equal(get('status').textContent,'✓ Pronto',get('log').textContent);
@@ -166,7 +166,7 @@ test('bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (rende
     assert.equal(get('export').disabled,true);
     await get('loadEntry').onclick();
     assert.equal(get('filename').textContent,name,get('log').textContent);
-    assert.equal(get('export').disabled,!!api.current.report.source.incomplete);
+    assert.equal(get('export').disabled,false);
   };
   for(const [name,count] of [['World1/Terrain.map',4],['World2/Terrain.map',5],['World2/Terrain2.map',3],
     ['World3/Terrain.map',6],['World4/Terrain.map',dense?9400:7]]){
@@ -190,7 +190,27 @@ test('bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (rende
   assert.match(get('log').textContent,/Object31\.bmd/);
   assert.equal(api.current.report.source.unresolvedPlacements,5);
   assert.equal(api.current.report.instances,3);
-  assert.equal(get('save').disabled,true);
+  assert.equal(get('save').disabled,false);
+  const downloads=[];
+  api.capture((name,buffer)=>downloads.push({name,bytes:Buffer.from(buffer)}));
+  get('format').value='zip';
+  globalThis.confirm=()=>false;
+  await get('export').onclick();assert.equal(downloads.length,0);
+  globalThis.confirm=()=>true;
+  await get('export').onclick();
+  assert.equal(downloads[0]?.name,'Aether-Unreal-PARCIAL.zip',get('log').textContent);
+  for(const key of ['scene.glb','manifest.json','report.json','pendencias.json'])assert.ok(downloads[0].bytes.includes(key));
+  get('issues').click();assert.equal(JSON.parse(downloads[1].bytes).positions.length,5);
+  assert.equal(get('fixType').value,'30');
+  const fixes=files.filter(f=>['Vela.bmd','tecido.OZT'].includes(f.name)&&f.webkitRelativePath.includes('/Item/'));
+  await get('fixFiles').onchange({target:{files:fixes,value:'selected'}});
+  assert.equal(get('status').textContent,'Modelo vinculado',get('log').textContent);
+  assert.equal(api.current.report.skins,7);assert.equal(api.current.report.clips.length,4);
+  api.seek(1/24);assert.ok(bone('sub_30_4_2').quaternion.x>.33);
+  assert.equal(get('fixPanel').hidden,true);
+  get('undo').click();await ready();assert.ok(api.current.report.source.incomplete);
+  get('redo').click();await ready();assert.ok(!api.current.report.source.incomplete);
+  await get('export').onclick();assert.equal(downloads[2].name,'Aether-Unreal.zip');
   const lone=new File([files.find(f=>f.name==='Vela.bmd')],'Vela.bmd');
   await api.openFiles([lone]);assert.equal(get('status').textContent,'Aguardando Item');
   await extra(files);await ready();
@@ -205,4 +225,9 @@ test('bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (rende
   await api.openFiles([single]);await extra(files);await ready();assert.equal(api.current.report.source.world,1);
   const loose2=new File([files.find(f=>f.webkitRelativePath==='Data/World2/Terrain.map')],'Terrain.map');
   await api.openFiles([loose2]);await extra(files);await ready();assert.equal(api.current.report.source.world,2);
+  const profile=new File([JSON.stringify({format:'awc-world/1',effects:[{tile:0,seconds:4,glow:.5}]})],'Terrain.awc.json');
+  Object.defineProperty(profile,'webkitRelativePath',{value:'Data/World1/Terrain.awc.json'});
+  await api.openFiles([...files,profile]);await pick('World1/Terrain.map');await ready();
+  const surface=bone('flow_0').material;
+  api.seek(2);assert.ok(Math.abs(surface.map.offset.x-.5)<1e-4);assert.ok(Math.abs(surface.emissive.r-.5)<1e-4);
 });

@@ -82,6 +82,7 @@ test('World4 • prévia com BMD, textura e piso ausentes mantém posição, sem
   const r=await validate(s);
   assert.equal(r.instances,2);assert.equal(r.source.unresolvedPlacements,2);
   assert.deepEqual(r.source.missing.map(x=>x.kind),['model','tile','texture']);
+  assert.deepEqual(r.source.missing[2].affectedTypes,[{type:30,count:1}]);
   const markers=s.g.nodes.filter(n=>n.extras.awc.missingModel);
   assert.equal(markers.length,2);assert.equal(markers[0].mesh,undefined);
   assert.deepEqual(markers[0].translation,[126,.25,-128]);

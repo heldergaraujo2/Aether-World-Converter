@@ -58,7 +58,10 @@ def execute(package):
     doc = json.loads((package / 'manifest.json').read_text(encoding='utf8'))
     checksum = hashlib.sha256(scene.read_bytes()).hexdigest()
     require(doc['format'] == 'aether-export' and doc['version'] == 1 and doc['sha256'] == checksum, 'SHA ou contrato inválido')
-    root = '/Game/AWC/Lab_' + checksum[:16]
+    incomplete = bool((doc.get('source') or {}).get('incomplete'))
+    require(bool(doc.get('incomplete')) == incomplete, 'Estado parcial inconsistente')
+    require(not incomplete or os.getenv('AWC_ALLOW_PARTIAL') == '1', 'Falta autorização para pacote parcial')
+    root = ('/Game/AWC/Partial_' if incomplete else '/Game/AWC/Lab_') + checksum[:16]
     level = root + '/Map_AWC'
     service = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
     actors = ue.get_editor_subsystem(ue.EditorActorSubsystem)
@@ -96,7 +99,7 @@ def execute(package):
     missing_materials = [key for key, item in inventory['found'].items()
                          if any(slot is None for slots in item['materials'] for slot in slots)]
     ok = bool(assets and inventory['found']) and not (inventory['duplicates'] or inventory['missing'] or missing_materials)
-    return dict(ok=ok, sha256=checksum, version=str(version), level=level, reused=reused, assets=len(assets),
+    return dict(ok=ok, incomplete=incomplete, pending=(doc.get('source') or {}).get('missing', []), sha256=checksum, version=str(version), level=level, reused=reused, assets=len(assets),
                 inventory=inventory, missing_materials=missing_materials, animation_assets=animations,
                 expected_clips=expected, PIE='NOT RUN', error=None if ok else 'Confira IDs e materiais no recibo')
 

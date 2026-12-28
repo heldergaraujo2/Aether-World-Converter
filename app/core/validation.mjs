@@ -130,9 +130,10 @@ export async function validate(scene,step=async()=>{}){
     const tracks=a.channels.map(ch=>{
       const s=a.samplers[ch.sampler],path=ch.target.path,node=ch.target.node,t=data[s?.input],v=data[s?.output];
       const pointer=ch.target.extensions?.KHR_animation_pointer?.pointer;
-      const prop=path==='pointer'&&/^\/materials\/(\d+)\/(emissiveFactor|pbrMetallicRoughness\/(baseColorFactor|metallicFactor|roughnessFactor))$/.exec(pointer);
+      const prop=path==='pointer'&&/^\/materials\/(\d+)\/(emissiveFactor|pbrMetallicRoughness\/(baseColorFactor|metallicFactor|roughnessFactor|baseColorTexture\/extensions\/KHR_texture_transform\/offset))$/.exec(pointer);
       if(path==='pointer'){
         need(prop&&node===undefined&&g.materials[+prop[1]]&&g.extensionsUsed?.includes('KHR_animation_pointer'),'Canal não suportado no clipe '+i+' • '+pointer);
+        if(prop[3]?.endsWith('/offset'))need(finite(g.materials[+prop[1]].pbrMetallicRoughness?.baseColorTexture?.extensions?.KHR_texture_transform?.offset,2),'Transformação UV ausente');
         warnings.add('Animação de material preservada no GLB. Conferir Interchange ou criar curva no destino • '+pointer);
       }else need(seen.has(node)&&!g.nodes[node].matrix&&['rotation','translation','scale','weights'].includes(path),'Alvo de animação não suportado no clipe '+i+' • '+path);
       const key=prop?pointer:node+'/'+path;
@@ -140,7 +141,7 @@ export async function validate(scene,step=async()=>{}){
       need(t?.type==='SCALAR'&&t.componentType===5126&&v&&['LINEAR','STEP','CUBICSPLINE'].includes(s.interpolation??'LINEAR'),'Amostragem inválida');
       const morph=path==='weights'?(g.meshes[g.nodes[node].mesh]?.primitives[0]?.targets?.length??0):1;
       need(v.componentType===5126,'Canal exige valores float • '+key);
-      need(v.count===t.count*morph*(s.interpolation==='CUBICSPLINE'?3:1)&&v.type===(prop?(prop[2]==='emissiveFactor'?'VEC3':prop[3]==='baseColorFactor'?'VEC4':'SCALAR'):path==='rotation'?'VEC4':path==='weights'?'SCALAR':'VEC3'),'Canal incompatível');
+      need(v.count===t.count*morph*(s.interpolation==='CUBICSPLINE'?3:1)&&v.type===(prop?(prop[2]==='emissiveFactor'?'VEC3':prop[3]==='baseColorFactor'?'VEC4':prop[3]?.endsWith('/offset')?'VEC2':'SCALAR'):path==='rotation'?'VEC4':path==='weights'?'SCALAR':'VEC3'),'Canal incompatível');
       for(let j=0;j<t.count;j++){
         need(t.get(j)>=0&&(!j||t.get(j)>t.get(j-1)),'Tempo de animação inválido');
         if(path==='rotation'){

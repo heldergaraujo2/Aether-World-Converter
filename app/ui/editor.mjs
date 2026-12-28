@@ -100,10 +100,11 @@ function bindClips(){
       const mi=Number(track.pointer.split('/')[2]),property=track.pointer.split('/').at(-1);
       const anim=scene.g.animations[i],s=anim.samplers[anim.channels[j].sampler];
       const times=getData(scene,s.input),vals=getData(scene,s.output);
-      const source=scene.g.materials[mi],defaultVal=source[property]??source.pbrMetallicRoughness?.[property]??(property==='emissiveFactor'?[0,0,0]:property==='baseColorFactor'?[1,1,1,1]:1);
+      const source=scene.g.materials[mi],defaultVal=property==='offset'?source.pbrMetallicRoughness.baseColorTexture.extensions.KHR_texture_transform.offset:source[property]??source.pbrMetallicRoughness?.[property]??(property==='emissiveFactor'?[0,0,0]:property==='baseColorFactor'?[1,1,1,1]:1);
       const refs=[];
       model.scene.traverse(n=>{for(const mat of [n.material].flat())if(mat&&model.parser.associations.get(mat)?.materials===mi&&!refs.includes(mat))refs.push(mat);});
       const apply=v=>{for(const mat of refs){
+        if(property==='offset')mat.map?.offset.fromArray(v);
         if(property==='emissiveFactor')mat.emissive?.fromArray(v);
         if(property==='baseColorFactor'){mat.color.fromArray(v);mat.opacity=v[3];}
         if(property==='metallicFactor')mat.metalness=v[0];
@@ -229,7 +230,7 @@ function choose(i,scroll=false){
     row.append(c,document.createTextNode(mat.name),document.createElement('br'),note);$('materials').append(row);
   }
   if(!$('materials').children.length)$('materials').textContent='Sem malha neste nó';
-  $('remove').disabled=n.skin!==undefined||!!m.helper||!!n.children;
+  $('remove').disabled=n.skin!==undefined||!!m.missingModel||!!m.helper||!!n.children;
   $('clone').disabled=n.mesh===undefined||!!n.children||n.skin!==undefined;
 }
 

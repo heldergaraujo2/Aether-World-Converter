@@ -38,4 +38,18 @@ Para usar os exemplos inclusos, no PowerShell da pasta do programa defina `$env:
 
 O último comando depende do laboratório Unreal 5.9. O formato opcional `both` acrescenta glTF e BIN ao GLB. Sem esse parâmetro a exportação mantém o pacote padrão. O leitor de `@data/` aceita somente um MAP imediato de WorldN ou BMD de Item ou ObjectN, com dependências na pasta correspondente. A área de trabalho isolada continua aceitando os demais formatos. O programa não grava em @data. Reserve a cópia do cliente comercial só a awc_scan. A validação, a prévia e a exportação exigem material próprio ou autorizado. O agente de teste gera seu próprio Data em work.
 
-O MCP responde com erro para arquivo desconhecido ou dependência obrigatória ausente. Não avance para importação nesse caso. `awc_verify` reabre a cena, valida os IDs, o hash e os clipes. Em pacotes duplos compara também o JSON e os bytes das duas variantes. `unreal: NOT RUN` é o estado da verificação de arquivo. Apenas o recibo do Editor pode confirmar a importação.
+Por padrão a conversão exige dependências compatíveis. `awc_verify` reabre a cena, valida IDs, hash e clipes. Também verifica o estado parcial e a correspondência de pendencias.json com o GLB. Em pacotes duplos compara os bytes das duas variantes. A verificação de arquivos deixa a Unreal como NOT RUN.
+
+## Pendências, modelos de substituição e água
+
+Com os arquivos autorais abaixo presentes na raiz work, use as chamadas de exemplo. Escolha pastas de saída novas.
+
+| Ferramenta | Argumentos |
+|---|---|
+| awc_validate | `{"input":"Data/World4/Terrain.map","allowPartial":true}` |
+| awc_export | `{"input":"Data/World4/Terrain.map","output":"Parcial04","allowPartial":true}` |
+| awc_verify | `{"folder":"Parcial04"}` |
+| awc_export | `{"input":"Data/World4/Terrain.map","output":"Revisto04","replacements":{"43":"MeusModelos/Placa.glb"},"water":true}` |
+| awc_import_unreal | `{"folder":"Parcial04","allowPartial":true}` |
+
+`allowPartial` precisa ser booleano e é necessário a cada operação de exportação ou importação parcial. Validação, animações e prévia também aceitam essa opção. `replacements` aceita até 64 pares de tipo numérico para arquivo próprio sob work. Não permite caminho absoluto nem travessia de diretório. Use `water` apenas para a estimativa opcional do piso 5. A leitura de modelos v12 não é nativa. O relatório identifica a versão. Não declare fidelidade a partir de uma substituição.

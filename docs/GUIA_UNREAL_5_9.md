@@ -2,6 +2,12 @@
 
 **Estado na entrega — NOT RUN.** O ambiente da implementação é Linux sem Unreal. O script Python foi verificado sintaticamente. As operações reais dependem de plugins e da API da build local. Nunca aponte para Age of Aether.
 
+## Pacote parcial
+
+Extraia `Aether-Unreal-PARCIAL.zip` em uma pasta nova. Confira `pendencias.json`. Para inspeção manual em um nível vazio de AWCLab use **File → Import Into Level** e selecione somente `scene.glb`. O GLB parcial contém o terreno disponível e os recursos reconhecidos. Nós sem malha podem não aparecer como atores. Use o relatório para conferir posições. Confira separadamente as animações de esqueletos, morphs, transformações e materiais. Fluxo UV e emissão podem precisar de um material com Panner e curvas na Unreal. Confira `source.terrain.effects` no manifesto.
+
+Para a automação, a autorização parcial é independente na importação. `node awc.mjs unreal ".\PastaExtraida" --allow-partial` ou `awc_import_unreal` com `allowPartial` verdadeiro envia o pacote ao projeto AWCLab configurado. O importador usa a pasta `/Game/AWC/Partial_<hash>` e marca as pendências no recibo. O modo estrito continua como padrão. A presença de um recibo de importação não confirma o teste de PIE.
+
 ## Caminho automatizado
 
 Use Node.js 22+ na pasta do conversor. Ajuste apenas os caminhos. Verifique o espaço livre e as políticas de armazenamento. Não mantenha o laboratório aberto durante a chamada. O primeiro comando serve como exemplo de configuração para um editor já instalado.

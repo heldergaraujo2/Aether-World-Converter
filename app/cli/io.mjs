@@ -4,7 +4,8 @@ import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {openScene} from '../core/importers.mjs';
 import {validate} from '../core/validation.mjs';
-import {exportPackage} from '../core/export.mjs';
+import {exportPackage,pendingReport} from '../core/export.mjs';
+import {replaceModel} from '../core/replacement.mjs';
 import {laboratory} from '../core/lab.mjs';
 import {MAX,need,cleanPath,digest,txt,b64} from '../core/codec.mjs';
 import {glb,parseGLB} from '../core/scene.mjs';
@@ -28,7 +29,19 @@ async function fileBytes(base,rel){
   need(st.isFile()&&st.size>0&&st.size<=MAX,'Arquivo vazio ou maior que 128 MiB');
   return new Uint8Array(await fs.readFile(file));
 }
-export async function readScene(input,step){
+export async function readScene(input,step,options={}){
+  const {allowPartial=false,replacements={},water=false}=options;
+  const pairs=Object.entries(replacements);
+  let scene=await readSource(input,step,allowPartial===true||pairs.length>0,water);
+  for(const [type,resource] of pairs){
+    need(/^(0|[1-9][0-9]{0,3})$/.test(type)&&/\.(glb|gltf|bmd|obj)$/i.test(resource),'Tipo ou arquivo de substituição inválido');
+    const replacement=await readSource(resource,step,false,false);
+    scene=await replaceModel(scene,Number(type),replacement,path.basename(resource),step);
+  }
+  if(pairs.length)need(allowPartial===true||!scene.g.extras.awcImport.incomplete,'Ainda há pendências. Complete os recursos ou autorize o modo parcial.');
+  return scene;
+}
+async function readSource(input,step,allowPartial,water){
   if(input==='@lab')return laboratory();
   const pathFile=path.resolve(input),folder=path.dirname(pathFile),filename=path.basename(pathFile);
   const map=/\.map$/i.test(filename),item=/\.bmd$/i.test(filename);
@@ -44,13 +57,13 @@ export async function readScene(input,step){
     return cache.get(name);
   }
   if(item||map){
-    read.names=[];read.step=step;
+    read.names=[];read.step=step;read.allowPartial=allowPartial;read.water=water;
     read.tileQuality=Number(process.env.AWC_TILE_QUALITY||16);
     read.fps=Number(process.env.AWC_BMD_FPS||24);
     async function list(dir){
       const absolute=dir?await confined(root,dir):root;
       for(const f of await fs.readdir(absolute,{withFileTypes:true})){
-        if(f.isFile()&&!f.isSymbolicLink()&&/\.(bmd|ozj|ozt|ozb|bmp|png|jpg|jpeg|tga|map|obj)$/i.test(f.name))read.names.push((dir?dir+'/':'')+f.name);
+        if(f.isFile()&&!f.isSymbolicLink()&&/\.(bmd|ozj|ozt|ozb|bmp|png|jpg|jpeg|tga|map|obj|awc\.json)$/i.test(f.name))read.names.push((dir?dir+'/':'')+f.name);
       }
     }
     if(map){
@@ -107,18 +120,19 @@ export async function outputDir(folder,files,signal){
   }catch(err){await fs.rm(temp,{recursive:true,force:true});throw err;}
   return {directory:path.basename(dest),files:Object.keys(files),bytes};
 }
-export async function convert(input,out,signal,preview=false,split=false){
+export async function convert(input,out,signal,preview=false,split=false,options={}){
   const start=performance.now();
   const step=async()=>{await tick();signal?.throwIfAborted();};
-  await step();const scene=await readScene(input,step);
-  const files=await exportPackage(scene,step,split);
+  await step();const scene=await readScene(input,step,options);
+  const files=await exportPackage(scene,step,split,options.allowPartial);
   if(preview){
     const template=await fs.readFile(path.join(project,'Aether.html'),'utf8');
     need(template.includes('/*AWC_START*/null'),'Use a versão empacotada ou gere Aether.html');
     files['preview.html']=Buffer.from(template.replace('/*AWC_START*/null',JSON.stringify(b64(glb(scene)))));
   }
   const result=await outputDir(out,files,signal);
-  return {...result,elapsedMs:Math.round(performance.now()-start),peakRSSKiB:process.resourceUsage().maxRSS,sha256:await digest(files['scene.glb']),unreal:'NOT RUN'};
+  return {...result,status:scene.g.extras?.awcImport?.incomplete?'partial':scene.g.extras?.awcImport?.replacements?.length?'substituted':'complete',
+    incomplete:!!scene.g.extras?.awcImport?.incomplete,missing:scene.g.extras?.awcImport?.missing??[],elapsedMs:Math.round(performance.now()-start),peakRSSKiB:process.resourceUsage().maxRSS,sha256:await digest(files['scene.glb']),unreal:'NOT RUN'};
 }
 export async function verifyPackage(folder){
   const manifest=JSON.parse(txt(await fileBytes(folder,'manifest.json')));
@@ -136,28 +150,39 @@ export async function verifyPackage(folder){
   }
   need(![...raw.buffers,...(raw.images??[])].some(item=>'uri' in item),'O pacote exige GLB autocontido');
   const scene=await readScene(path.join(folder,'scene.glb')),report=await validate(scene);
-  need(!manifest.source?.incomplete&&!report.source?.incomplete,'Pacote parcial, importação bloqueada.');
+  const incomplete=!!report.source?.incomplete;
+  need(JSON.stringify(report.source)===JSON.stringify(manifest.source)&&!!manifest.incomplete===incomplete,'Origem ou estado parcial divergente');
+  const status=incomplete?'partial':report.source?.replacements?.length?'substituted':'complete';
+  need((manifest.status??'complete')===status,'Estado divergente no manifesto');
+  if(incomplete||report.source?.replacements?.length){
+    need(manifest.dependencies?.file==='pendencias.json','Relatório de pendências obrigatório');
+    const issues=await fileBytes(folder,'pendencias.json');
+    need(await digest(issues)===manifest.dependencies.sha256&&JSON.stringify(JSON.parse(txt(issues)))===JSON.stringify(pendingReport(scene.g)),'Pendências divergentes');
+    const diagnostic=JSON.parse(txt(await fileBytes(folder,'report.json')));
+    need(diagnostic.status===status&&diagnostic.incomplete===incomplete&&JSON.stringify(diagnostic.source)===JSON.stringify(report.source),'Relatório divergente');
+  }
   need(manifest.nodes.length===scene.g.nodes.length&&manifest.nodes.every((n,i)=>n.id===scene.g.nodes[i].extras.awc.id&&n.label===scene.g.nodes[i].name),'IDs divergentes');
   need(JSON.stringify(report.clips)===JSON.stringify(manifest.animations),'Lista de animações divergente');
-  return {sha256:manifest.sha256,gltf:!!manifest.gltf,skins:report.skins,nodes:report.nodes,meshes:report.uniqueMeshes,instances:report.instances,materials:report.materials.length,textures:report.textures.length,clips:report.clips,unreal:'NOT RUN'};
+  return {status,incomplete,missing:report.source?.missing??[],sha256:manifest.sha256,gltf:!!manifest.gltf,skins:report.skins,nodes:report.nodes,meshes:report.uniqueMeshes,instances:report.instances,materials:report.materials.length,textures:report.textures.length,clips:report.clips,unreal:'NOT RUN'};
 }
-export async function importUE(folder,signal){
+export async function importUE(folder,signal,allowPartial=false){
   const editor=process.env.AWC_UE_EDITOR,lab=process.env.AWC_UE_LAB;
   need(process.platform==='win32'&&editor&&lab&&path.isAbsolute(editor)&&path.isAbsolute(lab),'NOT RUN • Windows, AWC_UE_EDITOR e AWC_UE_LAB necessários');
   const exe=await fs.realpath(editor),uproject=await fs.realpath(lab);
   need(/^UnrealEditor(-Cmd)?\.exe$/i.test(path.basename(exe))&&path.basename(uproject)==='AWCLab.uproject','Somente editor Unreal e AWCLab.uproject');
   need((await fs.readFile(path.join(path.dirname(uproject),'.awc-lab'),'utf8')).trim()==='AWC-ISOLATED-1','Laboratório sem marcador');
   const info=await verifyPackage(folder);
+  need(!info.incomplete||allowPartial===true,'Pacote parcial. Confirme allowPartial para importar no AWCLab.');
   const script=path.join(project,'integrations','unreal','import_awc.py');
   const result=path.join(path.resolve(folder),'ue-'+crypto.randomUUID()+'.json');
   const code=await new Promise((resolve,reject)=>{
     const child=spawn(exe,[uproject,'-ExecutePythonScript='+script,'-unattended','-nosplash','-nop4'],{
-      shell:false,stdio:'ignore',windowsHide:true,env:{...process.env,AWC_PACKAGE:path.resolve(folder),AWC_RECEIPT:result,AWC_UE_LAB:uproject}});
+      shell:false,stdio:'ignore',windowsHide:true,env:{...process.env,AWC_PACKAGE:path.resolve(folder),AWC_RECEIPT:result,AWC_UE_LAB:uproject,AWC_ALLOW_PARTIAL:allowPartial===true?'1':'0'}});
     child.once('error',reject);child.once('close',resolve);
     // Never terminate an editor in the middle of an asset save.
   });
   const receipt=await fs.readFile(result,'utf8').then(JSON.parse).catch(()=>null);
-  need(code===0&&receipt?.ok===true&&receipt.sha256===info.sha256,'Importação não confirmada • '+path.basename(result)+' • '+(receipt?.error??'sem recibo válido')+' • exit '+code);
+  need(code===0&&receipt?.ok===true&&receipt.sha256===info.sha256&&receipt.incomplete===info.incomplete,'Importação não confirmada • '+path.basename(result)+' • '+(receipt?.error??'sem recibo válido')+' • exit '+code);
   return {...receipt,receipt:path.basename(result),PIE:'NOT RUN'};
 }
 

@@ -38,7 +38,7 @@ async function call(name,args={}){
   need(!reply.isError,reply.content[0].text);return JSON.parse(reply.content[0].text);
 }
 try{
-  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.1.2'}});
+  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.2.0'}});
   await rpc('notifications/initialized',{},true);
   result.tools=(await rpc('tools/list')).tools.map(t=>t.name);
   result.status=await call('awc_status');
@@ -72,6 +72,28 @@ try{
     need(proof.check.instances===instances&&proof.check.skins===skins&&proof.check.gltf&&proof.check.clips.length===count&&
       proof.check.sha256===proof.output.sha256&&JSON.stringify(proof.check.clips)===JSON.stringify(clips.clips)&&
       JSON.stringify(clips.clips)===JSON.stringify(proof.source.clips),'Resultado divergente no exemplo '+kind);
+    proof.result='PASS';
+  }
+  // Synthetic incomplete world. One missing type and one unsupported version
+  // signature, with two working animated flags and a static board.
+  const trial=await numbered(path.join(work,sample),6,5);
+  const table=await fs.readFile(trial.table);
+  table.writeUInt16LE(43,3+2*30);table.writeUInt16LE(11,3+3*30);
+  await fs.writeFile(trial.table,table);
+  await fs.writeFile(path.join(trial.objects,'Object12.bmd'),Uint8Array.of(66,77,68,12),{flag:'wx'});
+  result.variants={};
+  for(const key of ['partial','repaired']){
+    const args=key==='partial'?{allowPartial:true}:{replacements:{11:result.examples.item.folder+'/scene.glb',43:sample+'/Item/Vela.bmd'}};
+    const folder=id+'-'+key;
+    const proof=result.variants[key]={folder};
+    proof.output=await call('awc_export',{input:sample+'/World6/Terrain.map',output:folder,...args});
+    proof.check=await call('awc_verify',{folder});
+    const issues=JSON.parse(await fs.readFile(path.join(work,folder,'pendencias.json'),'utf8'));
+    const partial=key==='partial';
+    need(proof.output.sha256===proof.check.sha256&&proof.check.incomplete===partial&&
+         issues.positions.length===(partial?2:0)&&issues.replacements.length===(partial?0:2)&&
+         proof.check.instances===(partial?4:6)&&proof.check.skins===(partial?2:4)&&
+         proof.check.clips.length===(partial?2:6),'Falha na exportação '+key);
     proof.result='PASS';
   }
   if(mode){

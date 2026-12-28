@@ -1,3 +1,5 @@
+import {pendingReport} from '../core/export.mjs';
+import {replaceModel} from '../core/replacement.mjs';
 import {MapFolderRequest} from '../core/world.mjs';
 import {selectionFiles,completeMapSelection} from './map-selection.mjs';
 async function show(s,name,step,reset=true,index=0){
@@ -41,7 +43,7 @@ async function show(s,name,step,reset=true,index=0){
   syncOutput();
   say([!render?'Sem WebGL. Visor indisponível.':info.source?.incomplete?'Cena incompleta':'Cena validada',...info.warnings].join('\n'),!render||info.source?.incomplete);
 }
-const snapshot=()=>({g:scene.g,index:selected});
+const snapshot=()=>({g:scene.g,bin:scene.bin,index:selected});
 function edit(fn){
   if(!scene)return;
   perform(async step=>{
@@ -54,21 +56,30 @@ function historyMove(source,dest){
   if(!source.length)return;
   perform(async step=>{
     const old=snapshot(),target=source.at(-1);
-    await show({g:target.g,bin:scene.bin},$('filename').textContent,step,false,target.index);
+    await show({g:target.g,bin:target.bin},$('filename').textContent,step,false,target.index);
     source.pop();dest.push(old);dirty=true;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   });
 }
 let localFiles=new Map(),pendingMap,opening=null;
 function syncOutput(){
   const partial=report?.source?.incomplete,notice=$('notice');
-  $('export').disabled=!scene||!!opening||!!partial;
-  $('save').disabled=!scene||!!opening||!!partial;
+  $('export').disabled=!scene||!!opening;
+  $('export').classList.toggle('partial',!!partial&&!opening);
+  $('export').textContent=partial&&!opening?'Exportar parcial ↓':'Exportar ↓';
+  $('save').disabled=!scene||!!opening;
+  const missingList=Array.isArray(report?.source?.missing)?report.source.missing:[];
+  const models=missingList.filter(m=>m?.kind==='model'&&typeof m.path==='string');
+  $('fixPanel').hidden=!partial||!!opening;
+  $('issueCount').textContent=missingList.length+' pendência(s)';
+  for(const id of ['fixType','fixModel','fixHint'])$(id).hidden=!models.length;
+  $('fixType').replaceChildren(...models.map(m=>new Option('Tipo '+m.type+' · '+m.path.split('/').at(-1)+' × '+m.count,m.type)));
+  if(models.length)$('fixType').value=String(models[0].type);
   $('partialGLB').hidden=!partial||!!opening;
   $('resume').hidden=!opening||!scene||!!pendingMap;
   notice.hidden=!opening&&!partial;
   const missing=report?.source?.unresolvedPlacements??0;
   notice.textContent=opening?'A cena exibida é a anterior. Abertura pendente • '+opening:
-    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Confira as faltas em Diagnóstico.':'';
+    partial?'Prévia parcial • '+(missing?missing+' de '+report.source.placements+' objetos sem malha. ':'')+'Exportação parcial disponível. Confira as pendências.':'';
 }
 function holdOutput(name){opening=name;syncOutput();}
 function stopLink(){
@@ -122,7 +133,7 @@ async function loadSelected(main,files){
     }
     read.names=files.keys();read.step=step;
     read.fps=Number($('fps').value||24);read.tileQuality=Number($('quality').value||16);
-    read.allowPartial=true;
+    read.allowPartial=true;read.water=!!$('water').checked;
     try{
       if(files.size===1&&!main.includes('/')&&/\.bmd$/i.test(main)){
         const header=await read(main);
@@ -195,7 +206,7 @@ $('clone').onclick=()=>edit(g=>duplicate(g,selected,'copy_'+crypto.randomUUID().
 $('remove').onclick=()=>edit(g=>{removeNode(g,selected);return 0;});
 for(const key of ['collision','navigation','visible'])$(key).onchange=()=>edit(g=>{awc(g.nodes[selected])[key]=key==='visible'?$(key).checked:$(key).value;});
 $('verify').onclick=()=>perform(async step=>{
-  const r=await validate(scene,step);say(['✓ '+r.nodes+' nós · '+r.textures.length+' imagens · '+r.clips.length+' clipes',...r.warnings].join('\n'));
+  const r=await validate(scene,step);say([(r.source?.incomplete?'Prévia parcial • ':'✓ ')+r.nodes+' nós · '+r.textures.length+' imagens · '+r.clips.length+' clipes',...r.warnings].join('\n'));
 });
 $('grid').onclick=()=>{grid.visible=!grid.visible;$('grid').classList.toggle('on',grid.visible);};
 $('view').onchange=()=>setView($('view').selectedIndex);$('free').onclick=()=>setFree(!free);
@@ -205,8 +216,43 @@ $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pausar':'
 $('scrub').oninput=()=>{if(playing)$('play').click();seek(Number($('scrub').value));};
 $('save').onclick=()=>perform(async step=>{
   await validate(scene,step);const out=workFile(scene);need(out.length<=MAX,'Projeto acima de 128 MiB');await step('Salvando',98);
-  download('mapa.aether-scene.json',out,'application/json');dirty=false;
+  download(report.source?.incomplete?'mapa-PARCIAL.aether-scene.json':'mapa.aether-scene.json',out,'application/json');dirty=false;
 });
+$('issues').onclick=()=>{
+  if(scene&&!opening)download('pendencias.json',new TextEncoder().encode(JSON.stringify(pendingReport(scene.g),null,2)),'application/json');
+};
+$('fixModel').onclick=()=>{if(!job&&!opening)$('fixFiles').click();};
+$('fixFiles').onchange=e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length||job||opening)return;
+  return perform(async step=>{
+    const type=Number($('fixType').value),picked=selectionFiles(files);
+    const models=[...picked.keys()].filter(p=>/\.(glb|gltf|bmd|obj)$/i.test(p));
+    need(models.length===1,'Escolha um único modelo GLB, glTF, BMD v10 ou OBJ, junto das suas texturas e arquivos auxiliares.');
+    const name=models[0],cache=new Map();
+    let size=0;
+    const read=async path=>{
+      const f=picked.get(path);
+      need(f,'Também selecione o arquivo '+path);
+      if(!cache.has(path)){
+        size+=f.size;need(size<=MAX,'Modelo acima de 128 MiB');
+        cache.set(path,new Uint8Array(await f.arrayBuffer()));
+      }
+      return cache.get(path);
+    };
+    read.names=picked.keys();read.step=step;read.fps=Number($('fps').value||24);
+    const asset=await openScene(name,read);
+    const count=report.source.missing.find(m=>m.kind==='model'&&m.type===type)?.count;
+    need(count,'Tipo indisponível');
+    if(!confirm('Aplicar '+name+' às '+count+' ocorrência(s) do tipo '+type+'? A cena original em disco será preservada.'))return {status:'Substituição cancelada'};
+    const old=snapshot();
+    const next=await replaceModel(scene,type,asset,name.split('/').at(-1),step);
+    await show(next,$('filename').textContent,step,false,selected);
+    past.push(old);if(past.length>4)past.shift();future=[];dirty=true;
+    $('undo').disabled=false;$('redo').disabled=true;
+    return {status:report.source.incomplete?'Prévia parcial':'Modelo vinculado'};
+  });
+};
 $('partialGLB').onclick=()=>perform(async step=>{
   need(!opening&&report?.source?.incomplete,'Esta cena não é uma prévia parcial.');
   if(!confirm('Este GLB ficará incompleto. Pode conter objetos sem malha e texturas em magenta. Baixar somente para inspeção?'))return {status:'Prévia parcial'};
@@ -216,10 +262,17 @@ $('partialGLB').onclick=()=>perform(async step=>{
 });
 $('export').onclick=()=>perform(async step=>{
   need(!opening,'Volte à cena exibida ou carregue o novo arquivo antes de exportar.');
-  const files=await exportPackage(scene,step,$('format').value==='both');await step('Finalizando',99);
-  if($('format').value!=='glb')download('Aether-Unreal.zip',zipFiles(files),'application/zip');
-  else download('scene.glb',files['scene.glb'],'model/gltf-binary');
-  say('Pacote gerado · '+report.clips.length+' clipes preservados no GLB. Validar na Unreal.');
+  const partial=!!report.source?.incomplete,format=$('format').value;
+  if(partial){
+    const type=format==='glb'?'GLB parcial':'pacote parcial para a Unreal';
+    const msg='Exportar '+type+' de '+$('filename').textContent+'?\n'+(report.source.missing?.length??0)+' pendência(s), '+(report.source.unresolvedPlacements??0)+' objeto(s) sem malha. Texturas indisponíveis aparecem em magenta.\nOs recursos disponíveis e suas animações serão mantidos.';
+    if(!confirm(msg))return {status:'Exportação cancelada'};
+  }
+  const files=await exportPackage(scene,step,format==='both',partial);await step('Finalizando',99);
+  if(format!=='glb')download(partial?'Aether-Unreal-PARCIAL.zip':'Aether-Unreal.zip',zipFiles(files),'application/zip');
+  else download(partial?'AWC-PARCIAL.glb':'scene.glb',files['scene.glb'],'model/gltf-binary');
+  say([(partial?'Saída PARCIAL':'Saída gerada')+' · '+report.clips.length+' clipes no GLB. Validar na Unreal.',...report.warnings].join('\n'),partial);
+  return {status:partial?'Exportação parcial concluída':'✓ Pronto'};
 });
 $('cancel').onclick=()=>job?.abort();
 window.addEventListener('keydown',e=>{

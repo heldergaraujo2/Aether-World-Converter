@@ -49,6 +49,10 @@ footer{border-top:1px solid var(--line);color:var(--sub);border-bottom:none;font
 footer b{font-weight:500;color:var(--a)}.spacer{flex:1}#format{width:auto}
 progress{accent-color:var(--a);height:6px}#cancel{padding:1px 8px}
 #notice{color:#ffca94;background:#291e19ed;padding:7px 10px;border-left:3px solid #ffae68;margin-top:7px;font-size:12px;max-width:clamp(210px,34vw,470px);overflow-wrap:anywhere}
+#fixPanel{border:1px solid #926745;background:#2d231e;border-radius:7px;padding:10px;display:grid;gap:7px;min-width:0}
+#fixPanel h3{color:#ffd098;margin:0}#fixPanel select{min-width:0;width:100%}
+#fixPanel small{white-space:normal;line-height:1.3;color:#ead9ca}
+#fixPanel button{padding:6px 3px}#export.partial{background:#ffc381;border-color:#ffc381;color:#27201b}
 #resume,#partialGLB{border-color:#805734;color:#ffca94}
 #mapHelp{border:1px solid #386357;background:#172b2a;border-radius:7px;padding:11px;overflow-wrap:anywhere}
 #mapHelp h3{color:var(--a);margin-bottom:6px}#mapHelp p{font-size:12px;color:#cbdcd7;margin:0 0 9px}
@@ -63,7 +67,7 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.1.2</span></div></div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#88e5cf" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 33 11 33 26 18 34 3 26 3 11Z M3 26 18 9 33 26 18 20Z M18 20V9"/></svg><div>Aether World Converter<br><span>ESTÚDIO DE CENAS · 1.2.0</span></div></div>
 <input hidden type="file" id="files" multiple><input hidden type="file" id="folder" webkitdirectory multiple>
 <input hidden type="file" id="extraFolder" webkitdirectory multiple>
 <button id="lab">Laboratório</button><button id="open">Abrir</button><button id="dir" title="Selecione Data ou escolha WorldN e depois ObjectN. A janela só mostra pastas.">Data / Pasta</button>
@@ -78,11 +82,19 @@ input[type=checkbox]{width:auto;accent-color:var(--a)}
 <button class="primary" id="chooseExtra">Selecionar pasta</button><button id="stopPair">Cancelar abertura</button>
 </section>
 <button id="resume" hidden>Voltar à cena exibida</button>
+<section id="fixPanel" hidden>
+<h3 id="issueCount">Pendências</h3>
+<select id="fixType" aria-label="Modelo a substituir"></select>
+<button id="fixModel">Substituir modelo…</button>
+<small id="fixHint">Selecione um GLB próprio ou um BMD v10 com as texturas. Aplica a todas as ocorrências do tipo.</small>
+<input id="fixFiles" hidden type="file" multiple>
+<button id="issues">Baixar relatório</button>
 <button id="partialGLB" hidden>Baixar GLB parcial…</button>
+</section>
 <div id="library" hidden><h3>Mapas e itens</h3><select id="entries" aria-label="Arquivo"></select>
 <div class="group" style="margin:6px 0"><label>Hz<input type="number" id="fps" min="1" max="120" value="24"></label>
 <label>Piso<select id="quality"><option value="16">4K</option><option value="8">2K</option><option value="4">1K</option></select></label></div>
-<button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
+<label style="display:flex;margin:6px 0"><input id="water" type="checkbox"> Animar água (estimativa)</label><button id="loadEntry" class="primary" style="width:100%">Carregar</button></div>
 <div class="head"><h2>Hierarquia</h2><span id="count" class="mono"></span></div>
 <input id="filter" type="search" placeholder="Filtrar objetos" aria-label="Filtrar objetos">
 <label><input type="checkbox" id="bones"> Mostrar esqueleto</label><div id="tree"></div>

@@ -55,7 +55,7 @@ async function run(base){
       assert.equal(r.status,partial?'Prévia parcial':'✓ Pronto');
       assert.equal(r.filename,name);
       assert.ok(r.stats.startsWith(n+' instâncias '));
-      assert.equal(await el('export').isDisabled(),partial);
+      assert.equal(await el('export').isDisabled(),false);
       if(name.startsWith('World3'))assert.match(r.log,/pasta Item/);
       if(partial)assert.match(r.log,/Object31/);
       if(name==='World2/Terrain2.map'){

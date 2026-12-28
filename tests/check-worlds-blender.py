@@ -5,8 +5,9 @@ from pathlib import Path
 import sys
 
 receipt = Path(sys.argv[sys.argv.index('--') + 1])
-examples = json.loads(receipt.read_text('utf8'))['examples']
-for name in ['map', 'world2', 'world3', 'world4', 'world5', 'item', 'wings']:
+result = json.loads(receipt.read_text('utf8'))
+examples = {**result['examples'], **result['variants']}
+for name in examples:
     proof = examples[name]
     src = receipt.parent / 'work' / proof['folder'] / 'scene.glb'
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -28,7 +29,7 @@ for name in ['map', 'world2', 'world3', 'world4', 'world5', 'item', 'wings']:
         actions = {strip.action for track in rig.animation_data.nla_tracks for strip in track.strips}
         if rig.animation_data.action:
             actions.add(rig.animation_data.action)
-        assert len(actions) >= len(proof['check']['clips'])
+        assert len(actions) >= (2 if name == 'repaired' else len(proof['check']['clips']))
         assert all(any(len(f.keyframe_points) > 1 for f in act.fcurves) for act in actions)
         animated += len(actions)
     print('AWC-BLENDER', name, 'meshes', len(meshes), 'rigs', len(rigs), 'actions across rigs', animated)

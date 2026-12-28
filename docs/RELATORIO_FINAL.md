@@ -92,3 +92,7 @@ O [checkpoint da abertura de mapas](../PROJECT_MEMORY/CHECKPOINTS/2026-12-27-AWC
 ## Atualização 1.1.2
 
 O [checkpoint de mundos e itens](../PROJECT_MEMORY/CHECKPOINTS/2026-12-27-AWC-01-1.1.2.md) separa os dados do inventário, os 38 testes autorais, o novo limite de nós, as prévias parciais e as verificações MCP e Blender. Windows, Unreal 5.9 e PIE seguem pendentes.
+
+## Atualização 1.2.0
+
+O [checkpoint de exportação parcial e reparo](../PROJECT_MEMORY/CHECKPOINTS/2026-12-27-AWC-01-1.2.0.md) descreve o comportamento, 43 testes, provas com 9.399 objetos autorais e as pendências locais.

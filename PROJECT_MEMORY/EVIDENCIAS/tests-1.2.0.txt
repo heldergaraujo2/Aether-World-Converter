@@ -1,0 +1,52 @@
+✔ piloto • IDs, texturas, malhas e materiais (1.512836ms)
+✔ GLB conserva clipes, tempos, juntas, atributos, UV e transformações locais (23.001637ms)
+✔ GLB truncado, OBJ binário e formato não registrado falham (3.483752ms)
+✔ glTF externo, buffer compartilhado e projeto com tabela de instâncias (20.431822ms)
+✔ OBJ Wavefront • duas seções, MTL, índices negativos e textura TGA (4.25693ms)
+✔ heightmap com escala métrica e PNG corrompido (7.048113ms)
+✔ JPEG autoral • decodificação completa e truncamento (10.20521ms)
+✔ duplicar, editar, persistir, excluir e proteger junta animada (56.999247ms)
+✔ rejeita ID repetido (1.489892ms)
+✔ rejeita ciclo (1.249315ms)
+✔ rejeita escala zero (1.144338ms)
+✔ rejeita valor não finito (0.877022ms)
+✔ rejeita referência quebrada (2.206936ms)
+✔ rejeita ação desconhecida (3.505785ms)
+✔ rejeita skin incompleta (2.247556ms)
+✔ rejeita extensão obrigatória ausente (0.797384ms)
+✔ rejeita índice fora da malha (1.822646ms)
+✔ bloqueio de paths, links e referências externas (3.941351ms)
+✔ inventário • World1, Object 01, World6, Object12 e ZIP separado (4.134147ms)
+✔ exportação atômica, acentos, cancelamento, destino existente, alteração de bytes (84.331253ms)
+✔ sem motor configurado a integração não simula sucesso (0.4579ms)
+✔ Item • textura TGA encapsulada, dois ossos, dois clipes e reabertura independente da origem (108.768795ms)
+✔ Pose fixa • mantém o esqueleto no BMD avulso e respeita ausência de ação (38.713221ms)
+✔ Terreno autoral • camadas, altura, luz, dois tipos e poses de três instâncias (502.078181ms)
+✔ World2 • índice de mundo, prefixo numérico e resolução de Object2 em outra caixa (250.733726ms)
+✔ Recusa arquivo desconhecido sem trocar para vizinho, dependência ausente e item truncado (28.255807ms)
+✔ Asas de Geada • pacote original reproduzível, 2 seções, 5 ossos e 3 ações (135.798882ms)
+✔ MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento (2871.526276ms)
+✔ World2 a 5 • MAP de 196609 bytes, OBJ de 3 bytes + registros, exportação com reabertura (2321.452758ms)
+✔ World3 • índices explícitos continuam obrigatórios no MAP e OBJ mesmo com cabeçalhos mistos (414.797969ms)
+✔ MAP avulso sem índice e BMD • desambiguação exata e duplicatas recusadas (1.963796ms)
+✔ World4 • prévia com BMD, textura e piso ausentes mantém posição, sem gerar pacote final (322.17678ms)
+✔ World3 • Item do mesmo projeto só é usado quando falta a textura local (566.018464ms)
+✔ Item • somente a falta de textura admite prévia. Esqueleto e clipes ficam intactos (10.904308ms)
+✔ Piso • uma camada ausente só deixa de ser exigida quando os quatro cantos a ocultam (486.734305ms)
+✔ World1 • primeiro BMD v12 e segundo truncado, relatório de todos os tipos e posições (1646.557668ms)
+✔ World4 • tipo 43 ausente, os clipes sobreviveram ao GLB e à troca por um modelo autoral (1350.712113ms)
+✔ Duas instâncias independentes • preserva skin, morph, material, luz e todas as ações do substituto GLB (665.900647ms)
+✔ Reparos em etapas • cada tipo mantém o próprio estado, erros de OBJ ainda interrompem (682.043873ms)
+✔ Água opcional e perfil de terreno próprio • fluxo UV, luz e regras sem duplicar o piso (813.321893ms)
+✔ MAP avulso • procura o mesmo nome e conteúdo em World1, sem trocar pelo vizinho (4.255618ms)
+✔ Par de pastas • exige o número correto, aceita caixa diferente e mantém o prefixo de origem (1.609119ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+✔ bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (renderer simulado) (11204.040288ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11437.352267
