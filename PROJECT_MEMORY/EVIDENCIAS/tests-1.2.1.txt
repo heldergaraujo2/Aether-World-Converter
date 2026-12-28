@@ -1,0 +1,67 @@
+✔ piloto • IDs, texturas, malhas e materiais (2.176317ms)
+✔ GLB conserva clipes, tempos, juntas, atributos, UV e transformações locais (24.405173ms)
+✔ GLB truncado, OBJ binário e formato não registrado falham (2.853137ms)
+✔ glTF externo, buffer compartilhado e projeto com tabela de instâncias (43.061075ms)
+✔ OBJ Wavefront • duas seções, MTL, índices negativos e textura TGA (3.952607ms)
+✔ heightmap com escala métrica e PNG corrompido (3.363138ms)
+✔ JPEG autoral • decodificação completa e truncamento (3.124151ms)
+✔ duplicar, editar, persistir, excluir e proteger junta animada (67.944653ms)
+✔ rejeita ID repetido (1.812043ms)
+✔ rejeita ciclo (1.086351ms)
+✔ rejeita escala zero (0.9856ms)
+✔ rejeita valor não finito (0.990698ms)
+✔ rejeita referência quebrada (2.43979ms)
+✔ rejeita ação desconhecida (3.92077ms)
+✔ rejeita skin incompleta (1.969048ms)
+✔ rejeita extensão obrigatória ausente (0.747395ms)
+✔ rejeita índice fora da malha (1.552306ms)
+✔ bloqueio de paths, links e referências externas (4.104274ms)
+✔ inventário • World1, Object 01, World6, Object12 e ZIP separado (10.184285ms)
+✔ exportação atômica, acentos, cancelamento, destino existente, alteração de bytes (71.552486ms)
+✔ sem motor configurado a integração não simula sucesso (0.476541ms)
+✔ Item • textura TGA encapsulada, dois ossos, dois clipes e reabertura independente da origem (178.168049ms)
+✔ Pose fixa • mantém o esqueleto no BMD avulso e respeita ausência de ação (38.454006ms)
+✔ Terreno autoral • camadas, altura, luz, dois tipos e poses de três instâncias (480.872383ms)
+✔ World2 • índice de mundo, prefixo numérico e resolução de Object2 em outra caixa (265.703522ms)
+✔ Recusa arquivo desconhecido sem trocar para vizinho, dependência ausente e item truncado (12.781982ms)
+✔ Asas de Geada • pacote original reproduzível, 2 seções, 5 ossos e 3 ações (100.411686ms)
+✔ MCP stdio • sessão, 8 ferramentas, piloto, saída, reabertura, recusa segura e encerramento (2891.652851ms)
+✔ World2 a 5 • MAP de 196609 bytes, OBJ de 3 bytes + registros, exportação com reabertura (2276.901318ms)
+✔ World3 • índices explícitos continuam obrigatórios no MAP e OBJ mesmo com cabeçalhos mistos (425.956718ms)
+✔ MAP avulso sem índice e BMD • desambiguação exata e duplicatas recusadas (1.512786ms)
+✔ World4 • prévia com BMD, textura e piso ausentes mantém posição, sem gerar pacote final (471.441141ms)
+✔ World3 • Item do mesmo projeto só é usado quando falta a textura local (654.683383ms)
+✔ Item • somente a falta de textura admite prévia. Esqueleto e clipes ficam intactos (14.624106ms)
+✔ Piso • uma camada ausente só deixa de ser exigida quando os quatro cantos a ocultam (341.22963ms)
+✔ World1 • primeiro BMD v12 e segundo truncado, relatório de todos os tipos e posições (1934.212793ms)
+✔ World4 • tipo 43 ausente, os clipes sobreviveram ao GLB e à troca por um modelo autoral (1447.672029ms)
+✔ Duas instâncias independentes • preserva skin, morph, material, luz e todas as ações do substituto GLB (677.96163ms)
+✔ Reparos em etapas • cada tipo mantém o próprio estado, erros de OBJ ainda interrompem (669.127677ms)
+✔ Água opcional e perfil de terreno próprio • fluxo UV, luz e regras sem duplicar o piso (979.028251ms)
+✔ MAP avulso • procura o mesmo nome e conteúdo em World1, sem trocar pelo vizinho (4.516659ms)
+✔ Par de pastas • exige o número correto, aceita caixa diferente e mantém o prefixo de origem (1.501691ms)
+AWCLab • item • PASS
+AWCLab • partial • PASS
+✔ AWCLab simulado • dois atores, sinais de quat equivalentes e autorização parcial (16.984813ms)
+AWCLab • item • Ator compartilhado entre IDs
+AWCLab • partial • PASS
+✔ AWCLab simulado • rejeita mesmo caminho e segue para a próxima cena (11.900777ms)
+AWCLab • item • Transformação divergente: b
+AWCLab • partial • PASS
+✔ AWCLab simulado • rejeita posição alterada e segue para a próxima cena (6.73594ms)
+AWCLab • item • Recibo inesperado. Use um AWCLab novo para esta rodada.
+AWCLab • partial • PASS
+✔ AWCLab simulado • rejeita reutilização indevida e segue para a próxima cena (6.287261ms)
+AWCLab • item • simulada
+AWCLab • partial • PASS
+✔ AWCLab simulado • rejeita falha no editor e segue para a próxima cena (5.890379ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+✔ bundle • Three.js, 4 canais, hierarquia, undo/redo e visibilidade (renderer simulado) (12324.93442ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12624.736363

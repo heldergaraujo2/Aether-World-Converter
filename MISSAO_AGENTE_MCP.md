@@ -1,6 +1,26 @@
-# Missão local · avaliação do Aether World Converter 1.2.0
+# Missão local · avaliação do Aether World Converter 1.2.1
 
 Você é o agente responsável por testar no Windows a versão entregue na branch awc/mission-01 de heldergaraujo2/Aether-World-Converter. Trabalhe na pasta extraída do pacote ou na cópia isolada da branch. Preserve o histórico. Não altere a main nem o Age of Aether. Não execute arquivos do cliente, do editor antigo ou de terceiros. Não publique resultados. Não copie o conteúdo comercial.
+
+## Correção 1.2.1 · atualização de uma instalação existente
+
+Esta seção substitui as instruções de instalação inicial para quem já usa o MCP 1.2.0. Preserve o ambiente ativo até concluir o ensaio. Use o commit indicado pelo proprietário, na branch `awc/mission-01` do repositório `heldergaraujo2/Aether-World-Converter`. A pasta extraída do programa pode não ser uma árvore Git.
+
+1. Leia as instruções do projeto ativo, o manual local, o catálogo MCP, o relatório anterior e a documentação de erros. Verifique espaço e Storage-Guard antes e depois. Registre versão, estado dos arquivos, configuração efetiva do MCP e localização das evidências. Preserve dados, backups, instruções e configurações existentes.
+2. Em pasta nova obtenha somente `dist/AetherWorldConverter-Win64.tar.gz` e seu arquivo `.sha256` da revisão exata indicada, por download direto de `https://raw.githubusercontent.com/heldergaraujo2/Aether-World-Converter/<commit>/dist/` ou usando um checkout esparso isolado sem LFS. Não baixe o cliente legado. Compare o SHA-256 com o valor indicado pelo proprietário e o arquivo da revisão antes de extrair. Recuse caminhos externos, links e entradas inesperadas. Confira cada arquivo do índice `SHA256SUMS.txt` extraído. Nunca extraia sobre a instalação antiga.
+3. Na cópia candidata, confirme Node 22+, `awc_status` 1.2.1 e as oito ferramentas. Descubra o caminho de UnrealEditor-Cmd.exe 5.9 pelas configurações já verificadas. Defina apenas no processo de ensaio `AWC_UE_EDITOR` com esse caminho e `AWC_DATA` com o caminho absoluto de `samples/Data` da cópia. Reserve um diretório de ensaio novo, curto e fora da instalação. Defina `$lab` com o caminho absoluto dessa pasta ainda inexistente, com o pai existente. Rode, da cópia candidata, um comando por vez e confira o código de saída.
+
+```powershell
+node .\tools\configure.mjs "$lab"
+node .\tools\agent-check.mjs "$lab" --unreal-full
+```
+
+4. Este modo exige AWCLab novo e importa exclusivamente os exemplos criados pelo teste. Está autorizado o ensaio parcial sintético do World6. Não mantenha esse editor aberto em paralelo. Aguarde cada processo finalizar. Serão até 22 chamadas ao editor. O teste também exige a recusa do pacote parcial em modo estrito. Cada pacote aprovado precisa comprovar criação e reutilização com IDs e vínculos estáveis. Confira o código de saída, o arquivo `resultado-pilot-*.json`, a seção `imports` com **11 resultados PASS**, a etapa DONE, os recibos `ue-*.json` e os logs da Unreal. Se o teste parar, registre o primeiro erro e as etapas não executadas. Em caso de conflito, entregue também `stage`, `inventory.candidates`, `inventory.conflicts` e `inventory.repeated_paths` do recibo de falha. Guarde as evidências. Use outro laboratório em nova tentativa.
+5. Compare as contagens com cada manifesto. No World1 confirme terreno e três instâncias, incluindo as duas bandeiras com identidades distintas. Confira materiais, orientação e posição. No World6 verifique as duas posições pendentes e os modelos da variante reparada. Repita as verificações locais de GLB e glTF no Blender, da interface e das animações em PIE quando disponíveis. Não declare PIE, qualidade visual ou reprodução com base apenas no recibo. Registre as verificações separadamente.
+6. Se houver falha na matriz, na integridade, regressão confirmada ou bloqueio de armazenamento, mantenha a instalação ativa intacta. Entregue o relatório para correção no repositório. Não crie uma variante local do código.
+7. Se os testes passarem, faça backup datado dos arquivos a substituir, do índice de integridade e da lista de arquivos novos. Verifique o índice antigo antes da alteração. Preserve qualquer edição local e resolva divergências antes de substituir o arquivo afetado. Com o MCP do conversor ocioso, aplique apenas os arquivos distribuídos que mudaram e os novos, incluindo `tools/check-imports.mjs`. Atualize o índice por último. Preserve `AgenteAWC`, seus laboratórios, os mapas, os manuais locais do agente e todos os arquivos fora do pacote. Não substitua a pasta inteira. Não altere configurações globais ou de produção.
+8. Confira novamente o índice, reconecte o MCP AetherWorldConverter e confirme o handshake, oito ferramentas e `awc_status` 1.2.1. Execute Vela e World1 a partir da instalação atualizada com outro AWCLab novo e configuração temporária. Se houver falha de aplicação ou validação final, restaure os arquivos originais pelo backup e remova apenas arquivos introduzidos por esta atualização que continuem inalterados. Confira a reversão e reporte o estado ativo.
+9. Atualize a documentação local de continuidade. Entregue a revisão, os hashes, os caminhos de backup e evidências, a situação de cada caso, as limitações e a versão realmente ativa. Não envie dados particulares ao repositório.
 
 ## 1. Preparar a avaliação
 

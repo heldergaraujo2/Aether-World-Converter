@@ -1,0 +1,18 @@
+test_duplicate_manifest_entries (__main__.Bindings.test_duplicate_manifest_entries) ... ok
+test_genuine_ambiguity_does_not_modify_any_actor (__main__.Bindings.test_genuine_ambiguity_does_not_modify_any_actor) ... ok
+test_helper_and_mesh_in_both_orders (__main__.Bindings.test_helper_and_mesh_in_both_orders) ... ok
+test_incompatible_or_empty_component (__main__.Bindings.test_incompatible_or_empty_component) ... ok
+test_light_and_static (__main__.Bindings.test_light_and_static) ... ok
+test_no_fallback_on_reopen_or_preexisting_actor (__main__.Bindings.test_no_fallback_on_reopen_or_preexisting_actor) ... ok
+test_same_path_enumerated_twice (__main__.Bindings.test_same_path_enumerated_twice) ... ok
+test_shared_geometry_distinct_placements_and_pending_marker (__main__.Bindings.test_shared_geometry_distinct_placements_and_pending_marker) ... ok
+test_tag_collision_and_tag_label_conflict (__main__.Bindings.test_tag_collision_and_tag_label_conflict) ... ok
+test_failure_receipt_has_all_candidates (__main__.EditorHarness.test_failure_receipt_has_all_candidates) ... ok
+test_first_save_and_reuse (__main__.EditorHarness.test_first_save_and_reuse) ... ok
+test_integrity_and_lab (__main__.EditorHarness.test_integrity_and_lab) ... ok
+test_partial_authorization (__main__.EditorHarness.test_partial_authorization) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.009s
+
+OK

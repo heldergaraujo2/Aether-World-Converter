@@ -1,3 +1,4 @@
+import {checkImports} from './check-imports.mjs';
 import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -9,13 +10,18 @@ import {numbered} from '../tests/world-fixture.mjs';
 import {need} from '../app/core/codec.mjs';
 
 const [location,mode]=process.argv.slice(2);
-need(location&&(!mode||mode==='--unreal'),'node tools/agent-check.mjs <pasta do agente> [--unreal]');
+need(location&&(!mode||['--unreal','--unreal-full'].includes(mode)),'node tools/agent-check.mjs <pasta do agente> [--unreal | --unreal-full]');
 const root=await fs.realpath(location);
 const work=path.join(root,'work');
 const cfg=JSON.parse(await fs.readFile(path.join(root,'mcp.json'),'utf8')).mcpServers.aether;
 const env={...process.env};
 for(const key of ['AWC_UE_EDITOR','AWC_DATA','AWC_UE_LAB'])env[key]=cfg.env[key]??'';
 if(env.AWC_UE_LAB)need(path.resolve(env.AWC_UE_LAB)===path.join(root,'AWCLab','AWCLab.uproject'),'Laboratório incorreto');
+if(mode==='--unreal-full'){
+  need(env.AWC_UE_LAB&&env.AWC_UE_EDITOR&&process.platform==='win32','A prova completa requer Windows e AWCLab 5.9');
+  const content=path.join(root,'AWCLab','Content');
+  need((await fs.readdir(content)).length===0,'Use um laboratório novo com Content vazio, sem apagar o anterior');
+}
 const id='pilot-'+Date.now();
 const output=path.join(root,'resultado-'+id+'.json');
 const result={id,stage:'START',unreal:'NOT RUN',PIE:'NOT RUN',visual:'NOT RUN',windowsLaunch:'NOT RUN'};
@@ -38,7 +44,7 @@ async function call(name,args={}){
   need(!reply.isError,reply.content[0].text);return JSON.parse(reply.content[0].text);
 }
 try{
-  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.2.0'}});
+  result.session=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'awc-agent-check',version:'1.2.1'}});
   await rpc('notifications/initialized',{},true);
   result.tools=(await rpc('tools/list')).tools.map(t=>t.name);
   result.status=await call('awc_status');
@@ -96,7 +102,17 @@ try{
          proof.check.clips.length===(partial?2:6),'Falha na exportação '+key);
     proof.result='PASS';
   }
-  if(mode){
+  if(mode==='--unreal-full'){
+    // Only the generated, synthetic World6 fixture may opt into partial import here.
+    result.unreal='INCOMPLETE';
+    const plate=id+'-plate';
+    result.plate={folder:plate};
+    result.plate.output=await call('awc_export',{input:sample+'/Item/Placa.bmd',output:plate});
+    result.plate.check=await call('awc_verify',{folder:plate});
+    const cases={pilot:{folder:id,check:result.check},...result.examples,plate:result.plate,...result.variants};
+    await checkImports(work,cases,call,result);
+    result.unreal='IMPORT_RECEIPT_ONLY';
+  }else if(mode){
     result.unreal='INCOMPLETE';
     result.first=await call('awc_import_unreal',{folder:id});
     result.again=await call('awc_import_unreal',{folder:id});

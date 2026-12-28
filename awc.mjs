@@ -5,7 +5,7 @@ import {need} from './app/core/codec.mjs';
 const [cmd,...argv]=process.argv.slice(2);
 const options={allowPartial:argv.includes('--allow-partial'),water:argv.includes('--water'),replacements:{}};
 const [input,output,...rest]=argv.filter(a=>a!=='--allow-partial'&&a!=='--water'&&!a.startsWith('--replace='));
-const help=`Aether World Converter 1.2.0 • Node 22+
+const help=`Aether World Converter 1.2.1 • Node 22+
   node awc.mjs scan <Data>
   node awc.mjs validate <cena | @lab>
   node awc.mjs export <cena | @lab> <nova pasta>

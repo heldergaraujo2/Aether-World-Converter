@@ -1,5 +1,11 @@
 # Histórico
 
+## 1.2.1 · 28/12/2026
+
+- Importador do AWCLab confere o caminho do ator, os componentes e a unicidade das associações antes de escrever tags. Preserva instâncias que compartilham malha. Conflitos reais continuam bloqueados e agora deixam registro dos candidatos.
+- Prova local opcional com `--unreal-full` para 11 cenas autorais, incluindo a recusa do pacote parcial sem autorização, primeira importação e reutilização.
+- A validação local com Unreal 5.9 e PIE permanece pendente. Veja o [checkpoint da correção](PROJECT_MEMORY/CHECKPOINTS/2026-12-28-AWC-02.md).
+
 ## 1.2.0 · 27/12/2026
 
 - Exportação confirmada do Pacote Unreal parcial, com posições e recursos indisponíveis em pendencias.json. Salvar, reabrir e verificar cenas parciais.

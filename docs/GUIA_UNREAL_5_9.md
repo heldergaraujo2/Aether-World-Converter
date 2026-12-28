@@ -1,6 +1,12 @@
 # Unreal Engine 5.9 · prova em laboratório isolado
 
-**Estado na entrega — NOT RUN.** O ambiente da implementação é Linux sem Unreal. O script Python foi verificado sintaticamente. As operações reais dependem de plugins e da API da build local. Nunca aponte para Age of Aether.
+**AWC 1.2.1 em avaliação.** O operador informou sucesso no piloto 1.2.0 e IDs duplicados em itens e mapas. A versão atual verifica os caminhos dos atores, a correspondência dos componentes com o manifesto e as tags persistidas. A prova em Unreal 5.9 desta revisão permanece pendente. Use exclusivamente AWCLab.
+
+## Regressão de importação e reabertura
+
+Em laboratório novo configurado conforme o [roteiro de atualização](../MISSAO_AGENTE_MCP.md), rode `node .\tools\agent-check.mjs ".\Prova59" --unreal-full`. O modo completo usa o MCP e autoriza apenas o caso parcial sintético para o ensaio. Testa o piloto, Vela, AsasDeGeada, Placa, World1 a World5 e as variantes parcial e reparada do World6. Para cada sucesso compara criação, reabertura e reutilização do nível. É preciso outro laboratório vazio para repetir a primeira importação.
+
+O campo `inventory.candidates` lista os candidatos quando o rótulo não basta. Um auxiliar sem a malha ou a luz necessária fica sem vínculo. Uma referência enumerada duas vezes pelo mesmo caminho entra em `repeated_paths`. Atores distintos com a mesma malha permanecem separados. Vários candidatos compatíveis para o mesmo ID ou tags em conflito bloqueiam a gravação. O recibo de falha mantém o inventário quando a resolução é rejeitada. Confira também `initial_candidates` e `initial_repeated_paths` na primeira importação bem-sucedida. O modo de reabertura exige tags persistidas. Os testes Python usam uma simulação e não comprovam a execução no Editor.
 
 ## Pacote parcial
 
